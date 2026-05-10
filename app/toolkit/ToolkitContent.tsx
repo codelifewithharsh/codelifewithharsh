@@ -610,12 +610,12 @@ function HeroStat({ value, suffix, label, index }: { value: number; suffix: stri
       className="flex flex-col items-center text-center"
     >
       <p
-        className="text-[24px] md:text-[32px] font-semibold text-white leading-none"
+        className="text-[18px] md:text-[32px] font-semibold text-white leading-none"
         style={{ textShadow: "0 0 20px rgba(127,119,221,0.4)" }}
       >
         {count}{suffix}
       </p>
-      <p className="text-[11px] md:text-[12px] font-normal text-white/40 uppercase tracking-[0.08em] mt-1.5">
+      <p className="text-[9px] md:text-[12px] font-normal text-white/40 uppercase tracking-[0.08em] mt-1.5">
         {label}
       </p>
     </motion.div>
@@ -624,7 +624,7 @@ function HeroStat({ value, suffix, label, index }: { value: number; suffix: stri
 
 function HeroStatsRow() {
   return (
-    <div className="border-t border-b border-white/[0.05]" style={{ padding: "48px 0" }}>
+    <div className="border-t border-b border-white/[0.05] py-6 md:py-12">
       {/* Desktop: single row with dividers */}
       <div className="hidden md:flex items-center justify-center max-w-[1200px] mx-auto px-6">
         {HERO_STATS.map((stat, i) => (
@@ -639,18 +639,13 @@ function HeroStatsRow() {
         ))}
       </div>
 
-      {/* Mobile: 3 + 2 grid, no dividers */}
-      <div className="md:hidden flex flex-col gap-8 items-center px-6">
-        <div className="grid grid-cols-3 gap-8 w-full max-w-[320px]">
-          {HERO_STATS.slice(0, 3).map((stat, i) => (
-            <HeroStat key={stat.label} {...stat} index={i} />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-8 max-w-[200px]">
-          {HERO_STATS.slice(3).map((stat, i) => (
-            <HeroStat key={stat.label} {...stat} index={i + 3} />
-          ))}
-        </div>
+      {/* Mobile: single row */}
+      <div className="md:hidden flex items-center justify-between px-4">
+        {HERO_STATS.map((stat, i) => (
+          <div key={stat.label} className="flex-1 flex justify-center">
+            <HeroStat {...stat} index={i} />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1542,7 +1537,7 @@ export default function ToolkitContent() {
           />
         </div>
 
-        <div className="relative z-10 max-w-[1200px] mx-auto px-6 flex items-center min-h-[480px] md:min-h-[calc(100vh-280px)]">
+        <div className="relative z-10 max-w-[1200px] mx-auto px-6 flex items-center min-h-[320px] md:min-h-[480px]">
           <div className="w-full md:w-1/2 md:pr-10">
             <FadeUp>
               <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#0066cc] mb-4">
@@ -1570,44 +1565,12 @@ export default function ToolkitContent() {
 
             {/* CHANGE 3B: Dual-row ticker */}
             <FadeUp delay={0.2}>
-              <div className="flex flex-col gap-1.5 mb-12">
+              <div className="flex flex-col gap-1.5 mb-6 md:mb-12">
                 <TickerRow direction="left" />
                 <TickerRow direction="right" />
               </div>
             </FadeUp>
 
-            <FadeUp delay={0.24}>
-              <div className="md:hidden mt-8">
-                <p className="text-[11px] text-white/30 mb-3">Built with</p>
-                <div className="flex flex-wrap gap-2.5">
-                  {LOGO_DATA.map((logo) => (
-                    <div
-                      key={logo.id}
-                      style={{
-                        width: 38,
-                        height: 38,
-                        borderRadius: "10px",
-                        background: "rgba(255,255,255,0.05)",
-                        border: "1px solid rgba(255,255,255,0.10)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        overflow: "hidden",
-                      }}
-                    >
-                      <Image
-                        src={`/logos/${logo.file}`}
-                        alt={logo.name}
-                        width={26}
-                        height={26}
-                        style={{ objectFit: "contain" }}
-                        unoptimized
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </FadeUp>
           </div>
 
           <div className="hidden md:flex flex-1 items-center justify-center overflow-hidden">
