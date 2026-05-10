@@ -1,32 +1,24 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SlideLeft, SlideRight, FadeUp } from "@/components/AnimatedSection";
+import { supabase } from "@/lib/supabase/client";
 
-const reelCards = [
-  {
-    image: "/rag.jpg",
-    title: "RAG Pipeline - Built and Explained",
-    views: "1.4K views",
-  },
-  {
-    image: "/job_assistance.jpg",
-    title: "AI Job assistant",
-    views: "2.1k views",
-  },
-  {
-    image: "/100_n8n.jpg",
-    title: "100 n8n templates",
-    views: "1.8K views",
-  },
+type ReelCard = { image: string; title: string; views: string };
+
+const DEFAULT_REELS: ReelCard[] = [
+  { image: "/rag.jpg", title: "RAG Pipeline - Built and Explained", views: "1.4K views" },
+  { image: "/job_assistance.jpg", title: "AI Job assistant", views: "2.1k views" },
+  { image: "/100_n8n.jpg", title: "100 n8n templates", views: "1.8K views" },
 ];
 
-function ReelCards() {
+function ReelCards({ cards }: { cards: ReelCard[] }) {
   return (
     <div className="flex items-center justify-center h-full py-8">
       <div className="relative flex items-end justify-center scale-[0.8] md:scale-100 origin-bottom" style={{ height: 380 }}>
-        {reelCards.map((card, i) => (
+        {cards.map((card, i) => (
           <Link
             key={i}
             href="https://instagram.com/codelifewithharsh"
@@ -78,6 +70,20 @@ function ReelCards() {
 }
 
 export default function CodeLifeWithHarsh() {
+  const [reels, setReels] = useState<ReelCard[]>(DEFAULT_REELS);
+
+  useEffect(() => {
+    const fetchReels = async () => {
+      const { data, error } = await supabase
+        .from("content_reels")
+        .select("*")
+        .order("order", { ascending: true });
+      if (error) { console.error("Failed to fetch reels:", error); return; }
+      if (data) setReels(data as ReelCard[]);
+    };
+    fetchReels();
+  }, []);
+
   return (
     <section id="content" className="bg-white py-[100px] px-6 overflow-hidden">
       <div className="max-w-[1200px] mx-auto">
@@ -89,7 +95,7 @@ export default function CodeLifeWithHarsh() {
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="w-[280px] h-[280px] rounded-full bg-[#0066cc]/8 blur-[60px]" />
               </div>
-              <ReelCards />
+              <ReelCards cards={reels} />
             </div>
           </SlideLeft>
 

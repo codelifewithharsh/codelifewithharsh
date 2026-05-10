@@ -1,9 +1,11 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { FadeUp, StaggerGrid, StaggerItem } from "@/components/AnimatedSection";
+import { supabase } from "@/lib/supabase/client";
 
 type Project = {
   label: string;
@@ -13,11 +15,11 @@ type Project = {
   tags: string[];
   github: string;
   demo?: string;
-  n8nLink?: string;
-  accentColor: string;
+  n8n_link?: string;
+  accent_color: string;
 };
 
-const projects: Project[] = [
+const DEFAULT_PROJECTS: Project[] = [
   {
     label: "Project 01 · AI Agent",
     icon: "🤖",
@@ -26,9 +28,9 @@ const projects: Project[] = [
       "Drop a Telegram job link. Get tailored resume, cover letter, and fit score - automatically.",
     tags: ["n8n", "OpenAI", "Pinecone", "Apify", "Google Sheets", "RAG"],
     github: "https://github.com/codelifewithharsh/AI-Job-Assistant",
-    n8nLink: "https://n8n.io/workflows/14667-evaluate-job-fit-and-generate-application-assets-from-telegram-links-with-openai-pinecone-apify-and-google-sheets/",
+    n8n_link: "https://n8n.io/workflows/14667-evaluate-job-fit-and-generate-application-assets-from-telegram-links-with-openai-pinecone-apify-and-google-sheets/",
     demo: "https://www.instagram.com/reel/DWqYkAeD-Lw/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-    accentColor: "#0066cc",
+    accent_color: "#0066cc",
   },
   {
     label: "Project 02 · Voice AI",
@@ -39,7 +41,7 @@ const projects: Project[] = [
     tags: ["Vapi", "Voice AI", "Conversational AI", "Automation"],
     github: "https://github.com/codelifewithharsh",
     demo: "https://www.instagram.com/reel/DXMXqN-jzXY/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-    accentColor: "#2997ff",
+    accent_color: "#2997ff",
   },
   {
     label: "Project 03 · Analysis Tool",
@@ -49,7 +51,7 @@ const projects: Project[] = [
       "Feed it app reviews. Get sentiment analysis and structured insights report in seconds.",
     tags: ["Sentiment Analysis", "NLP", "OpenAI", "Reports"],
     github: "https://github.com/codelifewithharsh",
-    accentColor: "#5856d6",
+    accent_color: "#5856d6",
   },
   {
     label: "Project 04 · Curated Resource",
@@ -59,7 +61,7 @@ const projects: Project[] = [
       "Hand-picked collection of production-ready n8n templates for AI agents and business automation.",
     tags: ["n8n", "Automation", "AI Workflows", "Open Source"],
     github: "https://github.com/codelifewithharsh/AI-Workflows",
-    accentColor: "#ff6b35",
+    accent_color: "#ff6b35",
   },
 ];
 
@@ -75,7 +77,7 @@ function ProjectCard({ project }: { project: Project }) {
         <div className="flex items-center justify-between">
           <div
             className="w-11 h-11 rounded-[12px] flex items-center justify-center text-xl"
-            style={{ backgroundColor: project.accentColor + "15" }}
+            style={{ backgroundColor: project.accent_color + "15" }}
           >
             {project.icon}
           </div>
@@ -136,9 +138,9 @@ function ProjectCard({ project }: { project: Project }) {
             </Link>
           )}
 
-          {project.n8nLink && (
+          {project.n8n_link && (
             <Link
-              href={project.n8nLink}
+              href={project.n8n_link}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1d1d1f] bg-[#f5f5f7] hover:bg-[#ebebed] rounded-full px-3.5 py-1.5 transition-colors"
@@ -154,6 +156,28 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export default function Projects() {
+  const [projects, setProjects] = useState<Project[]>(DEFAULT_PROJECTS);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("order", { ascending: true });
+
+      if (error) {
+        console.error("Failed to fetch projects:", error);
+        return;
+      }
+
+      if (data) {
+        setProjects(data as Project[]);
+      }
+    };
+
+    fetchProjects();
+  }, []);
+
   return (
     <section id="projects" className="bg-[#f5f5f7] py-[100px] px-6">
       <div className="max-w-[1200px] mx-auto">

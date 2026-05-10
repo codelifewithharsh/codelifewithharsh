@@ -1,36 +1,34 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { SlideLeft, SlideRight, FadeUp } from "@/components/AnimatedSection";
+import { supabase } from "@/lib/supabase/client";
 
-const achievements = [
-  {
-    icon: "🎤",
-    title: "Tech Talk at Zeta",
-    desc: "Why your app makes users wait for data it already has and how to fix it.",
-    color: "#0066cc",
-  },
-  {
-    icon: "🏆",
-    title: "5+ Impact Awards",
-    desc: "Recognized for shipping results at Zeta",
-    color: "#2997ff",
-  },
-  {
-    icon: "🎓",
-    title: "BITS Pilani",
-    desc: "Engineering graduate",
-    color: "#5856d6",
-  },
-  {
-    icon: "🤝",
-    title: "Available for Projects",
-    desc: "AI automation · Websites · Apps",
-    color: "#ff6b35",
-  },
+type Achievement = { icon: string; title: string; desc: string; color: string };
+
+const DEFAULT_ACHIEVEMENTS: Achievement[] = [
+  { icon: "🎤", title: "Tech Talk at Zeta", desc: "Why your app makes users wait for data it already has and how to fix it.", color: "#0066cc" },
+  { icon: "🏆", title: "5+ Impact Awards", desc: "Recognized for shipping results at Zeta", color: "#2997ff" },
+  { icon: "🎓", title: "BITS Pilani", desc: "Engineering graduate", color: "#5856d6" },
+  { icon: "🤝", title: "Available for Projects", desc: "AI automation · Websites · Apps", color: "#ff6b35" },
 ];
 
 export default function About() {
+  const [achievements, setAchievements] = useState<Achievement[]>(DEFAULT_ACHIEVEMENTS);
+
+  useEffect(() => {
+    const fetchAchievements = async () => {
+      const { data, error } = await supabase
+        .from("about_achievements")
+        .select("*")
+        .order("order", { ascending: true });
+      if (error) { console.error("Failed to fetch achievements:", error); return; }
+      if (data) setAchievements(data as Achievement[]);
+    };
+    fetchAchievements();
+  }, []);
+
   return (
     <section id="about" className="bg-[#272729] py-[100px] px-6 overflow-hidden">
       <div className="max-w-[1200px] mx-auto">

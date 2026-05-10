@@ -1,11 +1,13 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FadeUp, SlideLeft, SlideRight } from "@/components/AnimatedSection";
+import { supabase } from "@/lib/supabase/client";
 
-type Group = { title: string; color: string; skills: string[]; proof?: string; badge?: string; colSpan?: boolean };
+type Group = { title: string; color: string; skills: string[]; proof?: string; badge?: string; col_span?: boolean };
 
-const groups: Group[] = [
+const DEFAULT_GROUPS: Group[] = [
   {
     title: "Mobile Development",
     color: "#0066cc",
@@ -33,7 +35,7 @@ const groups: Group[] = [
   },
 ];
 
-function SkillsVisual() {
+function SkillsVisual({ groups }: { groups: Group[] }) {
   return (
     <div className="grid grid-cols-2 gap-3 h-full">
       {groups.map((group, gi) => (
@@ -44,7 +46,7 @@ function SkillsVisual() {
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.5, delay: gi * 0.1, ease: [0.21, 0.47, 0.32, 0.98] }}
           whileHover={{ scale: 1.02, y: -4 }}
-          className={`rounded-[18px] p-5 border border-white/[0.06] relative overflow-hidden cursor-default${group.colSpan ? " col-span-2" : ""}`}
+          className={`rounded-[18px] p-5 border border-white/[0.06] relative overflow-hidden cursor-default${group.col_span ? " col-span-2" : ""}`}
           style={{ background: "#2a2a2c" }}
         >
           {/* Accent top bar */}
@@ -88,6 +90,28 @@ function SkillsVisual() {
 }
 
 export default function Skills() {
+  const [groups, setGroups] = useState<Group[]>(DEFAULT_GROUPS);
+
+  useEffect(() => {
+    const fetchSkills = async () => {
+      const { data, error } = await supabase
+        .from("skills")
+        .select("*")
+        .order("order", { ascending: true });
+
+      if (error) {
+        console.error("Failed to fetch skills:", error);
+        return;
+      }
+
+      if (data) {
+        setGroups(data as Group[]);
+      }
+    };
+
+    fetchSkills();
+  }, []);
+
   return (
     <section id="skills" className="bg-[#1d1d1f] py-[100px] px-6 overflow-hidden">
       <div className="max-w-[1200px] mx-auto">
@@ -119,7 +143,7 @@ export default function Skills() {
 
           {/* Left 3/5 - grid visual */}
           <SlideLeft className="lg:col-span-3">
-            <SkillsVisual />
+            <SkillsVisual groups={groups} />
           </SlideLeft>
 
           {/* Right 2/5 - context + current focus */}

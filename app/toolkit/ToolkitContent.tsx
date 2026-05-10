@@ -11,6 +11,7 @@ import OrbitalRing, { LOGO_DATA } from "@/components/OrbitalRing";
 import resourcesData from "@/data/resources.json";
 import weeklyPickData from "@/data/weekly-pick.json";
 import claudeCourseData from "@/data/claude-course.json";
+import { supabase } from "@/lib/supabase/client";
 
 const GitHubCalendar = dynamic<GitHubCalendarProps>(
   () => import("react-github-calendar").then((mod) => ({ default: mod.GitHubCalendar })),
@@ -1348,8 +1349,41 @@ export default function ToolkitContent() {
   const [subscribing, setSubscribing] = useState(false);
   const [subscribeError, setSubscribeError] = useState("");
 
-  const resources = resourcesData as Resource[];
-  const weeklyPick = weeklyPickData as WeeklyPick;
+  const [resources, setResources] = useState<Resource[]>(resourcesData as Resource[]);
+  const [weeklyPick, setWeeklyPick] = useState<WeeklyPick>(weeklyPickData as WeeklyPick);
+
+  useEffect(() => {
+    const fetchToolkitData = async () => {
+      const [{ data: resData, error: resError }, { data: pickData, error: pickError }] =
+        await Promise.all([
+          supabase.from("resources").select("*").order("order", { ascending: true }),
+          supabase.from("weekly_pick").select("*").order("id", { ascending: false }).limit(1).single(),
+        ]);
+
+      if (resError) { console.error("Failed to fetch resources:", resError); }
+      else if (resData) {
+        setResources(resData.map((r) => ({
+          ...r,
+          youtubeLink: r.youtube_link,
+          isFeatured: r.is_featured,
+          iDailyUse: r.is_daily_use,
+        })) as Resource[]);
+      }
+
+      if (pickError) { console.error("Failed to fetch weekly pick:", pickError); }
+      else if (pickData) {
+        setWeeklyPick({
+          title: pickData.title,
+          description: pickData.description,
+          link: pickData.link,
+          reelLink: pickData.reel_link ?? "#",
+          category: pickData.category,
+          week: pickData.week,
+        });
+      }
+    };
+    fetchToolkitData();
+  }, []);
 
   const activeTabRef = useRef(activeTab);
   useEffect(() => { activeTabRef.current = activeTab; }, [activeTab]);

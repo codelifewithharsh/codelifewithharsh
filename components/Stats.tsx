@@ -1,17 +1,20 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useInView } from "framer-motion";
 import { useCountUp, FadeUp } from "@/components/AnimatedSection";
+import { supabase } from "@/lib/supabase/client";
 
-const stats = [
+type Stat = { value: number; suffix: string; label: string; description: string };
+
+const DEFAULT_STATS: Stat[] = [
   { value: 2, suffix: "+", label: "Years shipping apps", description: "used by 10M+ users" },
   { value: 5, suffix: "+", label: "Awards won", description: "at Zeta" },
   { value: 100, suffix: "+", label: "n8n templates", description: "open-sourced for the community" },
   { value: 16, suffix: "K+", label: "Views on Instagram", description: "and counting" },
 ];
 
-function StatItem({ value, suffix, label, description, delay }: typeof stats[0] & { delay: number }) {
+function StatItem({ value, suffix, label, description, delay }: Stat & { delay: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px 0px" });
   const count = useCountUp(value, inView);
@@ -35,6 +38,28 @@ function StatItem({ value, suffix, label, description, delay }: typeof stats[0] 
 }
 
 export default function Stats() {
+  const [stats, setStats] = useState<Stat[]>(DEFAULT_STATS);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      const { data, error } = await supabase
+        .from("stats")
+        .select("*")
+        .order("order", { ascending: true });
+
+      if (error) {
+        console.error("Failed to fetch stats:", error);
+        return;
+      }
+
+      if (data) {
+        setStats(data.map((s) => ({ value: s.value, suffix: s.suffix, label: s.label, description: s.description })));
+      }
+    };
+
+    fetchStats();
+  }, []);
+
   return (
     <section className="bg-[#f5f5f7] border-b border-black/[0.06]">
       <div className="max-w-[1200px] mx-auto px-6">
