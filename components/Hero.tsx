@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 
 const ease = [0.21, 0.47, 0.32, 0.98] as const;
 
@@ -55,13 +62,38 @@ const socials = [
   },
 ];
 
-/* ─── Hero image with floating badge overlays ─── */
+/* ─── Hero visual with mouse-follow glow ─── */
 function HeroVisual() {
-  return (
-    <div className="relative w-full h-[420px] md:h-[490px] flex items-end justify-center select-none">
+  const containerRef = useRef<HTMLDivElement>(null);
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const glowX = useSpring(rawX, { stiffness: 60, damping: 20 });
+  const glowY = useSpring(rawY, { stiffness: 60, damping: 20 });
 
-      {/* Subtle glow behind image - at neck level */}
-      <div className="absolute top-[30%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[55%] bg-[#0066cc]/10 blur-[80px] rounded-full pointer-events-none" />
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    rawX.set((e.clientX - rect.left - rect.width / 2) * 0.2);
+    rawY.set((e.clientY - rect.top - rect.height / 2) * 0.2);
+  };
+
+  const handleMouseLeave = () => {
+    rawX.set(0);
+    rawY.set(0);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative w-full h-[420px] md:h-[490px] flex items-end justify-center select-none"
+    >
+      {/* Mouse-follow glow */}
+      <motion.div
+        style={{ x: glowX, y: glowY }}
+        className="absolute top-[30%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[55%] bg-[#0066cc]/15 blur-[80px] rounded-full pointer-events-none"
+      />
 
       {/* Hero photo */}
       <div className="relative z-10 w-full max-w-[390px] mx-auto">
@@ -77,7 +109,6 @@ function HeroVisual() {
 
       {/* Floating chip - 10M+ Users (top-left) */}
       <div className="float-a absolute top-[8%] left-0 z-20 bg-[#272729]/90 backdrop-blur-sm rounded-[14px] p-2 md:p-3.5 border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
-        {/* Mobile version */}
         <div className="md:hidden flex flex-row items-start gap-2">
           <div className="w-6 h-6 rounded-full bg-[#0066cc]/20 flex-shrink-0 flex items-center justify-center mt-0.5">
             <svg viewBox="0 0 24 24" fill="none" stroke="#2997ff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
@@ -93,8 +124,6 @@ function HeroVisual() {
             <p className="text-[9px] text-white/50 leading-tight">I helped ship</p>
           </div>
         </div>
-
-        {/* Desktop version */}
         <div className="hidden md:flex items-start gap-2.5">
           <div className="w-8 h-8 rounded-full bg-[#0066cc]/20 flex items-center justify-center flex-shrink-0 mt-0.5">
             <svg viewBox="0 0 24 24" fill="none" stroke="#2997ff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
@@ -128,7 +157,7 @@ function HeroVisual() {
         <div className="flex items-center gap-0.5 md:gap-1.5 flex-wrap">
           {[
             { label: "AI", color: "bg-white/15 text-white" },
-            { label: "Automation", color: "bg-white/15 text-white"},
+            { label: "Automation", color: "bg-white/15 text-white" },
             { label: "Tech", color: "bg-white/15 text-white" },
           ].map(({ label, color }) => (
             <span key={label} className={`text-[6px] md:text-[8px] font-medium px-0.5 md:px-1.5 py-0.5 rounded-full ${color}`}>
@@ -159,22 +188,38 @@ function HeroVisual() {
 }
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const textY = useTransform(scrollYProgress, [0, 1], ["0px", "-40px"]);
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0px", "-70px"]);
+
   return (
-    <section className="min-h-screen bg-[#1d1d1f] flex items-center pt-[52px] overflow-hidden">
+    <section ref={sectionRef} className="min-h-screen bg-[#1d1d1f] flex items-center pt-[52px] overflow-hidden">
       <div className="max-w-[1200px] mx-auto px-6 w-full py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
 
           {/* ── Left: Text content ── */}
-          <div className="max-w-[560px]">
+          <motion.div style={{ y: textY }} className="max-w-[560px]">
 
-            {/* Name - HUGE */}
-            <motion.h1
-              {...fadeUp(0.2)}
-              className="text-[64px] sm:text-[80px] md:text-[92px] font-semibold leading-[1.0] tracking-[-0.03em] text-white mb-6"
-            >
-              Harsh Goyal
-            </motion.h1>
-            {/* Tiny subtitle - sits above name */}
+            {/* Name - HUGE, word-split reveal */}
+            <h1 className="text-[64px] sm:text-[80px] md:text-[92px] font-semibold leading-[1.0] tracking-[-0.03em] text-white mb-6">
+              {["Harsh", "Goyal"].map((word, i) => (
+                <motion.span
+                  key={word}
+                  initial={{ opacity: 0, y: 32, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ duration: 0.75, delay: 0.15 + i * 0.1, ease }}
+                  className="inline-block mr-[0.22em] last:mr-0"
+                >
+                  {word}
+                </motion.span>
+              ))}
+            </h1>
+
+            {/* Tiny subtitle */}
             <motion.p
               {...fadeUp(0.1)}
               className="text-[11px] md:text-[12px] font-medium tracking-[0.12em] uppercase text-white/35 mb-4"
@@ -182,15 +227,35 @@ export default function Hero() {
               Software Engineer · AI Builder · Creator
             </motion.p>
 
-            {/* Large statement lines */}
-            <motion.div {...fadeUp(0.3)} className="mb-6">
+            {/* Large statement lines — word-split */}
+            <div className="mb-6">
               <p className="text-[26px] md:text-[30px] font-semibold text-white leading-[1.25] tracking-tight">
-                I build AI products.
+                {["I", "build", "AI", "products."].map((word, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.32 + i * 0.055, ease }}
+                    className="inline-block mr-[0.27em] last:mr-0"
+                  >
+                    {word}
+                  </motion.span>
+                ))}
               </p>
               <p className="text-[26px] md:text-[30px] font-semibold text-white/50 leading-[1.25] tracking-tight">
-                Teaching what I learn.
+                {["Teaching", "what", "I", "learn."].map((word, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.56 + i * 0.055, ease }}
+                    className="inline-block mr-[0.27em] last:mr-0"
+                  >
+                    {word}
+                  </motion.span>
+                ))}
               </p>
-            </motion.div>
+            </div>
 
             {/* Small description */}
             <motion.p
@@ -238,13 +303,14 @@ export default function Hero() {
                 ))}
               </div>
             </motion.div>
-          </div>
+          </motion.div>
 
-          {/* ── Right: Visual ── */}
+          {/* ── Right: Visual with deeper parallax ── */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, delay: 0.3, ease }}
+            style={{ y: imageY }}
           >
             <HeroVisual />
           </motion.div>

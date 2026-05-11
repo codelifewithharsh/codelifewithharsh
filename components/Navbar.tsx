@@ -16,6 +16,7 @@ const navLinks = [
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -24,6 +25,30 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveSection(null);
+      return;
+    }
+    const ids = navLinks.map((l) => l.href.slice(1));
+    const intersecting = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) intersecting.add(entry.target.id);
+          else intersecting.delete(entry.target.id);
+        });
+        setActiveSection(ids.find((id) => intersecting.has(id)) ?? null);
+      },
+      { rootMargin: "-20% 0px -60% 0px" }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [pathname]);
 
   const handleLogoClick = () => {
     setMenuOpen(false);
@@ -86,17 +111,30 @@ export default function Navbar() {
           </button>
 
           {/* Desktop nav - centered */}
-          <ul className="hidden lg:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <button
-                  onClick={() => handleNav(link.href)}
-                  className="nav-link text-white/70 text-[12px] tracking-[-0.12px] hover:text-white transition-colors duration-200 pb-0.5"
-                >
-                  {link.label}
-                </button>
-              </li>
-            ))}
+          <ul className="hidden lg:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+            {navLinks.map((link) => {
+              const sectionId = link.href.slice(1);
+              const isActive = activeSection === sectionId;
+              return (
+                <li key={link.href} className="relative">
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-white/[0.1]"
+                      transition={{ type: "spring", stiffness: 380, damping: 35 }}
+                    />
+                  )}
+                  <button
+                    onClick={() => handleNav(link.href)}
+                    className={`relative z-10 text-[12px] tracking-[-0.12px] px-3 py-1.5 rounded-full transition-colors duration-200 ${
+                      isActive ? "text-white" : "text-white/70 hover:text-white nav-link"
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              );
+            })}
 
             {/* Toolkit - distinct styled link */}
             <li>

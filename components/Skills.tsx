@@ -66,10 +66,15 @@ function SkillsVisual({ groups }: { groups: Group[] }) {
             {group.skills.map((skill, si) => (
               <motion.span
                 key={skill}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
+                initial={{ opacity: 0, scale: 0.75 }}
+                whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: gi * 0.1 + si * 0.05 + 0.2 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 300,
+                  damping: 20,
+                  delay: gi * 0.1 + si * 0.04 + 0.2,
+                }}
                 className="text-[12px] font-normal text-white/65 border border-white/[0.09] rounded-full px-2.5 py-1 hover:text-white hover:border-white/25 transition-colors duration-150"
               >
                 {skill}

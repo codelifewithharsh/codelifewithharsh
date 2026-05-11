@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { FadeUp, StaggerGrid, StaggerItem } from "@/components/AnimatedSection";
+import { useTilt } from "@/hooks/useTilt";
 import { supabase } from "@/lib/supabase/client";
 
 type Project = {
@@ -66,11 +67,15 @@ const DEFAULT_PROJECTS: Project[] = [
 ];
 
 function ProjectCard({ project }: { project: Project }) {
+  const { rotateX, rotateY, handleMouseMove, handleMouseLeave } = useTilt(8);
   return (
     <StaggerItem>
       <motion.article
-        whileHover={{ y: -6 }}
+        whileHover={{ y: -4 }}
         transition={{ duration: 0.25, ease: [0.21, 0.47, 0.32, 0.98] }}
+        style={{ rotateX, rotateY, transformPerspective: 900 }}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
         className="group bg-white rounded-[22px] p-7 flex flex-col gap-5 h-full border border-black/[0.07] hover:border-black/[0.12] transition-colors duration-300 shadow-sm hover:shadow-lg hover:shadow-black/[0.06]"
       >
         {/* Icon + label */}

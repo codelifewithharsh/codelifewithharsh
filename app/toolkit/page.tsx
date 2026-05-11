@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import ToolkitContent from "./ToolkitContent";
 
 export const metadata: Metadata = {
@@ -10,11 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ToolkitPage() {
-  return (
-    <>
-      <Navbar />
-      <ToolkitContent />
-      <Footer />
-    </>
-  );
+  return <ToolkitContent />;
 }

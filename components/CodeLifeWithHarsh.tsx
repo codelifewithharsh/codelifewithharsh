@@ -3,7 +3,9 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { SlideLeft, SlideRight, FadeUp } from "@/components/AnimatedSection";
+import { useTilt } from "@/hooks/useTilt";
 import { supabase } from "@/lib/supabase/client";
 
 type ReelCard = { image: string; title: string; views: string };
@@ -14,55 +16,58 @@ const DEFAULT_REELS: ReelCard[] = [
   { image: "/100_n8n.jpg", title: "100 n8n templates", views: "1.8K views" },
 ];
 
+function ReelCardItem({ card, i }: { card: ReelCard; i: number }) {
+  const { rotateX, rotateY, handleMouseMove, handleMouseLeave } = useTilt(12);
+  return (
+    <Link
+      href="https://instagram.com/codelifewithharsh"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="absolute bottom-0 group cursor-pointer"
+      style={{
+        width: 182,
+        height: 322,
+        transform: `translateX(${(i - 1) * 85}px) rotate(${(i - 1) * 7}deg) scale(${i === 1 ? 1.08 : 1})`,
+        zIndex: 3 - Math.abs(i - 1),
+      }}
+    >
+      <motion.div
+        style={{ rotateX, rotateY, transformPerspective: 600, height: "100%" }}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+      >
+        <div className="rounded-[20px] overflow-hidden shadow-[0_16px_60px_rgba(0,0,0,0.3)] group-hover:shadow-[0_24px_80px_rgba(0,0,0,0.4)] transition-shadow duration-300 h-full relative">
+          <Image src={card.image} alt={card.title} fill className="object-cover" />
+
+          <div className="absolute top-3 right-3 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full z-20">
+            <p className="text-white text-[9px] font-medium">{card.views}</p>
+          </div>
+
+          <div className="absolute inset-0 flex items-center justify-center group-hover:bg-black/20 transition-colors duration-300 z-10">
+            <div className="w-12 h-12 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center group-hover:bg-white/35 transition-colors">
+              <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 ml-1">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </div>
+          </div>
+
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-8 pb-3 px-3 z-10">
+            <p className="text-white text-[11px] font-medium leading-tight line-clamp-2">
+              {card.title}
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    </Link>
+  );
+}
+
 function ReelCards({ cards }: { cards: ReelCard[] }) {
   return (
     <div className="flex items-center justify-center h-full py-8">
       <div className="relative flex items-end justify-center scale-[0.8] md:scale-100 origin-bottom" style={{ height: 380 }}>
         {cards.map((card, i) => (
-          <Link
-            key={i}
-            href="https://instagram.com/codelifewithharsh"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="absolute bottom-0 group cursor-pointer transition-all duration-300 hover:scale-[1.03]"
-            style={{
-              width: 182,
-              height: 322,
-              transform: `translateX(${(i - 1) * 85}px) rotate(${(i - 1) * 7}deg) scale(${i === 1 ? 1.08 : 1})`,
-              zIndex: 3 - Math.abs(i - 1),
-            }}
-          >
-            <div className="rounded-[20px] overflow-hidden shadow-[0_16px_60px_rgba(0,0,0,0.3)] group-hover:shadow-[0_24px_80px_rgba(0,0,0,0.4)] transition-shadow duration-300 h-full relative">
-              {/* Image */}
-              <Image
-                src={card.image}
-                alt={card.title}
-                fill
-                className="object-cover"
-              />
-
-              {/* View count badge - top right */}
-              <div className="absolute top-3 right-3 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full z-20">
-                <p className="text-white text-[9px] font-medium">{card.views}</p>
-              </div>
-
-              {/* Play button overlay - center */}
-              <div className="absolute inset-0 flex items-center justify-center group-hover:bg-black/20 transition-colors duration-300 z-10">
-                <div className="w-12 h-12 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center group-hover:bg-white/35 transition-colors">
-                  <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 ml-1">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Title overlay - bottom with gradient */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-8 pb-3 px-3 z-10">
-                <p className="text-white text-[11px] font-medium leading-tight line-clamp-2">
-                  {card.title}
-                </p>
-              </div>
-            </div>
-          </Link>
+          <ReelCardItem key={i} card={card} i={i} />
         ))}
       </div>
     </div>

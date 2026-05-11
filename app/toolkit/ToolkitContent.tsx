@@ -1284,44 +1284,55 @@ function StickyTabBar({
             const isActive = activeTab === tab;
             const isClaude = tab === "✦ Claude";
             return (
-              <button
-                key={tab}
-                onClick={() => onTabClick(tab)}
-                style={{
-                  flexShrink: 0,
-                  fontSize: 13,
-                  fontWeight: isClaude ? 600 : 500,
-                  padding: "6px 16px",
-                  borderRadius: 20,
-                  border: isClaude
-                    ? isActive
-                      ? "1px solid rgba(227,95,61,0.6)"
-                      : "1px solid rgba(227,95,61,0.3)"
-                    : isActive
-                    ? "1px solid rgba(127,119,221,0.3)"
-                    : "1px solid transparent",
-                  background: isClaude
-                    ? isActive
-                      ? "rgba(227,95,61,0.2)"
-                      : "rgba(227,95,61,0.08)"
-                    : isActive
-                    ? "rgba(127,119,221,0.15)"
-                    : "transparent",
-                  color: isClaude
-                    ? isActive
-                      ? "#FF7A5C"
-                      : "#E85D3D"
-                    : isActive
-                    ? "#7F77DD"
-                    : "rgba(255,255,255,0.4)",
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                  whiteSpace: "nowrap",
-                }}
-                className={!isActive && !isClaude ? "hover:bg-white/[0.06] hover:!text-white/70" : ""}
-              >
-                {tab}
-              </button>
+              <div key={tab} style={{ position: "relative", flexShrink: 0 }}>
+                {isActive && !isClaude && (
+                  <motion.div
+                    layoutId="tab-pill"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      borderRadius: 20,
+                      background: "rgba(127,119,221,0.15)",
+                      border: "1px solid rgba(127,119,221,0.3)",
+                    }}
+                    transition={{ type: "spring", stiffness: 380, damping: 35 }}
+                  />
+                )}
+                <button
+                  onClick={() => onTabClick(tab)}
+                  style={{
+                    position: "relative",
+                    zIndex: 1,
+                    fontSize: 13,
+                    fontWeight: isClaude ? 600 : 500,
+                    padding: "6px 16px",
+                    borderRadius: 20,
+                    border: isClaude
+                      ? isActive
+                        ? "1px solid rgba(227,95,61,0.6)"
+                        : "1px solid rgba(227,95,61,0.3)"
+                      : "1px solid transparent",
+                    background: isClaude
+                      ? isActive
+                        ? "rgba(227,95,61,0.2)"
+                        : "rgba(227,95,61,0.08)"
+                      : "transparent",
+                    color: isClaude
+                      ? isActive
+                        ? "#FF7A5C"
+                        : "#E85D3D"
+                      : isActive
+                      ? "#7F77DD"
+                      : "rgba(255,255,255,0.4)",
+                    cursor: "pointer",
+                    transition: "color 0.15s ease",
+                    whiteSpace: "nowrap",
+                  }}
+                  className={!isActive && !isClaude ? "hover:!text-white/70" : ""}
+                >
+                  {tab}
+                </button>
+              </div>
             );
           })}
         </div>
@@ -1615,24 +1626,40 @@ export default function ToolkitContent() {
 
       {/* Content area - course or resource rows */}
       <div id="toolkit-content-area" className="max-w-[1200px] mx-auto px-6 pt-10 pb-6">
-        {activeTab === "✦ Claude" ? (
-          <ClaudeCoursePage />
-        ) : (
-          <>
-            <WeeklyPickCard pick={weeklyPick} />
-            {CATEGORIES.map((category, idx) => {
-              const categoryResources = resources.filter((r) => r.category === category);
-              return (
-                <CategoryRow
-                  key={category}
-                  category={category}
-                  resources={categoryResources}
-                  accentColor={ROW_ACCENT_COLORS[idx % 2]}
-                />
-              );
-            })}
-          </>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {activeTab === "✦ Claude" ? (
+            <motion.div
+              key="claude"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28, ease: "easeOut" }}
+            >
+              <ClaudeCoursePage />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="resources"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28, ease: "easeOut" }}
+            >
+              <WeeklyPickCard pick={weeklyPick} />
+              {CATEGORIES.map((category, idx) => {
+                const categoryResources = resources.filter((r) => r.category === category);
+                return (
+                  <CategoryRow
+                    key={category}
+                    category={category}
+                    resources={categoryResources}
+                    accentColor={ROW_ACCENT_COLORS[idx % 2]}
+                  />
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* GitHub activity */}
