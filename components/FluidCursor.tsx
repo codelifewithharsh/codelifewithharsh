@@ -304,7 +304,7 @@ export default function FluidCursor() {
         this.fragmentShaderSource = fragSrc;
       }
       setKeywords(keywords: string[]) {
-        let hash = keywords.reduce((h, k) => h + hashCode(k), 0);
+        const hash = keywords.reduce((h, k) => h + hashCode(k), 0);
         let prog = this.programs[hash];
         if (!prog) {
           const frag = compileShader(gl.FRAGMENT_SHADER, this.fragmentShaderSource, keywords);
