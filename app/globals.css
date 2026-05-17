@@ -36,6 +36,12 @@ body {
   outline-offset: 2px;
 }
 
+/* ─── Academy banner shimmer ─── */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(200%); }
+}
+
 /* ─── Floating animations for hero badge chips ─── */
 @keyframes float-a {
   0%, 100% { transform: translateY(0px); }

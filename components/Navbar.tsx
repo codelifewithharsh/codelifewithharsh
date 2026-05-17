@@ -80,6 +80,7 @@ export default function Navbar() {
   };
 
   const isToolkitPage = pathname === "/toolkit";
+  const isAcademyPage = pathname === "/academy";
 
   return (
     <>
@@ -87,7 +88,7 @@ export default function Navbar() {
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`transition-all duration-300 ${
           scrolled
             ? "bg-black/85 backdrop-blur-xl border-b border-white/[0.06]"
             : "bg-black"
@@ -154,6 +155,17 @@ export default function Navbar() {
 
           {/* Right: CTA */}
           <div className="flex items-center gap-3">
+            <Link
+              href="/academy"
+              className={`hidden sm:inline-flex items-center gap-1.5 text-[12px] tracking-[-0.12px] px-3.5 py-[7px] rounded-full border transition-all duration-200 font-medium flex-shrink-0 ${
+                isAcademyPage
+                  ? "text-white bg-gradient-to-r from-[#EC4899] to-[#7C3AED] border-transparent"
+                  : "text-white border-white/[0.14] hover:border-white/[0.2] hover:bg-white/[0.05]"
+              }`}
+            >
+              <span className="text-sm">🎓</span>
+              AI Academy
+            </Link>
             <button
               onClick={handleConnectClick}
               className="hidden sm:inline-flex items-center bg-[#0066cc] hover:bg-[#0071e3] text-white text-[12px] font-medium px-4 py-[7px] rounded-full transition-all duration-200 active:scale-95 flex-shrink-0"
@@ -211,11 +223,31 @@ export default function Navbar() {
                 </motion.li>
               ))}
 
-              {/* Toolkit mobile */}
+              {/* Academy mobile */}
               <motion.li
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: navLinks.length * 0.05 }}
+              >
+                <Link
+                  href="/academy"
+                  onClick={() => setMenuOpen(false)}
+                  className={`w-full flex items-center gap-2 text-[15px] py-3.5 border-b border-white/[0.08] transition-colors ${
+                    isAcademyPage
+                      ? "text-transparent bg-gradient-to-r from-[#EC4899] to-[#7C3AED] bg-clip-text font-semibold"
+                      : "text-white hover:text-white/80"
+                  }`}
+                >
+                  <span className="text-lg">🎓</span>
+                  AI Academy
+                </Link>
+              </motion.li>
+
+              {/* Toolkit mobile */}
+              <motion.li
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: (navLinks.length + 1) * 0.05 }}
               >
                 <Link
                   href="/toolkit"

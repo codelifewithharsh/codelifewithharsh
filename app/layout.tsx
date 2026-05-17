@@ -3,9 +3,9 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import FluidCursor from "@/components/FluidCursor";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -50,10 +50,10 @@ export default function RootLayout({
     <html lang="en" className={inter.variable}>
       <body>
         <FluidCursor />
+        <SiteHeader />
         <ScrollProgressBar />
-        <Navbar />
         <PageTransition>{children}</PageTransition>
-        <Footer />
+        <SiteFooter />
       </body>
     </html>
   );
