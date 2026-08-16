@@ -19,7 +19,7 @@ export default function AcademyBanner() {
         >
           <Link
             href="/academy"
-            className="relative block bg-gradient-to-r from-[#7C3AED] via-[#a855f7] to-[#EC4899] px-4 py-2.5"
+            className="relative block bg-gradient-to-r from-[#0066cc] via-[#0071e3] to-[#2997ff] px-4 py-2.5"
           >
             {/* Shimmer overlay */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -27,11 +27,9 @@ export default function AcademyBanner() {
             </div>
 
             <div className="flex items-center justify-center gap-3">
-              <span className="text-sm hidden sm:inline">🎓</span>
-
               <p className="text-white text-xs sm:text-sm font-medium text-center leading-snug">
-                <span className="font-bold">AI Academy is live.</span>
-                <span className="opacity-90"> Teaching teens real AI skills — 5 sessions, 6 projects.</span>
+                <span className="font-bold">New: AI Masterclass for Product Managers.</span>
+                <span className="opacity-90"> Close the gap between you and your engineers.</span>
               </p>
 
               <span className="flex-shrink-0 text-xs font-bold text-white bg-white/20 border border-white/30 px-3 py-1 rounded-full whitespace-nowrap">

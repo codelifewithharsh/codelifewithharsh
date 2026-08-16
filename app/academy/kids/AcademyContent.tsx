@@ -108,7 +108,7 @@ export default function AcademyContent() {
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/10 mb-6"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#a855f7] pulse-dot" />
-              <span className="text-xs font-medium text-[#c084fc]">Now enrolling — June 2026</span>
+              <span className="text-xs font-medium text-[#c084fc]">Coming soon</span>
             </motion.div>
 
             <motion.h1
@@ -175,7 +175,7 @@ export default function AcademyContent() {
             </motion.div>
           </div>
 
-          {/* Right — hero image */}
+          {/* Right - hero image */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -409,7 +409,7 @@ export default function AcademyContent() {
               5-Session Roadmap
             </h2>
             <p className="text-gray-400">
-              Every session is a new level. By the end, your child has built real things with AI — not just watched videos about it.
+              Every session is a new level. By the end, your child has built real things with AI - not just watched videos about it.
             </p>
           </SlideLeft>
 
@@ -450,7 +450,7 @@ export default function AcademyContent() {
         <div className="rounded-3xl bg-gradient-to-br from-[#272729] to-[#1a1a2e] border border-white/[0.07] overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
 
-            {/* Image — Harsh with mic */}
+            {/* Image - Harsh with mic */}
             <SlideLeft className="relative">
               <div className="relative h-72 md:h-full min-h-[320px] bg-gradient-to-br from-[#1e1b4b] to-[#272729] flex items-center justify-center overflow-hidden">
                 {/* Replace with actual mic/tech talk photo */}
