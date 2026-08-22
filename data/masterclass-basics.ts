@@ -139,3 +139,8 @@ export const kidsCard = {
   text: "Looking for the AI course for kids aged 12–15? See AI Unlocked →",
   href: "/academy/kids",
 };
+
+export const studentsCard = {
+  text: "Still in college or just graduated? See the AI Basics course for graduates →",
+  href: "/academy/students",
+};

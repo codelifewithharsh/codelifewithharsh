@@ -18,6 +18,7 @@ import {
   faqs,
   finalCta,
   kidsCard,
+  studentsCard,
 } from "@/data/masterclass-basics";
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -384,10 +385,16 @@ export default function MasterclassContent() {
       </FadeUp>
 
       {/* ══════════════════════════════════════════
-          KIDS COURSE FOOTNOTE
+          RELATED COURSES FOOTNOTE
       ══════════════════════════════════════════ */}
       <FadeUp>
-        <section className="max-w-3xl mx-auto px-6 pb-24">
+        <section className="max-w-3xl mx-auto px-6 pb-24 space-y-3">
+          <Link
+            href={studentsCard.href}
+            className="block rounded-xl border border-white/[0.06] bg-white/[0.015] px-6 py-4 text-center text-sm text-white/40 hover:text-white/65 hover:border-white/[0.12] transition-colors"
+          >
+            {studentsCard.text}
+          </Link>
           <Link
             href={kidsCard.href}
             className="block rounded-xl border border-white/[0.06] bg-white/[0.015] px-6 py-4 text-center text-sm text-white/40 hover:text-white/65 hover:border-white/[0.12] transition-colors"

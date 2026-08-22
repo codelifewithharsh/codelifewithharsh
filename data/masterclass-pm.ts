@@ -1,8 +1,8 @@
 export const whatsappLink =
-  "https://wa.me/917717418723?text=Hi%20Harsh%2C%20I%20want%20to%20join%20the%20AI%20masterclass%20for%20PMs";
+  "https://wa.me/917717418723?text=Hi%20Harsh%2C%20I%20want%20to%20join%20the%20AI%20workshop%20for%20PMs";
 
 export const hero = {
-  eyebrow: "AI Masterclass for Product Managers",
+  eyebrow: "AI Workshop for Product Managers",
   headline: "Close the gap between you and your engineers.",
   subheadline:
     "Read your own codebase, understand what's actually being built, and learn to ship - without writing code.",
@@ -41,7 +41,7 @@ export const transformation = {
   subheadline: "Two and a half hours is what moves you to the right.",
   columnLabels: {
     before: "Right now",
-    after: "After the masterclass",
+    after: "After the workshop",
   },
   rows: [
     {
@@ -204,7 +204,7 @@ export const finalCta = {
 
 export const otherCourses = [
   {
-    text: "New to AI? Start with the AI Basics masterclass →",
+    text: "New to AI? Start with the AI Basics workshop →",
     href: "/academy/basics",
   },
   {

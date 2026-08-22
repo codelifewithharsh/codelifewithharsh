@@ -351,7 +351,7 @@ export default function PMMasterclassContent() {
             <iframe
               className="w-full h-full"
               src="ADD_VIDEO_EMBED_URL"
-              title="AI Masterclass for Product Managers - preview"
+              title="AI Workshop for Product Managers - preview"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />

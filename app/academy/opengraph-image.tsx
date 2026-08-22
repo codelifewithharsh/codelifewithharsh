@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "AI Masterclass for Product Managers";
+export const alt = "AI Workshop for Product Managers";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,7 +22,7 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", fontSize: 28, color: "#2997ff", fontWeight: 600, marginBottom: 28 }}>
-          codelifewithharsh · AI Masterclass for PMs
+          codelifewithharsh · AI Workshop for PMs
         </div>
         <div style={{ display: "flex", fontSize: 56, fontWeight: 600, lineHeight: 1.15, maxWidth: 980 }}>
           Close the gap between you and your engineers.
