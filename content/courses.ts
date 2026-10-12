@@ -18,8 +18,8 @@ export type Course = {
 export const academyHeader = {
   title: "AI Academy",
   sub: "Live workshops on using AI properly at work — taught by an engineer who uses it in production every day.",
-  statusNote:
-    "No public batches are running right now. Interested in a future batch, or want a private workshop for your team? Get in touch.",
+  statusTitle: "No public batches are running right now.",
+  statusBody: "Interested in a future batch, or want a private workshop for your team?",
 };
 
 export const courses: Course[] = [

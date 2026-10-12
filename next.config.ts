@@ -8,9 +8,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/academy/basics", destination: "/academy#ai-basics-professionals", permanent: true },
-      { source: "/academy/students", destination: "/academy#ai-basics-graduates", permanent: true },
-      { source: "/academy/kids", destination: "/academy#ai-unlocked", permanent: true },
+      { source: "/academy/basics", destination: "/academy#ai-basics-professionals", statusCode: 301 },
+      { source: "/academy/students", destination: "/academy#ai-basics-graduates", statusCode: 301 },
+      { source: "/academy/kids", destination: "/academy#ai-unlocked", statusCode: 301 },
     ];
   },
 };
