@@ -1,25 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { supabaseAdmin } from "@/lib/supabase/server";
+import { getSiteSettings } from "@/lib/settings";
+import { contactTopics } from "@/content/contact";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, message } = await req.json();
+    const body = await req.json();
+    const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-    if (!name || !email || !message) {
+    // Honeypot: real visitors never see or fill this field.
+    if (str(body.website, 200)) {
+      return NextResponse.json({ success: true });
+    }
+
+    const rawName = str(body.name, 120);
+    const rawEmail = str(body.email, 200);
+    const rawMessage = str(body.message, 5000);
+    const topic = contactTopics.find((t) => t === body.topic) ?? "Something else";
+
+    if (!rawName || !rawEmail || !rawMessage) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
-
-    const { error: dbError } = await supabaseAdmin
-      .from("contact_messages")
-      .insert({ name, email, message });
-
-    if (dbError) {
-      console.error("Supabase insert error:", dbError);
-      return NextResponse.json({ error: "Failed to save message" }, { status: 500 });
+    if (!EMAIL_REGEX.test(rawEmail)) {
+      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
     }
+
+    // Best-effort log to the existing contact_messages table; email is the source of truth.
+    try {
+      const { error: dbError } = await supabaseAdmin
+        .from("contact_messages")
+        .insert({ name: rawName, email: rawEmail, message: `[${topic}] ${rawMessage}` });
+      if (dbError) console.error("Supabase insert error:", dbError);
+    } catch (dbErr) {
+      console.error("Supabase insert failed:", dbErr);
+    }
+
+    const { email: destination } = await getSiteSettings();
+    const name = escapeHtml(rawName);
+    const email = escapeHtml(rawEmail);
+    const message = escapeHtml(rawMessage).replace(/\n/g, "<br />");
+    const topicHtml = escapeHtml(topic);
 
     const contactEmailHtml = `
 <!DOCTYPE html>
@@ -47,6 +81,12 @@ export async function POST(req: NextRequest) {
             <td style="padding: 28px 40px;">
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 12px; background: #18181B; border: 1px solid #27272A; border-radius: 8px; padding: 14px 16px;">
                 <tr>
+                  <td width="80" style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #52525B; vertical-align: top; padding-top: 1px;">About</td>
+                  <td style="font-size: 15px; font-weight: 500; color: #E4E4E7;">${topicHtml}</td>
+                </tr>
+              </table>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 12px; background: #18181B; border: 1px solid #27272A; border-radius: 8px; padding: 14px 16px;">
+                <tr>
                   <td width="80" style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #52525B; vertical-align: top; padding-top: 1px;">Name</td>
                   <td style="font-size: 15px; font-weight: 500; color: #E4E4E7;">${name}</td>
                 </tr>
@@ -66,7 +106,7 @@ export async function POST(req: NextRequest) {
               <table width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="center">
-                    <a href="mailto:${email}?subject=Re: Your message on codelifewithharsh.vercel.app" style="display: inline-block; background: #7F77DD; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 500; padding: 12px 32px; border-radius: 8px; letter-spacing: 0.02em;">Reply to ${name} -></a>
+                    <a href="mailto:${email}?subject=Re: your message on codelifewithharsh.com" style="display: inline-block; background: #7F77DD; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 500; padding: 12px 32px; border-radius: 8px; letter-spacing: 0.02em;">Reply to ${name} -></a>
                   </td>
                 </tr>
               </table>
@@ -74,7 +114,7 @@ export async function POST(req: NextRequest) {
           </tr>
           <tr>
             <td style="padding: 20px 40px; border-top: 1px solid #1E1E24; background: #0D0D10;">
-              <p style="margin: 0; font-size: 12px; color: #3F3F46; line-height: 1.6;">Sent from your portfolio contact form at codelifewithharsh.vercel.app</p>
+              <p style="margin: 0; font-size: 12px; color: #3F3F46; line-height: 1.6;">Sent from the contact form at codelifewithharsh.com</p>
             </td>
           </tr>
         </table>
@@ -87,15 +127,15 @@ export async function POST(req: NextRequest) {
 
     const { error: emailError } = await resend.emails.send({
       from: "Portfolio Contact <onboarding@resend.dev>",
-      to: "harshgoyal1415@gmail.com",
-      replyTo: email,
-      subject: `New message from ${name}`,
+      to: destination,
+      replyTo: rawEmail,
+      subject: `[${topic}] New message from ${rawName}`,
       html: contactEmailHtml,
     });
 
     if (emailError) {
       console.error("Resend error:", emailError);
-      return NextResponse.json({ error: emailError.message }, { status: 500 });
+      return NextResponse.json({ error: "Failed to send" }, { status: 502 });
     }
 
     return NextResponse.json({ success: true });

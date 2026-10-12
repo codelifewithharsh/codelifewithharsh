@@ -1,10 +1,7 @@
-"use client";
-
-import { usePathname } from "next/navigation";
 import Footer from "@/components/Footer";
+import { getSiteSettings } from "@/lib/settings";
 
-export default function SiteFooter() {
-  const pathname = usePathname();
-  if (pathname === "/academy/kids") return null;
-  return <Footer />;
+export default async function SiteFooter() {
+  const settings = await getSiteSettings();
+  return <Footer settings={settings} />;
 }

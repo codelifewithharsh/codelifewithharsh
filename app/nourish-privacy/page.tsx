@@ -35,10 +35,10 @@ export default function NourishPrivacyPage() {
           <p>
             If you have any questions, contact us at{" "}
             <a
-              href="mailto:codelifewithharsh@gmail.com"
+              href="mailto:harshgoyal1415@gmail.com"
               className="text-[#2997ff] hover:text-[#0071e3] transition-colors"
             >
-              codelifewithharsh@gmail.com
+              harshgoyal1415@gmail.com
             </a>
             .
           </p>
@@ -153,10 +153,10 @@ export default function NourishPrivacyPage() {
                 <strong className="text-white">Request full account deletion</strong>{" "}
                 by emailing{" "}
                 <a
-                  href="mailto:codelifewithharsh@gmail.com"
+                  href="mailto:harshgoyal1415@gmail.com"
                   className="text-[#2997ff] hover:text-[#0071e3] transition-colors"
                 >
-                  codelifewithharsh@gmail.com
+                  harshgoyal1415@gmail.com
                 </a>
                 . We will permanently delete your profile, meal logs, AI usage
                 history, and feedback within 30 days.
@@ -185,10 +185,10 @@ export default function NourishPrivacyPage() {
             <p>
               Questions or requests? Email{" "}
               <a
-                href="mailto:codelifewithharsh@gmail.com"
+                href="mailto:harshgoyal1415@gmail.com"
                 className="text-[#2997ff] hover:text-[#0071e3] transition-colors"
               >
-                codelifewithharsh@gmail.com
+                harshgoyal1415@gmail.com
               </a>
               .
             </p>

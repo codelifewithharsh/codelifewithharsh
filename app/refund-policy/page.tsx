@@ -22,7 +22,7 @@ export default function RefundPolicyPage() {
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
             Refund Policy
           </h1>
-          <p className="mt-4 text-white/50 text-sm">Last updated: August 15, 2026</p>
+          <p className="mt-4 text-white/50 text-sm">Last updated: 12 Oct 2026</p>
         </header>
 
         <div className="space-y-6 text-white/70 leading-relaxed text-[17px]">
@@ -44,7 +44,7 @@ export default function RefundPolicyPage() {
 
           <Section title="How to request a refund">
             <p>
-              Message us on WhatsApp or via our{" "}
+              Email us or use our{" "}
               <Link href="/contact" className="text-[#2997ff] hover:text-[#0071e3] transition-colors">
                 Contact page
               </Link>{" "}

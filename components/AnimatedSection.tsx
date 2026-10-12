@@ -134,23 +134,34 @@ export function StaggerItem({
   );
 }
 
-/* ─── Count-up hook ─── */
-export function useCountUp(target: number, inView: boolean, duration = 1800) {
-  const [count, setCount] = useState(0);
+/* ─── Count-up hook ───
+   Starts at the final value so server HTML (crawlers, link previews, slow
+   phones) never shows "0+". After hydration it resets to 0 and counts up
+   once the element scrolls into view. */
+export function useCountUp(target: number, inView: boolean, duration = 1800, decimals = 0) {
+  const [count, setCount] = useState(target);
+  const animated = useRef(false);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!animated.current && !inView) setCount(0);
+  }, [inView]);
+
+  useEffect(() => {
+    if (!inView || animated.current) return;
+    const factor = Math.pow(10, decimals);
     let startTime: number;
+    let raf: number;
     const step = (ts: number) => {
       if (!startTime) startTime = ts;
       const progress = Math.min((ts - startTime) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.floor(eased * target));
-      if (progress < 1) requestAnimationFrame(step);
+      setCount(progress < 1 ? Math.floor(eased * target * factor) / factor : target);
+      if (progress < 1) raf = requestAnimationFrame(step);
+      else animated.current = true;
     };
-    const raf = requestAnimationFrame(step);
+    raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [inView, target, duration]);
+  }, [inView, target, duration, decimals]);
 
   return count;
 }
