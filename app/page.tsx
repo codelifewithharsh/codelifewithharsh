@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import Stats from "@/components/Stats";
 import Projects from "@/components/Projects";
@@ -15,6 +16,10 @@ import { getSiteSettings } from "@/lib/settings";
 import { site, socials } from "@/content/site";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 function PersonJsonLd() {
   const data = {
