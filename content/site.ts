@@ -39,7 +39,6 @@ export const headerNav: NavItem[] = [
   { label: "Services", href: "/services" },
   { label: "About", href: "/#about" },
   { label: "Academy", href: "/academy" },
-  { label: "Toolkit", href: "/toolkit" },
 ];
 
 export const headerCta: NavItem = { label: "Let's talk", href: "/#contact" };
@@ -48,7 +47,7 @@ export const footerSiteLinks: NavItem[] = [
   { label: "Work", href: "/work" },
   { label: "Services", href: "/services" },
   { label: "Academy", href: "/academy" },
-  { label: "Toolkit", href: "/toolkit" },
+  { label: "Free resources", href: "/toolkit" },
   { label: "Resume", href: "/resume" },
 ];
 
