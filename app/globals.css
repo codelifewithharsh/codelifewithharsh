@@ -131,3 +131,16 @@ body {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.08); }
 }
+
+/* ─── Farewell notes pinned to a board (desktop, motion-safe only) ─── */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .note-pin {
+    rotate: var(--tilt, 0deg);
+    transition: rotate 0.3s ease, translate 0.3s ease, box-shadow 0.3s ease;
+  }
+  .note-pin:hover {
+    rotate: 0deg;
+    translate: 0 -6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+  }
+}

@@ -5,7 +5,6 @@ import ContactForm from "@/components/ContactForm";
 import ProjectCard from "@/components/ProjectCard";
 import SectionHeader from "@/components/SectionHeader";
 import ServiceCard from "@/components/ServiceCard";
-import { TestimonialCard } from "@/components/Testimonials";
 import {
   audiences,
   faqs,
@@ -17,7 +16,6 @@ import {
   whyMe,
 } from "@/content/services";
 import { getProject, servicesProofTitles } from "@/content/projects";
-import { colleagueTestimonials } from "@/content/testimonials";
 import { site } from "@/content/site";
 import { getSiteSettings, telHref } from "@/lib/settings";
 
@@ -207,18 +205,6 @@ export default async function ServicesPage() {
             ))}
           </div>
 
-          {colleagueTestimonials.length > 0 && (
-            <div className="mt-16">
-              <h3 className="text-[24px] md:text-[28px] font-semibold text-[#1d1d1f] tracking-tight mb-6">
-                What engineers and managers I&apos;ve worked with say
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {colleagueTestimonials.slice(0, 3).map((t) => (
-                  <TestimonialCard key={t.name} t={t} />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </section>
 

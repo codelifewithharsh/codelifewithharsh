@@ -1,6 +1,6 @@
-import type { Testimonial } from "@/content/testimonials";
+import type { WorkshopTestimonial } from "@/content/testimonials";
 
-function initials(name: string) {
+export function initials(name: string) {
   return name
     .split(/\s+/)
     .map((p) => p[0])
@@ -15,7 +15,7 @@ function sourceLinkLabel(url: string) {
   return "View original ↗";
 }
 
-export function TestimonialCard({ t, tone = "light" }: { t: Testimonial; tone?: "light" | "dark" }) {
+export function TestimonialCard({ t, tone = "light" }: { t: WorkshopTestimonial; tone?: "light" | "dark" }) {
   const dark = tone === "dark";
   return (
     <figure

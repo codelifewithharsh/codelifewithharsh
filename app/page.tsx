@@ -11,7 +11,8 @@ import Awards from "@/components/Awards";
 import Connect from "@/components/Connect";
 import SectionHeader from "@/components/SectionHeader";
 import { TestimonialCard } from "@/components/Testimonials";
-import { colleagueTestimonials, workshopTestimonials } from "@/content/testimonials";
+import FarewellNotes from "@/components/FarewellNotes";
+import { farewellSection, publishedFarewellNotes, workshopTestimonials } from "@/content/testimonials";
 import { getSiteSettings } from "@/lib/settings";
 import { site, socials } from "@/content/site";
 
@@ -48,7 +49,7 @@ function PersonJsonLd() {
 
 export default async function Home() {
   const settings = await getSiteSettings();
-  const homeTestimonials = [...colleagueTestimonials.slice(0, 3), ...workshopTestimonials.slice(0, 1)];
+  const featuredWorkshop = workshopTestimonials[0];
 
   return (
     <main>
@@ -62,14 +63,38 @@ export default async function Home() {
       <ServicesTeaser />
       <Speaking />
       <Awards />
-      {homeTestimonials.length > 0 && (
-        <section id="testimonials" className="bg-[#f5f5f7] py-[100px] px-6 scroll-mt-[52px]">
+      {publishedFarewellNotes.length > 0 && (
+        <section id="notes" aria-labelledby="notes-heading" className="bg-[#f5f5f7] py-[100px] px-6 overflow-hidden scroll-mt-[52px]">
           <div className="max-w-[1200px] mx-auto">
-            <SectionHeader eyebrow="Testimonials" title="What people I've worked with say" tone="light" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {homeTestimonials.map((t) => (
-                <TestimonialCard key={t.name} t={t} />
-              ))}
+            <SectionHeader
+              id="notes-heading"
+              eyebrow={farewellSection.eyebrow}
+              title={farewellSection.heading}
+              sub={farewellSection.sub}
+              tone="light"
+            />
+            <FarewellNotes notes={publishedFarewellNotes} />
+            {farewellSection.linkedinPostUrl && (
+              <p className="mt-10">
+                <a
+                  href={farewellSection.linkedinPostUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[15px] font-medium text-[#0066cc] hover:underline underline-offset-2"
+                >
+                  {farewellSection.linkedinPostLabel}
+                </a>
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+      {featuredWorkshop && (
+        <section id="workshop-note" className="bg-white py-[100px] px-6 scroll-mt-[52px]">
+          <div className="max-w-[1200px] mx-auto">
+            <SectionHeader eyebrow="From a workshop" title="What people I've worked with say" tone="light" />
+            <div className="max-w-[760px]">
+              <TestimonialCard t={featuredWorkshop} />
             </div>
           </div>
         </section>
