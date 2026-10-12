@@ -30,7 +30,7 @@ export default function Stats() {
   return (
     <section aria-label="Proof" className="bg-[#f5f5f7] border-b border-black/[0.06]">
       <div className="max-w-[1200px] mx-auto px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-black/[0.06]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-black/[0.06]">
           {proofStrip.map((s, i) => (
             <StatItem key={s.label} {...s} delay={i * 0.08} />
           ))}

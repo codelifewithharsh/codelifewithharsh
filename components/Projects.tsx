@@ -4,7 +4,7 @@ import ProjectCard from "@/components/ProjectCard";
 import SectionHeader from "@/components/SectionHeader";
 import { featuredProjectTitles, getProject } from "@/content/projects";
 
-// Homepage "Selected work" — top 4 projects, each linking to its case study.
+// Homepage "Selected work" — featured projects, each linking to its case study.
 export default function Projects({ installs }: { installs: string | null }) {
   const featured = featuredProjectTitles.map(getProject);
 
@@ -13,7 +13,7 @@ export default function Projects({ installs }: { installs: string | null }) {
       <div className="max-w-[1200px] mx-auto">
         <SectionHeader eyebrow="Selected work" title="Things I've shipped" tone="light" />
 
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <StaggerGrid className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {featured.map((project) => (
             <StaggerItem key={project.title}>
               <ProjectCard project={project} installs={installs} />

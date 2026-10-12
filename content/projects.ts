@@ -57,16 +57,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "payzapp-logout-fix",
-    categories: ["Professional"],
-    title: "Fixing PayZapp's forced logouts",
-    oneLiner:
-      "As primary on-call, tracked down the bug logging users out unexpectedly; forced logouts fell from 56,941 to 454 — a 99.2% drop.",
-    tags: ["On-call", "Debugging", "Fintech"],
-    links: {},
-    results: [],
-  },
-  {
     categories: ["Professional", "AI & Automation"],
     title: "Pluxee — iOS modernisation and AI agents",
     oneLiner:
@@ -183,7 +173,6 @@ export function getProject(title: string): Project {
 
 export const featuredProjectTitles = [
   "MyCards — PayZapp",
-  "Fixing PayZapp's forced logouts",
   "Nourish",
   "AI Job Assistant",
 ];

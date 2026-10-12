@@ -62,7 +62,6 @@ export const footerElsewhereLinks: NavItem[] = [
 export const proofStrip = [
   { value: 10, decimals: 0, suffix: "M+", label: "people use PayZapp, where I built the cards module" },
   { value: 70, decimals: 0, suffix: "%", label: "rise in card additions after launch" },
-  { value: 99.2, decimals: 1, suffix: "%", label: "drop in forced logouts after my fix" },
   { value: 6, decimals: 0, suffix: "", label: "awards at Zeta, including The Shining Star (twice)" },
 ];
 
