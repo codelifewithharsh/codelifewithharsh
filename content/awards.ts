@@ -26,7 +26,7 @@ export const awards: Award[] = [
   },
   {
     title: "The Ultimate Team",
-    forWhat: null,
+    forWhat: "Shared with the team for exceptional delivery, driven by open knowledge-sharing across the squad",
     certificateUrl: "https://drive.google.com/file/d/13zifUQZXPW01R_taWImHi7R3TOb3qXh_/view",
   },
   {
