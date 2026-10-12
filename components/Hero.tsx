@@ -117,9 +117,9 @@ function HeroVisual() {
         </div>
         <div className="flex items-center gap-0.5 md:gap-1.5 flex-wrap">
           {[
-            { label: "AI", color: "bg-white/15 text-white" },
-            { label: "Automation", color: "bg-white/15 text-white" },
-            { label: "Tech", color: "bg-white/15 text-white" },
+            { label: "AI", color: "bg-black/25 text-white" },
+            { label: "Automation", color: "bg-black/25 text-white" },
+            { label: "Tech", color: "bg-black/25 text-white" },
           ].map(({ label, color }) => (
             <span key={label} className={`text-[6px] md:text-[8px] font-medium px-0.5 md:px-1.5 py-0.5 rounded-full ${color}`}>
               {label}
@@ -130,7 +130,7 @@ function HeroVisual() {
 
       {/* Floating chip - Quick Facts (bottom-right) */}
       <div className="float-c absolute bottom-[12%] right-0 z-20 bg-[#1d1d1f]/90 backdrop-blur-sm rounded-[14px] p-2 md:p-3.5 border border-white/[0.08] shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
-        <p className="text-[8px] md:text-[9px] font-semibold tracking-[0.1em] uppercase text-white/50 mb-1.5 md:mb-2.5">Quick facts</p>
+        <p className="text-[8px] md:text-[9px] font-semibold tracking-[0.1em] uppercase text-white/60 mb-1.5 md:mb-2.5">Quick facts</p>
         <div className="flex flex-col gap-1.5 md:gap-2">
           {[
             { emoji: "🎓", text: "BITS Pilani '24" },
@@ -178,19 +178,12 @@ export default function Hero({ availability }: { availability: string | null }) 
               {site.title} · {site.location}
             </motion.p>
 
-            <h1 className="text-[40px] sm:text-[52px] md:text-[60px] font-semibold leading-[1.05] tracking-[-0.03em] text-white mb-6">
-              {["I", "build", "software", "that", "holds", "up", "in", "production."].map((word, i) => (
-                <motion.span
-                  key={i}
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.15 + i * 0.05, ease }}
-                  className={`inline-block mr-[0.24em] last:mr-0 ${i >= 4 ? "text-white/55" : ""}`}
-                >
-                  {word}
-                </motion.span>
-              ))}
-            </h1>
+            <motion.h1
+              {...fadeUp(0.15)}
+              className="text-[40px] sm:text-[52px] md:text-[60px] font-semibold leading-[1.05] tracking-[-0.03em] text-white mb-6"
+            >
+              I build software that <span className="text-white/60">holds up in production.</span>
+            </motion.h1>
 
             <motion.p
               {...fadeUp(0.35)}
@@ -242,7 +235,7 @@ export default function Hero({ availability }: { availability: string | null }) 
 
             {/* Social icons */}
             <motion.div {...fadeUp(0.55)} className="flex items-center gap-5">
-              <span className="text-[12px] text-white/50 tracking-tight">Find me on</span>
+              <span className="text-[12px] text-white/60 tracking-tight">Find me on</span>
               <div className="flex items-center gap-2">
                 {socialLinks.map(({ label, href, Icon }) => (
                   <a
@@ -261,12 +254,7 @@ export default function Hero({ availability }: { availability: string | null }) 
           </motion.div>
 
           {/* ── Right: Visual with deeper parallax ── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.3, ease }}
-            style={{ y: imageY }}
-          >
+          <motion.div style={{ y: imageY }}>
             <HeroVisual />
           </motion.div>
         </div>

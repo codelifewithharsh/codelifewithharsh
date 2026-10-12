@@ -1,4 +1,4 @@
-import { FadeUp, SlideLeft, SlideRight } from "@/components/AnimatedSection";
+import { SlideLeft, SlideRight } from "@/components/AnimatedSection";
 import LiteYouTube from "@/components/LiteYouTube";
 import { about, site } from "@/content/site";
 
@@ -15,9 +15,7 @@ export default function About() {
               Hi, I&apos;m Harsh.
             </h2>
             {about.paragraphs.map((p, i) => (
-              <FadeUp key={i} delay={0.1 + i * 0.06}>
-                <p className="text-[17px] text-white/70 leading-[1.75] mb-6">{p}</p>
-              </FadeUp>
+              <p key={i} className="text-[17px] text-white/70 leading-[1.75] mb-6">{p}</p>
             ))}
           </SlideLeft>
 

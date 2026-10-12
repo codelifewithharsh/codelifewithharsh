@@ -53,7 +53,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           {/* Link columns */}
           {columns.map((col) => (
             <div key={col.heading}>
-              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-white/40 mb-5">
+              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-white/60 mb-5">
                 {col.heading}
               </p>
               <ul className="flex flex-col gap-3">
@@ -88,11 +88,11 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
 
         {/* Bottom bar */}
         <div className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[12px] text-white/40 tracking-tight">
+          <p className="text-[12px] text-white/60 tracking-tight">
             © 2026 {site.name}
             {settings.abn && <> · ABN {settings.abn}</>}
           </p>
-          <p className="text-[12px] text-white/40 tracking-tight">
+          <p className="text-[12px] text-white/60 tracking-tight">
             Made with intent. Shipped with care.
           </p>
         </div>

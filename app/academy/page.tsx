@@ -208,7 +208,7 @@ export default async function AcademyPage() {
           <h2 className="text-[30px] md:text-[40px] font-semibold text-white tracking-[-0.022em] leading-[1.1] mb-3">
             {academyBottomCta.heading}
           </h2>
-          <p className="text-[17px] text-white/85 mb-8">{academyBottomCta.body}</p>
+          <p className="text-[17px] text-white mb-8">{academyBottomCta.body}</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/#contact" className="bg-white text-[#0066cc] hover:bg-white/90 text-[15px] font-medium px-[22px] py-[11px] rounded-full transition-colors">
               Get in touch

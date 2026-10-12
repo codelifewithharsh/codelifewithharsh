@@ -19,27 +19,21 @@ export default function SectionHeader({
 }: Props) {
   const dark = tone === "dark";
   return (
-    <div className={`mb-12 ${align === "center" ? "text-center mx-auto max-w-[720px]" : "max-w-[760px]"}`}>
+    <FadeUp className={`mb-12 ${align === "center" ? "text-center mx-auto max-w-[720px]" : "max-w-[760px]"}`}>
       {eyebrow && (
-        <FadeUp>
-          <p className={`text-[11px] font-semibold tracking-[0.14em] uppercase mb-4 ${dark ? "text-[#2997ff]" : "text-[#0066cc]"}`}>
-            {eyebrow}
-          </p>
-        </FadeUp>
+        <p className={`text-[11px] font-semibold tracking-[0.14em] uppercase mb-4 ${dark ? "text-[#2997ff]" : "text-[#0066cc]"}`}>
+          {eyebrow}
+        </p>
       )}
-      <FadeUp delay={0.06}>
-        <h2
-          id={id}
-          className={`text-[34px] md:text-[48px] font-semibold tracking-[-0.022em] leading-[1.08] ${dark ? "text-white" : "text-[#1d1d1f]"}`}
-        >
-          {title}
-        </h2>
-      </FadeUp>
+      <h2
+        id={id}
+        className={`text-[34px] md:text-[48px] font-semibold tracking-[-0.022em] leading-[1.08] ${dark ? "text-white" : "text-[#1d1d1f]"}`}
+      >
+        {title}
+      </h2>
       {sub && (
-        <FadeUp delay={0.1}>
-          <p className={`mt-4 text-[17px] leading-[1.6] ${dark ? "text-white/60" : "text-[#1d1d1f]/60"}`}>{sub}</p>
-        </FadeUp>
+        <p className={`mt-4 text-[17px] leading-[1.6] ${dark ? "text-white/60" : "text-[#1d1d1f]/70"}`}>{sub}</p>
       )}
-    </div>
+    </FadeUp>
   );
 }

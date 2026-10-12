@@ -31,7 +31,7 @@ export default function ProjectCard({
   return (
     <article className="card-lift bg-white rounded-[22px] p-7 flex flex-col gap-5 h-full border border-black/[0.07] shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#1d1d1f]/55">
+        <span className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#1d1d1f]/70">
           {project.categories.join(" · ")}
         </span>
         {project.badge && (
@@ -77,7 +77,7 @@ export default function ProjectCard({
 
       <ul className="flex flex-wrap gap-1.5" aria-label="Tech stack">
         {project.tags.map((tag) => (
-          <li key={tag} className="text-[11px] font-medium text-[#1d1d1f]/60 bg-[#f5f5f7] rounded-full px-2.5 py-1">
+          <li key={tag} className="text-[11px] font-medium text-[#1d1d1f]/75 bg-[#f5f5f7] rounded-full px-2.5 py-1">
             {tag}
           </li>
         ))}

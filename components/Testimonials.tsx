@@ -29,7 +29,7 @@ export function TestimonialCard({ t, tone = "light" }: { t: Testimonial; tone?: 
 
       {t.outcome && (
         <p className="text-[13px]">
-          <span className={dark ? "text-white/55" : "text-[#1d1d1f]/55"}>{t.outcome.label} → </span>
+          <span className={dark ? "text-white/55" : "text-[#1d1d1f]/70"}>{t.outcome.label} → </span>
           <a
             href={t.outcome.url}
             target="_blank"
@@ -55,11 +55,11 @@ export function TestimonialCard({ t, tone = "light" }: { t: Testimonial; tone?: 
         )}
         <div className="min-w-0">
           <p className={`text-[14px] font-semibold ${dark ? "text-white" : "text-[#1d1d1f]"}`}>{t.name}</p>
-          <p className={`text-[12px] ${dark ? "text-white/55" : "text-[#1d1d1f]/55"}`}>
+          <p className={`text-[12px] ${dark ? "text-white/55" : "text-[#1d1d1f]/70"}`}>
             {t.role}
             {t.course && <> · {t.course}</>}
           </p>
-          <p className={`text-[12px] mt-0.5 ${dark ? "text-white/55" : "text-[#1d1d1f]/55"}`}>
+          <p className={`text-[12px] mt-0.5 ${dark ? "text-white/55" : "text-[#1d1d1f]/70"}`}>
             {t.sourceUrl ? (
               <a href={t.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                 {sourceLinkLabel(t.sourceUrl)}

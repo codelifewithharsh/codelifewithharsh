@@ -257,7 +257,7 @@ export default async function ServicesPage() {
                 Book a free call →
               </a>
             )}
-            <p className="text-[15px] text-white/85">
+            <p className="text-[15px] text-white">
               Or email{" "}
               <a href={`mailto:${settings.email}`} className="underline underline-offset-2 break-all">
                 {settings.email}
@@ -273,7 +273,7 @@ export default async function ServicesPage() {
           </div>
           <div className="lg:col-span-3 bg-white px-6 sm:px-8 py-14 lg:py-[72px] relative">
             <h3 className="text-[22px] font-semibold text-[#1d1d1f] tracking-tight mb-2">Tell me about the job</h3>
-            <p className="text-[15px] text-[#1d1d1f]/60 mb-8">I&apos;ll come back with a fixed quote within 48 hours.</p>
+            <p className="text-[15px] text-[#1d1d1f]/70 mb-8">I&apos;ll come back with a fixed quote within 48 hours.</p>
             <ContactForm email={settings.email} defaultTopic="A project for my business" />
           </div>
         </div>

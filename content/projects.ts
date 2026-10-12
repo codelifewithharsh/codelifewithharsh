@@ -64,7 +64,7 @@ export const projects: Project[] = [
       "As primary on-call, tracked down the bug logging users out unexpectedly; forced logouts fell from 56,941 to 454 — a 99.2% drop.",
     tags: ["On-call", "Debugging", "Fintech"],
     links: {},
-    results: ["Forced logouts fell from 56,941 to 454", "A 99.2% drop"],
+    results: [],
   },
   {
     categories: ["Professional", "AI & Automation"],

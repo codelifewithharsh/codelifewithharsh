@@ -38,11 +38,11 @@ export default function Speaking() {
 
           <StaggerItem>
             <div className="h-full bg-[#0066cc] rounded-[18px] p-6">
-              <p className="text-[12px] text-white/75 mb-2">Content</p>
+              <p className="text-[12px] text-white/90 mb-2">Content</p>
               <h3 className="text-[17px] font-semibold text-white tracking-tight leading-snug mb-2">
                 @{site.handle}
               </h3>
-              <p className="text-[14px] text-white/85 leading-[1.6] mb-5">{contentLine}</p>
+              <p className="text-[14px] text-white leading-[1.6] mb-5">{contentLine}</p>
               <div className="flex items-center gap-2">
                 {socialLinks
                   .filter((s) => s.label !== "GitHub")
