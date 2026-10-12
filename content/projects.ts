@@ -62,7 +62,7 @@ export const projects: Project[] = [
     title: "Fixing PayZapp's forced logouts",
     oneLiner:
       "As primary on-call, tracked down the bug logging users out unexpectedly; forced logouts fell from 56,941 to 454 — a 99.2% drop.",
-    tags: ["Flutter", "On-call", "Fintech"],
+    tags: ["On-call", "Debugging", "Fintech"],
     links: {},
     results: ["Forced logouts fell from 56,941 to 454", "A 99.2% drop"],
   },
