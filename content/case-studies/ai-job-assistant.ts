@@ -1,4 +1,3 @@
-// DRAFT — Harsh to review
 import type { CaseStudy } from "./types";
 
 export const aiJobAssistant: CaseStudy = {

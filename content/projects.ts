@@ -78,8 +78,7 @@ export const projects: Project[] = [
       "Plain-text meal logging",
       "Protein targets, streaks and water tracking",
     ],
-    // TODO(harsh): [FILL] add 3–4 Nourish screenshots (paths under /public).
-    screenshots: [],
+    screenshots: ["/nourish/screen-1.jpg", "/nourish/screen-2.jpg", "/nourish/screen-3.jpg"],
   },
   {
     categories: ["Professional", "AI & Automation"],
@@ -117,10 +116,10 @@ export const projects: Project[] = [
   {
     categories: ["Websites"],
     title: "Aayush Grover — Online Fitness Coaching",
+    badge: "Concept build",
     oneLiner:
-      "A website for Aayush Grover, an online fitness coach — coaching programs, a filterable before-and-after transformations gallery, BMI and calorie calculators, an FAQ and an enquiry form.",
+      "A showcase website for an online fitness coach — coaching programs, a filterable before-and-after transformations gallery, BMI and calorie calculators, an FAQ and an enquiry form.",
     tags: ["Next.js", "Vercel"],
-    // TODO(harsh): [CONFIRM] was this paid client work? If yes, the "no paying clients" copy rules change.
     links: {
       live: "https://grover-aayush.vercel.app/",
     },

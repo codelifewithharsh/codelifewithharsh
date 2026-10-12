@@ -1,4 +1,3 @@
-// DRAFT — Harsh to review
 import type { CaseStudy } from "./types";
 
 export const payzappCards: CaseStudy = {
@@ -9,7 +8,6 @@ export const payzappCards: CaseStudy = {
   meta: ["Zeta", "Flutter inside native iOS/Android", "Won the Mountain Mover award"],
   problem: [
     "PayZapp is HDFC Bank's payments app, used by more than 10 million people, with native iOS and Android apps.",
-    // TODO(harsh): this paragraph was marked [check] in your notes — confirm it's accurate and public-safe.
     "Before MyCards, adding, viewing and paying cards in PayZapp were spread across different parts of the app. MyCards brought them into one place. It was also PayZapp's first feature built in Flutter, so it had to prove that Flutter could run reliably inside two large native apps used by millions of people.",
   ],
   built: [

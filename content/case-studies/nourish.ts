@@ -1,4 +1,3 @@
-// DRAFT — Harsh to review
 import type { CaseStudy } from "./types";
 
 export const nourish: CaseStudy = {
@@ -24,6 +23,9 @@ export const nourish: CaseStudy = {
     "I built the full product before checking how often people would actually open it. Installs came quickly, but daily use didn't follow. Next time I'll put a rough version in front of ten real users before writing the backend. The engineering held up; the gap was in testing the idea first.",
   ],
   stack: ["TypeScript", "React Native", "Expo", "Supabase", "Postgres", "Edge Functions", "GPT-4o-mini"],
-  // TODO(harsh): [FILL] add 3–4 screenshots, e.g. { src: "/nourish/plan.png", alt: "…" }.
-  screenshots: [],
+  screenshots: [
+    { src: "/nourish/screen-1.jpg", alt: "Nourish home screen: daily calorie ring, nutrition breakdown, water tracker and the next meal with Log, Swap and Scan buttons" },
+    { src: "/nourish/screen-2.jpg", alt: "Nourish plate scan: a photo of spaghetti split into separate items, each with portion controls and an edit button" },
+    { src: "/nourish/screen-3.jpg", alt: "Nourish meal swap: the AI nutritionist suggests a replacement dinner, with Lighter, Hearty, Quick and Balanced options" },
+  ],
 };

@@ -52,7 +52,6 @@ export const courses: Course[] = [
     audience: "Non-technical and semi-technical professionals told to \"get AI-ready\".",
     format: "Two live sessions",
     duration: "4 hours total",
-    // TODO(harsh): [CONFIRM] did a batch run? If yes, change to "completed".
     status: "not-running",
     summary:
       "How AI actually works, how to prompt it well, and how to use it safely — with live builds you can copy at work.",
@@ -69,7 +68,6 @@ export const courses: Course[] = [
     audience: "Final-year students and recent grads about to start their first job.",
     format: "Two live sessions",
     duration: "4 hours total",
-    // TODO(harsh): [CONFIRM] did a batch run? If yes, change to "completed".
     status: "not-running",
     summary:
       "The same backbone as the professionals' course, tuned for job search, interviews and the first 90 days.",
@@ -87,7 +85,6 @@ export const courses: Course[] = [
     audience: "Students in Years 7–10.",
     format: "Five live sessions, six hands-on projects",
     duration: "5 × 1.5 hours",
-    // TODO(harsh): [CONFIRM] "completed" if the June 2026 batch ran, else keep "not-running".
     status: "not-running",
     summary:
       "Students build six real things with AI and learn how it works along the way.",

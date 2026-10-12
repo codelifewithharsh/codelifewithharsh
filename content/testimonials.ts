@@ -37,7 +37,6 @@ export type FarewellNote = {
 };
 
 export const workshopTestimonials: WorkshopTestimonial[] = [
-  // TODO(harsh): confirm Leo has given permission to publish this message.
   {
     kind: "workshop",
     name: "Leo Varughese",
@@ -51,8 +50,7 @@ export const workshopTestimonials: WorkshopTestimonial[] = [
     },
     sourceLabel: "LinkedIn message",
     sourceUrl: null, // private message — no public link
-    // TODO(harsh): [CONFIRM] is https://www.instagram.com/reel/DcY_KDBveML/ Leo's video? If yes, put it here.
-    videoUrl: null,
+    videoUrl: "https://www.instagram.com/reel/DcY_KDBveML/",
     avatarUrl: null,
   },
 ];

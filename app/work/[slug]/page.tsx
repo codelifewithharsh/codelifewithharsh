@@ -123,9 +123,17 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             </ul>
           )}
           {cs.screenshots && cs.screenshots.length > 0 && (
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {cs.screenshots.map((s) => (
-                <Image key={s.src} src={s.src} alt={s.alt} width={300} height={650} className="rounded-[14px] w-full h-auto" />
+                <Image
+                  key={s.src}
+                  src={s.src}
+                  alt={s.alt}
+                  width={1080}
+                  height={1920}
+                  sizes="(min-width: 640px) 250px, 100vw"
+                  className="rounded-[16px] w-full h-auto"
+                />
               ))}
             </div>
           )}

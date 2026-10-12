@@ -63,7 +63,7 @@ export const proofStrip = [
   { value: 10, decimals: 0, suffix: "M+", label: "people use PayZapp, where I built the cards module" },
   { value: 70, decimals: 0, suffix: "%", label: "rise in card additions after launch" },
   { value: 6, decimals: 0, suffix: "", label: "awards at Zeta, including The Shining Star (twice)" },
-  { value: 1, decimals: 0, suffix: "M+", label: "views on my AI and automation reels on Instagram" },
+  { value: 1, decimals: 0, suffix: "M+", label: "views on my AI content on Instagram" },
 ];
 
 export const experience = [
