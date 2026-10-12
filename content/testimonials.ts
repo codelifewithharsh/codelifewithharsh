@@ -61,8 +61,8 @@ export const farewellSection = {
   eyebrow: "Last day at Zeta · 30 Sep 2026",
   heading: "Notes from my team",
   sub: "What my manager and teammates said when I left.",
-  // TODO(harsh): LinkedIn farewell post URL. The link stays hidden while empty.
-  linkedinPostUrl: "",
+  linkedinPostUrl:
+    "https://www.linkedin.com/posts/code-life-with-harsh_postcards-from-zeta-ugcPost-7510945213066981376-OEw0/",
   linkedinPostLabel: "Read my farewell post on LinkedIn ↗",
 };
 
