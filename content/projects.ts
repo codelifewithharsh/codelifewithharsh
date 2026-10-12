@@ -16,6 +16,7 @@ export type ProjectLinks = {
   live?: string;
   n8n?: string;
   store?: string;
+  appStore?: string;
 };
 
 export type Project = {
@@ -42,7 +43,10 @@ export const projects: Project[] = [
     oneLiner:
       "Built PayZapp's first Flutter module inside the native iOS and Android apps — HDFC Bank's payments app, used by 10M+ people.",
     tags: ["Flutter", "iOS", "Android", "Fintech"],
-    links: {},
+    links: {
+      store: "https://play.google.com/store/apps/details?id=com.hdfcbank.payzapp",
+      appStore: "https://apps.apple.com/in/app/payzapp-upi-pixel-credit-card/id6443480917",
+    },
     results: [
       "70% rise in card additions",
       "27% of all HDFC bill payments",
@@ -83,7 +87,10 @@ export const projects: Project[] = [
     oneLiner:
       "Modernised a legacy Objective-C codebase for an employee-benefits platform with 3.5M+ consumers, and delivered iOS 26 compatibility on deadline.",
     tags: ["Swift", "Objective-C", "Claude"],
-    links: {},
+    links: {
+      store: "https://play.google.com/store/apps/details?id=in.zeta.android",
+      appStore: "https://apps.apple.com/in/app/pluxee-india/id1034765599",
+    },
     results: [],
     details: [
       "Built a crash-detection agent that flags issues before production",
@@ -137,8 +144,9 @@ export const projects: Project[] = [
     badge: "Concept build",
     oneLiner: "A cinematic, scroll-driven website concept for a matcha café.",
     tags: ["Next.js", "Tailwind", "Framer Motion", "Canvas scroll animation (240 frames)"],
-    // TODO(harsh): [FILL] live URL and screenshots for Sakura Matcha Bar.
-    links: {},
+    links: {
+      live: "https://sakura-match-bar.vercel.app/",
+    },
     results: [],
     screenshots: [],
   },

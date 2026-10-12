@@ -50,6 +50,7 @@ const linkLabels: Record<string, string> = {
   demo: "Watch demo",
   n8n: "View on n8n",
   store: "Google Play",
+  appStore: "App Store",
   live: "Live site",
 };
 
@@ -61,8 +62,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const settings = await getSiteSettings();
   const project = projects.find((p) => p.slug === slug);
   const links = Object.entries(project?.links ?? {}).filter(([, v]) => Boolean(v)) as [string, string][];
-  const installs = cs.showInstalls && settings.nourishInstalls ? `${settings.nourishInstalls} installs on Google Play` : null;
-  const results = installs ? [installs, ...cs.results] : cs.results;
+  const installs = settings.nourishInstalls;
+  // "{nourish_installs}" comes from Supabase; without a value, drop the clause around it.
+  const results = cs.results.map((r) =>
+    installs ? r.replace("{nourish_installs}", installs) : r.replace(/ with \{nourish_installs\} installs/, "")
+  );
 
   return (
     <main className="bg-[#1d1d1f] min-h-screen pt-[52px]">
@@ -137,6 +141,14 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             ))}
           </ul>
         </Section>
+
+        {cs.learned && (
+          <Section title="What I learned">
+            <div className="flex flex-col gap-4 text-[17px] text-white/75 leading-[1.75]">
+              {cs.learned.map((p) => <p key={p}>{p}</p>)}
+            </div>
+          </Section>
+        )}
 
         <Section title="Stack">
           <ul className="flex flex-wrap gap-2">

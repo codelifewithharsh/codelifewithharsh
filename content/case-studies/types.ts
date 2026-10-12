@@ -10,9 +10,9 @@ export type CaseStudy = {
   built: string[];
   /** Bulleted highlights under "What I built". */
   highlights?: { title: string; body: string }[];
+  /** "{nourish_installs}" is replaced with the live Supabase value. */
   results: string[];
+  learned?: string[];
   stack: string[];
-  /** Show the Supabase nourish_installs badge in Results. */
-  showInstalls?: boolean;
   screenshots?: { src: string; alt: string }[];
 };

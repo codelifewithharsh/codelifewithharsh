@@ -9,19 +9,18 @@ export const payzappCards: CaseStudy = {
   meta: ["Zeta", "Flutter inside native iOS/Android", "Won the Mountain Mover award"],
   problem: [
     "PayZapp is HDFC Bank's payments app, used by more than 10 million people, with native iOS and Android apps.",
-    // TODO(harsh): [FILL] the problem MyCards set out to solve.
-    "[FILL: what MyCards set out to fix for users, in one or two public-safe sentences]",
+    // TODO(harsh): this paragraph was marked [check] in your notes — confirm it's accurate and public-safe.
+    "Before MyCards, adding, viewing and paying cards in PayZapp were spread across different parts of the app. MyCards brought them into one place. It was also PayZapp's first feature built in Flutter, so it had to prove that Flutter could run reliably inside two large native apps used by millions of people.",
   ],
   built: [
-    "MyCards was PayZapp's first Flutter module, running inside both the native iOS and Android apps.",
-    "I owned the architecture and implementation in Flutter, built the shared UI components, and worked with design and product from concept to release.",
+    "I owned the architecture and most of the Flutter code for MyCards, built as a module inside PayZapp's existing iOS and Android apps. I built shared UI components so the experience matched the rest of the app, and worked with design and product from the first concept through to release.",
   ],
   results: [
     "70% rise in card additions",
-    "27% of all HDFC bill payments",
+    "27% of all HDFC Bank bill payments now go through it",
     "610% jump in card-management interactions",
-    "Zero post-release defects",
-    "Won the Mountain Mover award",
+    "Zero defects after release",
+    "Won Zeta's Mountain Mover award for shipping it at 10M+ scale",
   ],
   stack: ["Flutter", "Dart", "Native iOS", "Native Android"],
 };

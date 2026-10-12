@@ -25,7 +25,7 @@ export default function ProjectCard({
 }) {
   const { links } = project;
   const Heading = headingLevel;
-  const hasLinks = Boolean(project.slug || links.github || links.demo || links.n8n || links.store || links.live);
+  const hasLinks = Boolean(project.slug || links.github || links.demo || links.n8n || links.store || links.appStore || links.live);
   const installsBadge = project.showInstalls && installs ? `${installs} installs on Google Play` : null;
   const points = (project.results.length > 0 ? project.results : project.details ?? []).slice(0, 3);
 
@@ -113,6 +113,7 @@ export default function ProjectCard({
             </ExternalLink>
           )}
           {links.store && <ExternalLink href={links.store}>Google Play ↗</ExternalLink>}
+          {links.appStore && <ExternalLink href={links.appStore}>App Store ↗</ExternalLink>}
           {links.live && <ExternalLink href={links.live}>Live site ↗</ExternalLink>}
         </div>
       )}

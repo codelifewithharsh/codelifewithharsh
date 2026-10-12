@@ -15,7 +15,7 @@ export default function Awards() {
                 {a.title}
                 {a.count && a.count > 1 && <span className="text-white/60 font-normal"> (×{a.count})</span>}
               </p>
-              {a.forWhat && <p className="text-[13px] text-white/60 leading-snug">For {a.forWhat}</p>}
+              {a.forWhat && <p className="text-[13px] text-white/60 leading-snug">{a.forWhat}</p>}
               {a.certificateUrl && (
                 <a
                   href={a.certificateUrl}

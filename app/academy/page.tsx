@@ -153,14 +153,20 @@ export default async function AcademyPage() {
             <p className="text-[18px] md:text-[20px] text-white/70 leading-[1.6] mb-8 max-w-[720px]">{academyHeader.sub}</p>
           </FadeUp>
           <FadeUp delay={0.1}>
-            <div role="note" className="rounded-[18px] border border-amber-300/30 bg-amber-300/[0.08] px-5 py-4">
+            <div
+              role="note"
+              className="rounded-[18px] border border-amber-300/30 bg-amber-300/[0.08] px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+            >
               <p className="text-[15px] text-white/90 leading-[1.6]">
                 <strong className="font-semibold">{academyHeader.statusTitle}</strong>{" "}
-                {academyHeader.statusBody}{" "}
-                <Link href="/#contact" className="text-[#2997ff] underline underline-offset-2">
-                  Get in touch
-                </Link>
+                {academyHeader.statusBody}
               </p>
+              <Link
+                href="/#contact"
+                className="self-start md:self-auto flex-shrink-0 whitespace-nowrap text-[14px] font-medium text-white bg-[#0066cc] hover:bg-[#0071e3] rounded-full px-4 py-2 transition-colors"
+              >
+                Get in touch →
+              </Link>
             </div>
           </FadeUp>
 

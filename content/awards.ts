@@ -10,17 +10,17 @@ export const awardsHeading = "6 awards at Zeta";
 export const awards: Award[] = [
   {
     title: "Spot Award",
-    forWhat: "AI-powered App Review Analyzer",
+    forWhat: "Building an AI-powered app review analyzer (self-initiated innovation)",
     certificateUrl: "https://drive.google.com/file/d/173mZb0Rp85Q-aeP2YevkrCjv_3TInuf_/view",
   },
   {
     title: "Mountain Mover",
-    forWhat: "MyCards at 10M+ scale",
+    forWhat: "Driving MyCards project impact at 10M+ user scale",
     certificateUrl: "https://drive.google.com/file/d/1j9UdXgdAXRF8aYUbNnOBLX4twviA8pX_/view",
   },
   {
     title: "The Shining Star",
-    forWhat: null,
+    forWhat: "Delivering with quality and rapid adaptation to requirements",
     count: 2,
     certificateUrl: "https://drive.google.com/file/d/1Vn5MbTcVSZw2xTfQITiMaTRX_yWvgAP-/view",
   },
@@ -31,7 +31,7 @@ export const awards: Award[] = [
   },
   {
     title: "Spot Team Award",
-    forWhat: null,
-    certificateUrl: null,
+    forWhat: "Cross-functional collaboration with product managers, designers and QA",
+    certificateUrl: "https://drive.google.com/file/d/16Naz6xwqBo3aAMckmkqHGGk63Cmisw6b/view",
   },
 ];
