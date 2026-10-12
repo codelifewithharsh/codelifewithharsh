@@ -66,7 +66,6 @@ export const farewellSection = {
   linkedinPostLabel: "Read my farewell post on LinkedIn ↗",
 };
 
-// TODO(harsh): set `published: true` on each note once you're happy to show it.
 export const farewellNotes: FarewellNote[] = [
   {
     kind: "farewell",
@@ -82,21 +81,21 @@ export const farewellNotes: FarewellNote[] = [
       "will miss the energy and positive outlook you brought in the team",
       "All the best for future endeavours",
     ],
-    published: false,
+    published: true,
   },
   {
     kind: "farewell",
     name: "Prishita Jain",
     role: "Product Designer II, Zeta",
     note: "Lovely working with you Harsh Goyal. All the best for future endeavours!",
-    published: false,
+    published: true,
   },
   {
     kind: "farewell",
     name: "Sarvesh Pande",
     role: "Product, Zeta",
     note: "Lovely working with you Harsh, best of luck!",
-    published: false,
+    published: true,
   },
   {
     kind: "farewell",
@@ -104,7 +103,7 @@ export const farewellNotes: FarewellNote[] = [
     role: "QA, Zeta",
     context: "MyCards — PayZapp",
     note: "All the very best bro. Thanks for all the help during the testing phase for cards. Enjoy!",
-    published: false,
+    published: true,
   },
 ];
 
