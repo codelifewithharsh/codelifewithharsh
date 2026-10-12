@@ -38,6 +38,7 @@ export const services: Service[] = [
       "Domain and hosting are in your name; I'll tell you the exact running cost up front",
       "Typical turnaround: about 1 week for a Starter site",
     ],
+    proof: { label: "See websites I've built", href: "#proof" },
     ctaHref: "/#contact",
   },
   {

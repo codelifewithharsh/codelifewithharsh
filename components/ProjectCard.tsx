@@ -27,6 +27,7 @@ export default function ProjectCard({
   const Heading = headingLevel;
   const hasLinks = Boolean(project.slug || links.github || links.demo || links.n8n || links.store || links.live);
   const installsBadge = project.showInstalls && installs ? `${installs} installs on Google Play` : null;
+  const points = (project.results.length > 0 ? project.results : project.details ?? []).slice(0, 3);
 
   return (
     <article className="card-lift bg-white rounded-[22px] p-7 flex flex-col gap-5 h-full border border-black/[0.07] shadow-sm">
@@ -63,9 +64,9 @@ export default function ProjectCard({
           )}
         </Heading>
         <p className="text-[15px] text-[#1d1d1f]/65 leading-[1.6]">{project.oneLiner}</p>
-        {project.results.length > 0 && (
+        {points.length > 0 && (
           <ul className="mt-4 flex flex-col gap-1.5">
-            {project.results.slice(0, 3).map((r) => (
+            {points.map((r) => (
               <li key={r} className="text-[13px] text-[#1d1d1f]/70 flex gap-2">
                 <span className="text-[#0066cc]" aria-hidden="true">✓</span>
                 {r}

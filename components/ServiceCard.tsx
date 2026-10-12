@@ -46,16 +46,21 @@ export default function ServiceCard({ service, bookHref }: { service: Service; b
         >
           Get a fixed quote
         </a>
-        {service.proof && (
-          <a
-            href={service.proof.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[14px] font-medium text-[#0066cc] hover:underline underline-offset-2"
-          >
-            {service.proof.label} ↗
-          </a>
-        )}
+        {service.proof &&
+          (service.proof.href.startsWith("http") ? (
+            <a
+              href={service.proof.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[14px] font-medium text-[#0066cc] hover:underline underline-offset-2"
+            >
+              {service.proof.label} ↗
+            </a>
+          ) : (
+            <a href={service.proof.href} className="text-[14px] font-medium text-[#0066cc] hover:underline underline-offset-2">
+              {service.proof.label} ↓
+            </a>
+          ))}
       </div>
     </article>
   );

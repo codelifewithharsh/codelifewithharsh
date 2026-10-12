@@ -57,35 +57,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    categories: ["Professional", "AI & Automation"],
-    title: "Pluxee — iOS modernisation and AI agents",
-    oneLiner:
-      "Modernised a legacy Objective-C codebase for an employee-benefits platform with 3.5M+ consumers, and delivered iOS 26 compatibility on deadline.",
-    tags: ["Swift", "Objective-C", "Claude"],
-    links: {},
-    results: [],
-    details: [
-      "Built a crash-detection agent that flags issues before production",
-      "Built a daily PR-digest agent for the team",
-      "Wrote reusable Claude skills and agents adopted across the team",
-      "Rebuilt unit tests with agent-generated test cases",
-    ],
-  },
-  {
-    categories: ["Professional", "AI & Automation"],
-    title: "AI App Review Analyzer",
-    badge: "Self-initiated at Zeta",
-    oneLiner:
-      "An LLM pipeline that turns Play Store reviews into pain points, severity trends and action items for the team. Won a Spot Award.",
-    tags: ["Python", "LLM pipeline"],
-    links: {},
-    results: [],
-    details: [
-      "Made output reliable with batching, schema validation and retries",
-      "Report metrics computed server-side",
-    ],
-  },
-  {
     slug: "nourish",
     categories: ["Products"],
     title: "Nourish",
@@ -107,6 +78,21 @@ export const projects: Project[] = [
     screenshots: [],
   },
   {
+    categories: ["Professional", "AI & Automation"],
+    title: "Pluxee — iOS modernisation and AI agents",
+    oneLiner:
+      "Modernised a legacy Objective-C codebase for an employee-benefits platform with 3.5M+ consumers, and delivered iOS 26 compatibility on deadline.",
+    tags: ["Swift", "Objective-C", "Claude"],
+    links: {},
+    results: [],
+    details: [
+      "Built a crash-detection agent that flags issues before production",
+      "Built a daily PR-digest agent for the team",
+      "Wrote reusable Claude skills and agents adopted across the team",
+      "Rebuilt unit tests with agent-generated test cases",
+    ],
+  },
+  {
     slug: "ai-job-assistant",
     categories: ["AI & Automation"],
     title: "AI Job Assistant",
@@ -122,6 +108,41 @@ export const projects: Project[] = [
     results: [],
   },
   {
+    categories: ["Websites"],
+    title: "Aayush Grover — Online Fitness Coaching",
+    oneLiner:
+      "A website for Aayush Grover, an online fitness coach — coaching programs, a filterable before-and-after transformations gallery, BMI and calorie calculators, an FAQ and an enquiry form.",
+    tags: ["Next.js", "Vercel"],
+    // TODO(harsh): [CONFIRM] was this paid client work? If yes, the "no paying clients" copy rules change.
+    links: {
+      live: "https://grover-aayush.vercel.app/",
+    },
+    results: [],
+  },
+  {
+    categories: ["Websites"],
+    title: "The Rameshwaram Cafe",
+    badge: "Concept build",
+    oneLiner:
+      "An unofficial concept website for The Rameshwaram Cafe, a South Indian restaurant chain — menu, story, values, timeline, awards and guest reviews.",
+    tags: ["Next.js", "Vercel"],
+    links: {
+      live: "https://the-rameshwaram-cafe.vercel.app/",
+    },
+    results: [],
+  },
+  {
+    categories: ["Websites"],
+    title: "Sakura Matcha Bar",
+    badge: "Concept build",
+    oneLiner: "A cinematic, scroll-driven website concept for a matcha café.",
+    tags: ["Next.js", "Tailwind", "Framer Motion", "Canvas scroll animation (240 frames)"],
+    // TODO(harsh): [FILL] live URL and screenshots for Sakura Matcha Bar.
+    links: {},
+    results: [],
+    screenshots: [],
+  },
+  {
     categories: ["AI & Automation"],
     title: "AI Voice Receptionist (property bookings)",
     oneLiner:
@@ -131,6 +152,20 @@ export const projects: Project[] = [
       demo: "https://www.instagram.com/reel/DXMXqN-jzXY/",
     },
     results: [],
+  },
+  {
+    categories: ["Professional", "AI & Automation"],
+    title: "AI App Review Analyzer",
+    badge: "Self-initiated at Zeta",
+    oneLiner:
+      "An LLM pipeline that turns Play Store reviews into pain points, severity trends and action items for the team. Won a Spot Award.",
+    tags: ["Python", "LLM pipeline"],
+    links: {},
+    results: [],
+    details: [
+      "Made output reliable with batching, schema validation and retries",
+      "Report metrics computed server-side",
+    ],
   },
   {
     categories: ["AI & Automation"],
@@ -152,17 +187,6 @@ export const projects: Project[] = [
     links: {},
     results: [],
   },
-  {
-    categories: ["Websites"],
-    title: "Sakura Matcha Bar",
-    badge: "Concept build",
-    oneLiner: "A cinematic, scroll-driven website concept for a matcha café.",
-    tags: ["Next.js", "Tailwind", "Framer Motion", "Canvas scroll animation (240 frames)"],
-    // TODO(harsh): [FILL] live URL and screenshots for Sakura Matcha Bar.
-    links: {},
-    results: [],
-    screenshots: [],
-  },
 ];
 
 export function getProject(title: string): Project {
@@ -174,11 +198,15 @@ export function getProject(title: string): Project {
 export const featuredProjectTitles = [
   "MyCards — PayZapp",
   "Nourish",
+  "Pluxee — iOS modernisation and AI agents",
   "AI Job Assistant",
 ];
 
 export const servicesProofTitles = [
+  "Aayush Grover — Online Fitness Coaching",
+  "The Rameshwaram Cafe",
+  "Sakura Matcha Bar",
   "AI Voice Receptionist (property bookings)",
   "AI Job Assistant",
-  "Sakura Matcha Bar",
+  "100 n8n Workflow Templates",
 ];
