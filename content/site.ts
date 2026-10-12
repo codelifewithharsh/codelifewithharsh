@@ -4,7 +4,7 @@
 export const site = {
   name: "Harsh Goyal",
   handle: "codelifewithharsh",
-  url: "https://codelifewithharsh.com",
+  url: "https://www.codelifewithharsh.com",
   title: "Software Engineer",
   location: "Melbourne, VIC",
   locality: "Melbourne",
