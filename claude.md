@@ -243,3 +243,5 @@ CSS utilities: `.reel-1/.reel-2/.reel-3` fan stack, `.stat-hover` underline, `.c
   ```
 - No `tailwind.config.ts` — all design tokens live in `globals.css` `@theme` block
 - `--r` CSS custom property on orbital wrappers requires cast: `["--r" as string]: \`${radius}px\``
+
+Front desk project: follow docs/front-desk/PLAN.md.

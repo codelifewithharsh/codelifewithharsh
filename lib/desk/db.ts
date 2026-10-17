@@ -1,0 +1,53 @@
+// Tenant-scoped database access for every desk request path.
+//
+// Connects as `desk_app` (no BYPASSRLS) over Supabase's transaction pooler.
+// Each call opens a transaction, sets `app.tenant_id` for that transaction only,
+// runs the callback and commits. RLS does the isolation; this file just makes the
+// right thing the only easy thing.
+
+import postgres from "postgres";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+let client: postgres.Sql | undefined;
+
+function sql(): postgres.Sql {
+  if (!client) {
+    const url = process.env.DESK_DATABASE_URL;
+    if (!url) throw new Error("DESK_DATABASE_URL is not set");
+    client = postgres(url, {
+      // Transaction pooler: prepared statements aren't shared across backends.
+      prepare: false,
+      max: 5,
+      idle_timeout: 20,
+      connect_timeout: 10,
+    });
+  }
+  return client;
+}
+
+export type TenantTx = postgres.TransactionSql;
+
+export async function withTenant<T>(tenantId: string, fn: (tx: TenantTx) => Promise<T>): Promise<T> {
+  if (!UUID_RE.test(tenantId)) throw new Error("withTenant: tenantId must be a UUID");
+  const result = await sql().begin(async (tx) => {
+    // set_config(..., true) == SET LOCAL, but parameterisable.
+    await tx`select set_config('app.tenant_id', ${tenantId}, true)`;
+    return fn(tx);
+  });
+  return result as T;
+}
+
+/** Widget path: tenant id if `siteKey` exists and `origin` is allowed, else null (caller returns 403). */
+export async function resolveTenant(siteKey: string, origin: string | null): Promise<string | null> {
+  if (!siteKey || !origin) return null;
+  const rows = await sql()<{ id: string | null }[]>`
+    select desk.resolve_tenant(${siteKey}, ${origin}) as id
+  `;
+  return rows[0]?.id ?? null;
+}
+
+export async function closeDeskDb(): Promise<void> {
+  await client?.end({ timeout: 5 });
+  client = undefined;
+}

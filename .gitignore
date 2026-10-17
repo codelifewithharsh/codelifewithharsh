@@ -1,3 +1,11 @@
 node_modules
 .next
 .env.local
+.vercel
+.env*.local
+
+# Front desk: private tenant data and local DB tooling
+desk-data/
+evals/golden/harsh.jsonl
+supabase-migration/
+supabase/.temp/
