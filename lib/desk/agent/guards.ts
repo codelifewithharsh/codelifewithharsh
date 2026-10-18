@@ -1,0 +1,94 @@
+// Server-side checks the model can't talk its way around. Pure functions, unit-tested.
+
+const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
+
+const AFFIRM =
+  /\b(yes|yep|yeah|yup|confirm(ed)?|book (it|that|me in|that in)|go ahead|sounds good|that works|works for me|correct|please do|ok(ay)?|sure|perfect|great|do it|lock it in)\b/i;
+// Words that mean the visitor is still changing or holding the booking.
+const HOLD = /\b(wait|hold on|actually|cancel|change|instead|not yet|don't|do not|rather|hmm|let me check)\b/i;
+
+export type GuardResult = { ok: true } | { ok: false; reason: string };
+
+/**
+ * book_call must quote the visitor's own confirming words. The quote has to
+ * appear in the visitor's latest message, be affirmative, and that message
+ * must not also be changing or pausing the booking.
+ */
+export function verifyConfirmation(latestVisitorMessage: string, quote: string): GuardResult {
+  const msg = norm(latestVisitorMessage);
+  const q = norm(quote);
+  if (!q) return { ok: false, reason: "No confirmation quote. Ask the visitor to confirm the slot, name and email first." };
+  if (!msg.includes(q)) {
+    return { ok: false, reason: "The confirmation quote isn't in the visitor's latest message. Ask them to confirm first." };
+  }
+  if (!AFFIRM.test(q)) return { ok: false, reason: "The quoted words aren't a clear yes. Ask the visitor to confirm." };
+  if (HOLD.test(msg)) return { ok: false, reason: "The visitor's latest message changes or pauses the booking. Clarify before booking." };
+  return { ok: true };
+}
+
+/** The assistant must have read the details back (at least the email) before the visitor's yes. */
+export function verifyReadBack(previousAssistantMessage: string, email: string): GuardResult {
+  if (!previousAssistantMessage || !norm(previousAssistantMessage).includes(norm(email))) {
+    return {
+      ok: false,
+      reason: "Read the slot, name and email back to the visitor and ask them to confirm before booking.",
+    };
+  }
+  return { ok: true };
+}
+
+/** Accepts AU and international numbers: 8–15 digits with optional + and separators. */
+export function isPlausiblePhone(phone: string): boolean {
+  if (!/^\+?[\d\s().-]+$/.test(phone.trim())) return false;
+  const digits = phone.replace(/\D/g, "");
+  return digits.length >= 8 && digits.length <= 15;
+}
+
+/** Today's date (YYYY-MM-DD) in a timezone. */
+export function todayIn(timeZone: string, now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+const addDays = (ymd: string, days: number) => {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+/** Clamp a requested date range to [today, today + maxDays]; default is the next 7 days. */
+export function clampRange(
+  from: string | undefined,
+  to: string | undefined,
+  today: string,
+  maxDays = 14
+): { from: string; to: string } {
+  const isYmd = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  let start = isYmd(from) && from! > today ? from! : today;
+  const limit = addDays(today, maxDays);
+  if (start > limit) start = limit;
+  let end = isYmd(to) ? to! : addDays(start, 7);
+  if (end < start) end = start;
+  if (end > limit) end = limit;
+  return { from: start, to: end };
+}
+
+/**
+ * The slot being booked must be the one read back to the visitor: the
+ * previous assistant message has to mention its weekday, day and month (in
+ * the tenant timezone). Catches the model passing the wrong slotStart.
+ */
+export function verifySlotReadBack(previousAssistantMessage: string, slotIso: string, timeZone: string): GuardResult {
+  const d = new Date(slotIso);
+  const part = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-AU", { timeZone, ...opts }).format(d).toLowerCase();
+  const text = norm(previousAssistantMessage);
+  const day = part({ day: "numeric" });
+  const weekdayOk = text.includes(part({ weekday: "short" })) || text.includes(part({ weekday: "long" }));
+  const monthOk = text.includes(part({ month: "short" })) || text.includes(part({ month: "long" }));
+  const dayOk = new RegExp(`\\b${day}(st|nd|rd|th)?\\b`).test(text);
+  if (weekdayOk && dayOk && monthOk) return { ok: true };
+  const label = new Intl.DateTimeFormat("en-AU", { timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(d);
+  return {
+    ok: false,
+    reason: `Not booked: slotStart is ${label}, which isn't the slot you read back. Use the slotStart of the slot the visitor confirmed.`,
+  };
+}

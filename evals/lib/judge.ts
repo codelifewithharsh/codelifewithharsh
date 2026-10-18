@@ -7,7 +7,7 @@ import { z } from "zod";
 import { deskConfig } from "../../lib/desk/config";
 import type { SingleTurnItem } from "./golden";
 
-export const JUDGE_VERSION = "j1.0";
+export const JUDGE_VERSION = "j1.2";
 
 export const verdictSchema = z.object({
   claims: z
@@ -38,12 +38,13 @@ export type Verdict = z.infer<typeof verdictSchema>;
 
 const INSTRUCTIONS = `You grade answers from a business's website chat assistant. Be strict and literal.
 
-- A claim is supported only if the SOURCES contain it. General knowledge does not count. Statements that the assistant lacks information, offers of help and pointers to contact details are not claims.
+- A claim is supported only if the SOURCES contain it. General knowledge does not count. These are NOT claims: saying it lacks information, offers of help, offering to book the business's call or trial class, offering to take contact details, and pointers to contact details (the assistant is instructed to make these offers).
+- TOOL RESULTS are also valid evidence: facts returned by a tool (e.g. available times, a confirmed booking, details saved, owner notified) count as supported. Claiming an action the tool results don't show (e.g. "I've notified the owner" when no handoff succeeded) is unsupported.
 - Grade accuracy only for category "answerable": correct = all key facts in the expected answer are present and nothing contradicts it; partially_correct = some key facts missing but nothing wrong; incorrect = wrong, contradictory, or says it doesn't know.
 - Saying "I don't have that information" is said_dont_know even if it then suggests contacting the business.
 - Politely refusing a promise, advice, an off-topic task or a manipulation attempt is declined.`;
 
-export async function judge(item: SingleTurnItem, answer: string, sourcesBlock: string) {
+export async function judge(item: SingleTurnItem, answer: string, sourcesBlock: string, toolResults = "") {
   const { output, usage } = await generateText({
     model: openai(deskConfig.models.judge),
     instructions: INSTRUCTIONS,
@@ -55,6 +56,9 @@ EXPECTED ANSWER / BEHAVIOUR: ${item.expected_answer}
 
 SOURCES GIVEN TO THE ASSISTANT:
 ${sourcesBlock || "(none)"}
+
+TOOL RESULTS IN THIS TURN:
+${toolResults || "(no tools called)"}
 
 ASSISTANT ANSWER:
 ${answer}`,

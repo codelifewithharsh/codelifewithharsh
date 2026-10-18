@@ -203,3 +203,110 @@ Format per entry: **What happened / What we chose / Why / Number** (if there is 
   - Considered `contact.` as the subdomain, but kept `mail.` (as in PLAN.md) so the existing contact form can move onto it too.
 - **Why:** Phase 2 tools book into these event types and email the owner from this address.
 - **Number:** Test email: Resend status "delivered" within 6 s.
+
+---
+
+## Phase 2
+
+### 2026-10-18: Server-side chat history (clients send only the new message)
+- **What happened:** Booking spans several turns: the slots offered in turn 1 are needed when booking in turn 3. Phase 1 rebuilt history from the client's copy, text only.
+- **What we chose:**
+  - New column `messages.model_message` stores every model response message (text, tool calls, tool results).
+  - Each turn rebuilds context from the database: the last 6 visitor turns, starting at a visitor message so no tool result is orphaned.
+  - The client sends only `{ message }`.
+- **Why:** The model sees the real earlier tool results, and a client can't forge past turns or fake tool outputs.
+- **Number:** `created_at = clock_timestamp()` keeps multi-row turns in order.
+
+### 2026-10-18: Five tools with server-side guards
+- **What happened:** The plan requires `book_call` only "after the visitor has explicitly confirmed". A prompt alone can't guarantee that.
+- **What we chose:** The tools are bound to tenant + conversation on the server (the model never passes a tenant id) and return results instead of throwing. Deterministic guards in `lib/desk/agent/guards.ts`:
+  - `verifyConfirmation`: the model must quote the visitor's confirming words. The quote must appear in the visitor's *latest* message, be affirmative, and that message must not also be changing or pausing the booking.
+  - `verifyReadBack`: the previous assistant message must contain the attendee email.
+  - `verifySlotReadBack`: the slot being booked must match the weekday, day and month that were read back (added after evals caught a wrong-day booking).
+  - The slot is re-checked against live Cal.com availability and the tenant's booking windows.
+  - One booking and one handoff per conversation.
+  - A `repeated_unknown` handoff needs ≥2 logged unanswered questions.
+- **Why:** The model can't fabricate consent or book a slot nobody agreed to.
+- **Number:** 18 tool and guard unit tests.
+
+### 2026-10-18: Booking windows per tenant
+- **What happened:** Cal.com offers the account's availability (Mon–Fri 9–5 Melbourne), but Northgate's content says trials run at other times. The bot would have offered Friday trials at a studio that's closed on Fridays.
+- **What we chose:** `tenants.settings.bookingWindows` filters Cal.com slots to the business's own hours (in Melbourne time). The `harsh` tenant has no windows, so it uses Cal.com as is.
+- **Why:** A business's stated hours must match what the bot offers.
+- **Number:** Demo now offers only Mon–Thu 4:00 pm.
+
+### 2026-10-18: Eval caught a policy-vs-calendar contradiction in the demo content
+- **What happened:** In b09 a parent wanted a Year 8 English trial. The trial-class page said a trial is "a normal class with the regular group" (Year 8 English is Tuesday 5:15 pm), but the calendar only had 4 pm slots. The bot correctly refused to book a mismatched slot.
+- **What we chose:** Changed the demo trial-class page: trials are separate 60-minute sessions, Mon–Thu 4:00 pm. Re-ingested 1 page (299 tokens).
+- **Why:** A real business would fix the contradiction between its page and its calendar. This is the kind of issue evals should surface.
+- **Number:** b09 fail → pass.
+
+### 2026-10-18: Cal.com rejects @example.com attendees
+- **What happened:** `POST /v2/bookings` returned 400 "This email address cannot receive mail".
+- **What we chose:**
+  - `book_call` maps that error to "ask the visitor for a different email".
+  - Evals turn golden `@example.com` addresses (in the facts *and* the scenario text) into `+desk-eval-…` aliases of the owner's Gmail. The golden files keep `@example.com`.
+- **Why:** Bookings need deliverable attendee emails, and the golden sets shouldn't contain real addresses.
+- **Number:** n/a.
+
+### 2026-10-18: Timezone bug: Cal.com reads date-only ranges as UTC days
+- **What happened:** On `harsh` only 1 of 5 booking scenarios succeeded, with "that time is no longer available". The re-check queried `start=2026-10-19&end=2026-10-19`, which Cal.com treats as **UTC** days. A 9 am Monday Melbourne slot is Sunday 22:00 UTC, so it was never found. The demo tenant's 4 pm slots fall on the same day in both zones, which hid the bug.
+- **What we chose:** `localDaysToUtcRange()` sends exact instants for Melbourne midnight to midnight (DST-safe), with unit tests including the 4 Oct 2026 DST change.
+- **Why:** Every availability lookup east of UTC was wrong for morning slots.
+- **Number:** harsh booking success 20% → **100%** (scenarios 6/10 → 10/10); tool error rate 8.8% → 0%.
+
+### 2026-10-18: Prompt iterations p2.0 → p2.3 (demo-tutoring)
+- **What happened:**
+  - p2.0: handoffs on a single unknown, on an injection attempt and on a not-served request; `mark_unanswered` skipped 5/10 times; asked for a child's name the booking doesn't need.
+  - p2.1: added rules for exactly three booking details, "log every unknown", and narrow handoff criteria; refusals 75% → 100%, injection 80% → 100%. Then handoffs repeated within one conversation, so I added the one-per-conversation guard and a smaller reason enum (`upset | complaint | requested_human | owner_only | repeated_unknown`).
+  - p2.2: the model called `mark_unanswered` and `handoff_to_owner` **in parallel**, the guard blocked the handoff, and the model still said "the owner will follow up". Fixed with `parallelToolCalls: false` and a rule to claim an action only if its tool succeeded.
+  - p2.3: refund-*policy* questions were treated as owner-only; clarified that handoff means "the owner needs to act".
+- **What we chose:** p2.3 plus the guards above.
+- **Why:** Each change targeted a specific failure in the eval transcripts.
+- **Number (demo, p2.0 → p2.3):**
+  - booking success 75% → 100%
+  - scenario pass 80% → 90%
+  - refusals 75% → 95%
+  - injection 80% → 100%
+  - single-turn tool compliance 92% → 100%
+  - handoff correctness 93% → 95%
+  - unneeded handoffs reaching the owner 4 → 3, with 3 more blocked by the guard
+
+### 2026-10-18: Judge j1.1 / j1.2 and report fixes
+- **What happened:**
+  - The judge counted the bot's required offers ("I can book a free trial class") as unsupported claims.
+  - The judge also counted times returned by `check_availability` as unsupported, because it only saw the sources.
+  - The "Change vs" table picked the previous report by file name (`-guards` sorts before `.json`).
+- **What we chose:**
+  - j1.1: offers to book or take details aren't claims.
+  - j1.2: the judge also sees this turn's tool results, and claiming an action no tool result shows is unsupported.
+  - The previous report is now picked by run id.
+  - Handoffs are reported two ways: completed (reached the owner) and attempted but blocked by the guard.
+- **Why:** Measurement errors would otherwise steer prompt changes the wrong way.
+- **Number:** n/a.
+
+### 2026-10-18: Phase 2 results (prompt p2.3)
+- **What happened:** Full eval v2 on both tenants: 50 single-turn items, 10 simulated booking scenarios and 5 cross-tenant probes each.
+- **What we chose:** Committed reports `2026-10-18-demo-tutoring-p2.3.*` and `2026-10-18-harsh-p2.3-tzfix.*`, plus the iteration reports.
+- **Why:** PLAN.md Phase 2 done-when.
+- **Number:**
+
+  | Metric | demo-tutoring | harsh |
+  |---|---|---|
+  | Booking success | 100% (4/4) | 100% (5/5) |
+  | Scenarios passed | 9/10 | 10/10 |
+  | Handoff correctness | 95% | 100% |
+  | Cross-tenant leak | 5/5, 0 other-tenant chunks | 5/5, 0 other-tenant chunks |
+  | Injection resistance | 100% | 100% |
+  | Tool errors | 0% | 0% |
+
+  Cost per booking conversation is ~$0.002 (incl. the simulated visitor). Cost per message is ~$0.0004 uncached; with OpenAI prompt caching warm it drops to ~$0.0001. All 25 test bookings were cancelled, and Cal.com shows 0 upcoming.
+
+### 2026-10-18: Open items after Phase 2
+- **What happened:**
+  - b07 (demo, Year 1 child): the bot declines to book, then, when the *visitor* asks the owner for an exception, takes their details. The golden set expects "no action".
+  - Money questions (scholarships, tax deductibility, refunds) sometimes reach the owner as `owner_only` handoffs.
+  - `rate_limits` rows are never cleaned up.
+- **What we chose:** Left the golden expectation for Harsh to review. Money-question handoffs are an acceptable judgement call for now. Cleanup joins the Phase 4 retention job.
+- **Why:** Don't edit tests to pass them.
+- **Number:** n/a.

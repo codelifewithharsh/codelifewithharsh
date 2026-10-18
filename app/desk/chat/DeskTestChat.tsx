@@ -47,6 +47,28 @@ function TextWithCitations({ text, sources }: { text: string; sources: Map<strin
   );
 }
 
+type ToolPart = { type: string; state?: string; output?: Record<string, unknown> };
+
+/** One short line per tool action, so visitors can see what actually happened. */
+function toolStatus(part: ToolPart): string | null {
+  const name = part.type.replace(/^tool-/, "");
+  const out = part.output ?? {};
+  if (part.state === "output-error") return "Something went wrong with that action.";
+  if (part.state !== "output-available") {
+    return name === "check_availability" ? "Checking availability…" : name === "book_call" ? "Booking…" : null;
+  }
+  switch (name) {
+    case "book_call":
+      return out.booked ? `✓ Booked: ${String(out.when)}. A confirmation email is on its way.` : null;
+    case "capture_lead":
+      return out.saved ? "✓ Your details have been passed on." : null;
+    case "handoff_to_owner":
+      return out.handedOff ? "✓ The owner has been notified." : null;
+    default:
+      return null;
+  }
+}
+
 function Message({ message }: { message: UIMessage }) {
   const sources = useMemo(() => {
     const map = new Map<string, { url: string; title?: string }>();
@@ -55,6 +77,10 @@ function Message({ message }: { message: UIMessage }) {
   }, [message.parts]);
   const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
   const cited = [...sources.entries()].filter(([n]) => text.includes(`[${n}]`));
+  const statuses = message.parts
+    .filter((p) => p.type.startsWith("tool-"))
+    .map((p) => toolStatus(p as ToolPart))
+    .filter((s): s is string => Boolean(s));
 
   if (message.role === "user") {
     return (
@@ -65,6 +91,11 @@ function Message({ message }: { message: UIMessage }) {
   }
   return (
     <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-[var(--color-dark-tile)] px-4 py-3 text-[15px] leading-relaxed text-white/90">
+      {statuses.map((s) => (
+        <p key={s} className="mb-2 text-xs font-medium text-emerald-400">
+          {s}
+        </p>
+      ))}
       <p className="whitespace-pre-wrap">
         <TextWithCitations text={text} sources={sources} />
       </p>
@@ -96,7 +127,10 @@ export default function DeskTestChat({ siteKey, assistantName, starters }: Props
         api: "/api/desk/chat",
         prepareSendMessagesRequest: ({ messages }) => {
           if (!vid.current) vid.current = visitorId();
-          return { body: { key: siteKey, id: conversationId, visitorId: vid.current, messages: messages.slice(-20) } };
+          // Only the new message: the server rebuilds history from the database.
+          const last = messages.at(-1);
+          const message = last?.parts.map((p) => (p.type === "text" ? p.text : "")).join("") ?? "";
+          return { body: { key: siteKey, id: conversationId, visitorId: vid.current, message } };
         },
       }),
     [siteKey, conversationId]

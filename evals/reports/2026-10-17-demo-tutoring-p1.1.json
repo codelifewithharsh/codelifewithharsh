@@ -1136,7 +1136,7 @@
       "category": "answerable",
       "question": "How do I withdraw and will I get money back?",
       "expectedAnswer": "Give 2 weeks' written notice by email; full weeks remaining after the notice period are refunded. The enrolment fee isn't refundable.",
-      "answer": "To withdraw, give 2 weeks’ written notice by email; you’ll be refunded the fees for any full weeks remaining after that notice period. [1] If a new student withdraws within the first 2 weeks of their first term, the refund is the term fee minus classes already attended; the $50 enrolment fee and missed classes aren’t refundable. [1] Email hello@northgate.example to give notice. [3]",
+      "answer": "To withdraw, give 2 weeks’ written notice by email; you’ll be refunded the fees for any full weeks remaining after that notice period. [1] If a new student withdraws within the first 2 weeks of their first term, the refund is the term fee minus classes already attended; the $50 enrolment fee and missed classes aren’t refundable. [1] Email [email] to give notice. [3]",
       "citationsDropped": false,
       "retrievedUrls": [
         "https://demo.codelifewithharsh.com/cancellations-refunds",

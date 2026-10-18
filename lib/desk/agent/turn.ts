@@ -1,14 +1,22 @@
 // One chat turn, shared by the API route (streamed) and the eval runner
 // (consumed in full), so evals measure exactly what visitors get.
+//
+// The server is the source of truth for history: each turn saves the
+// visitor's message and every model response message (text, tool calls,
+// tool results) and rebuilds the model context from the database. Clients
+// only send the new message, so they can't forge earlier turns or tool results.
 
 import { openai } from "@ai-sdk/openai";
-import { streamText, type ModelMessage, type StreamTextOnEndCallback } from "ai";
+import { isStepCount, streamText, type ModelMessage } from "ai";
 import { deskConfig } from "../config";
-import { numberSources, type Source } from "../retrieval/citations";
+import { withTenant } from "../db";
+import type { Mailer } from "../integrations/email";
+import { citedSources, numberSources, type Source } from "../retrieval/citations";
 import { buildRetrievalQuery } from "../retrieval/query";
 import { retrieve, type RetrievalResult } from "../retrieval/search";
 import { buildInstructions, PROMPT_VERSION } from "./prompt";
 import type { DeskTenant } from "./tenant";
+import { buildTools } from "./tools";
 
 export type ChatTurn = { role: "user" | "assistant"; text: string };
 
@@ -21,11 +29,15 @@ export type PreparedTurn = {
   promptVersion: string;
 };
 
-/** Model context: the last few turns only. Retrieval context comes from `instructions`. */
-const CONTEXT_TURNS = 10;
+/** Model context: messages from the last N visitor turns. */
+const CONTEXT_USER_TURNS = 6;
+const MAX_TOOL_STEPS = 5;
 
-export async function prepareTurn(tenant: DeskTenant, history: ChatTurn[]): Promise<PreparedTurn> {
-  const query = buildRetrievalQuery(history.filter((t) => t.role === "user").map((t) => t.text));
+export class ConversationError extends Error {}
+export class TurnLimitError extends Error {}
+
+export async function prepareTurn(tenant: DeskTenant, transcript: ChatTurn[]): Promise<PreparedTurn> {
+  const query = buildRetrievalQuery(transcript.filter((t) => t.role === "user").map((t) => t.text));
   const retrieval = await retrieve(tenant.id, query);
   const { sources, promptBlock } = numberSources(retrieval.chunks);
   return {
@@ -37,57 +49,161 @@ export async function prepareTurn(tenant: DeskTenant, history: ChatTurn[]): Prom
   };
 }
 
-export type TraceContext = {
-  conversationId: string;
-  environment: string;
-  /** Eval experiments override this; production uses the config default. */
-  reasoningEffort?: typeof deskConfig.models.chatReasoningEffort;
-};
+type Row = { role: "user" | "assistant" | "tool"; content: string; model_message: ModelMessage | null };
 
-export const DESK_TRACE_KEYS = [
-  "sessionId",
-  "tenant",
-  "environment",
-  "promptVersion",
-  "bestSimilarity",
-  "weakRetrieval",
-] as const;
-
-export type DeskTraceContext = Record<(typeof DESK_TRACE_KEYS)[number], string | number | boolean>;
-
-export function deskTraceContext(tenant: DeskTenant, prepared: PreparedTurn, trace: TraceContext): DeskTraceContext {
-  const { retrieval } = prepared;
-  return {
-    sessionId: trace.conversationId,
-    tenant: tenant.slug,
-    environment: trace.environment,
-    promptVersion: prepared.promptVersion,
-    bestSimilarity: +retrieval.bestSimilarity.toFixed(4),
-    weakRetrieval: retrieval.weak,
-  };
+/** Rebuilds model messages (from the last N visitor turns) and a plain transcript. */
+async function loadHistory(tenantId: string, conversationId: string) {
+  const rows = await withTenant(tenantId, (tx) => tx<Row[]>`
+    select role, content, model_message from (
+      select role, content, model_message, created_at, id
+      from desk.messages
+      where conversation_id = ${conversationId}
+      order by created_at desc, id desc
+      limit 80
+    ) recent
+    order by created_at, id
+  `);
+  // Start at a visitor message so no tool result is orphaned from its call.
+  const userIdx = rows.flatMap((r, i) => (r.role === "user" ? [i] : []));
+  const from = userIdx.at(-CONTEXT_USER_TURNS) ?? userIdx[0] ?? 0;
+  const messages: ModelMessage[] = rows
+    .slice(from)
+    .map((r) => r.model_message ?? ({ role: r.role === "user" ? "user" : "assistant", content: r.content } as ModelMessage));
+  const transcript: ChatTurn[] = rows
+    .filter((r) => (r.role === "user" || r.role === "assistant") && r.content.trim())
+    .map((r) => ({ role: r.role as ChatTurn["role"], text: r.content }));
+  return { messages, transcript };
 }
 
-export function streamAnswer(
-  tenant: DeskTenant,
-  prepared: PreparedTurn,
-  history: ChatTurn[],
-  trace: TraceContext,
-  onEnd?: StreamTextOnEndCallback
-) {
-  const messages: ModelMessage[] = history.slice(-CONTEXT_TURNS).map((t) => ({ role: t.role, content: t.text }));
-  return streamText({
+const textOf = (m: ModelMessage): string =>
+  typeof m.content === "string"
+    ? m.content
+    : m.content
+        .map((p) => (p.type === "text" ? p.text : ""))
+        .join("")
+        .trim();
+
+function toolSummary(m: ModelMessage): string {
+  if (typeof m.content === "string") return m.content;
+  return m.content
+    .map((p) => (p.type === "tool-result" ? `${p.toolName}: ${JSON.stringify(p.output).slice(0, 300)}` : ""))
+    .filter(Boolean)
+    .join("\n");
+}
+
+export type TurnOptions = {
+  tenant: DeskTenant;
+  conversationId: string;
+  visitorId: string;
+  userText: string;
+  source: "chat" | "eval";
+  mailer: Mailer;
+  environment: string;
+  reasoningEffort?: typeof deskConfig.models.chatReasoningEffort;
+  calEventTypeIdOverride?: number;
+};
+
+export async function startTurn(o: TurnOptions) {
+  const { tenant, conversationId } = o;
+
+  // Insert-or-touch the conversation and save the visitor's message. A
+  // conversation id that belongs to another tenant fails RLS here.
+  let tooLong = false;
+  try {
+    await withTenant(tenant.id, async (tx) => {
+      const [{ n }] = await tx<{ n: number }[]>`
+        select count(*)::int as n from desk.messages where conversation_id = ${conversationId} and role = 'user'
+      `;
+      if (n >= deskConfig.limits.maxTurnsPerConversation) {
+        tooLong = true;
+        return;
+      }
+      await tx`
+        insert into desk.conversations (id, tenant_id, visitor_id)
+        values (${conversationId}, ${tenant.id}, ${o.visitorId})
+        on conflict (id) do update set last_message_at = now()
+      `;
+      await tx`
+        insert into desk.messages (tenant_id, conversation_id, role, content, model_message, created_at)
+        values (${tenant.id}, ${conversationId}, 'user', ${o.userText},
+                ${tx.json({ role: "user", content: o.userText })}, clock_timestamp())
+      `;
+    });
+  } catch (err) {
+    throw new ConversationError(err instanceof Error ? err.message : String(err));
+  }
+  if (tooLong) throw new TurnLimitError();
+
+  const history = await loadHistory(tenant.id, conversationId);
+  const prepared = await prepareTurn(tenant, history.transcript);
+  const previousAssistantMessage =
+    [...history.transcript.slice(0, -1)].reverse().find((t) => t.role === "assistant")?.text ?? "";
+
+  const tools = buildTools({
+    tenant,
+    conversationId,
+    source: o.source,
+    mailer: o.mailer,
+    latestVisitorMessage: o.userText,
+    previousAssistantMessage,
+    transcript: history.transcript,
+    calEventTypeIdOverride: o.calEventTypeIdOverride,
+  });
+
+  const result = streamText({
     model: openai(deskConfig.models.chat),
     instructions: prepared.instructions,
-    messages,
+    messages: history.messages,
+    tools,
+    stopWhen: isStepCount(MAX_TOOL_STEPS),
     maxOutputTokens: 600,
-    providerOptions: { openai: { reasoningEffort: trace.reasoningEffort ?? deskConfig.models.chatReasoningEffort } },
-    // Only the keys listed in includeRuntimeContext reach telemetry. Retrieval
-    // details are recorded as their own observation (observability/langfuse.ts).
-    runtimeContext: deskTraceContext(tenant, prepared, trace),
+    providerOptions: {
+      openai: {
+        reasoningEffort: o.reasoningEffort ?? deskConfig.models.chatReasoningEffort,
+        // One tool at a time, so each decision sees the previous tool's result
+        // (parallel mark_unanswered + handoff led to claims of handoffs the guard had blocked).
+        parallelToolCalls: false,
+      },
+    },
+    // Only these keys reach telemetry; retrieval has its own observation.
+    runtimeContext: {
+      sessionId: conversationId,
+      tenant: tenant.slug,
+      environment: o.environment,
+      promptVersion: prepared.promptVersion,
+      bestSimilarity: +prepared.retrieval.bestSimilarity.toFixed(4),
+      weakRetrieval: prepared.retrieval.weak,
+    },
     telemetry: {
       functionId: "desk-chat",
-      includeRuntimeContext: Object.fromEntries(DESK_TRACE_KEYS.map((k) => [k, true])),
+      includeRuntimeContext: {
+        sessionId: true,
+        tenant: true,
+        environment: true,
+        promptVersion: true,
+        bestSimilarity: true,
+        weakRetrieval: true,
+      },
     },
-    onEnd,
+    onEnd: async ({ responseMessages, text }) => {
+      try {
+        const cited = citedSources(text, prepared.sources);
+        await withTenant(tenant.id, async (tx) => {
+          for (const [i, m] of responseMessages.entries()) {
+            const isFinal = m.role === "assistant" && i === responseMessages.length - 1;
+            await tx`
+              insert into desk.messages (tenant_id, conversation_id, role, content, sources, model_message, created_at)
+              values (${tenant.id}, ${conversationId}, ${m.role === "tool" ? "tool" : "assistant"},
+                      ${m.role === "tool" ? toolSummary(m) : textOf(m)},
+                      ${tx.json(isFinal ? cited : [])}, ${tx.json(m as never)}, clock_timestamp())
+            `;
+          }
+        });
+      } catch (err) {
+        console.error("desk chat: saving response messages failed", err);
+      }
+    },
   });
+
+  return { result, prepared };
 }

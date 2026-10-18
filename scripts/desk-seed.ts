@@ -32,6 +32,7 @@ const tenants: TenantSeed[] = [
       businessSummary:
         "Harsh Goyal is a Melbourne-based software engineer (ex-SDE-2 at Zeta) who builds websites, AI agents and automations for businesses, is open to full-time roles in Australia, and runs AI workshops.",
       bookingLabel: "20-min intro call",
+      bookingLengthMinutes: 20,
       starters: [
         "Hiring? Ask about my experience",
         "Need a website or AI agent?",
@@ -53,6 +54,9 @@ const tenants: TenantSeed[] = [
       businessSummary:
         "Northgate Learning Studio is a fictional small-group tutoring centre in Epping VIC for Years 3–12 (demo business).",
       bookingLabel: "Free trial class",
+      bookingLengthMinutes: 60,
+      // Trial classes: Mon–Thu 4–5 pm (desk-data-example/demo-tutoring/trial-class.md).
+      bookingWindows: [{ days: [1, 2, 3, 4], start: "16:00", end: "17:00" }],
       starters: ["How much are classes?", "Book a free trial class", "What subjects do you teach?"],
       noOutcomePromises: ["test scores", "ATAR", "selective-school offers", "NAPLAN bands"],
       noAdviceTopics: ["medical", "legal", "financial", "immigration"],
