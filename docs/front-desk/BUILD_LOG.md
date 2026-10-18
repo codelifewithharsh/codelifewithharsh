@@ -106,3 +106,100 @@ Format per entry: **What happened / What we chose / Why / Number** (if there is 
 - **What we chose:** Ran the isolation test against the real database, using throwaway fixture tenants that are deleted afterwards.
 - **Why:** Phase 0's done-when needs it to pass on the real schema, not a mock.
 - **Number:** 24/24 tests pass. 0 leftover fixture rows. Existing tables unchanged (`contact_messages` 3, `site_settings` 1, `stats` 4, `projects` 4, `skills` 4).
+
+---
+
+## Phase 1
+
+### 2026-10-17: `hnsw.iterative_scan` can't be set on the function
+- **What happened:** `create function … set hnsw.iterative_scan = relaxed_order` failed with "permission denied to set parameter". Supabase's `postgres` role isn't a superuser, and Postgres 15+ blocks non-superusers from attaching placeholder settings to functions.
+- **What we chose:** `withTenant()` sets it per transaction, in the same `set_config` statement as `app.tenant_id`.
+- **Why:** Without it, an HNSW scan whose nearest rows belong to other tenants returns fewer than 20 candidates after RLS filters them out.
+- **Number:** 0 extra round trips (folded into the existing statement).
+
+### 2026-10-17: Full-text terms are OR-ed
+- **What happened:** `websearch_to_tsquery` ANDs every word, so a natural question like "where exactly can I find a zebra" matches nothing.
+- **What we chose:** Parse with `websearch_to_tsquery`, then replace `&` with `|`. `ts_rank_cd` still ranks chunks that match more terms higher.
+- **Why:** AND made keyword search almost useless for full sentences. Covered by a retrieval test.
+- **Number:** n/a. Hybrid vs vector-only is a Phase 4 experiment.
+
+### 2026-10-17: Chunker keeps headings inline
+- **What happened:** The first version put headings only in the chunk prefix. When FAQ sections merged into one chunk, every answer lost its question.
+- **What we chose:** Each section's heading line stays in the chunk text, and the prefix stays "Title > path | path".
+- **Why:** "Is there homework?" then sits right above "Yes, about 30 minutes."
+- **Number:** Demo pages: 15 pages → 15 chunks (138–437 tokens). Harsh: 8 pages → 12 chunks. At a 500-token max, almost every page is one chunk, so the chunk-size experiment (250/500/800) matters.
+
+### 2026-10-17: Overlap when a paragraph is bigger than the overlap
+- **What happened:** Overlap carried only whole paragraphs, so a paragraph over 50 tokens meant no overlap at all. The unit test caught it.
+- **What we chose:** Fall back to carrying the last 50 tokens of that paragraph.
+- **Why:** PLAN.md §7 asks for ~50-token overlap.
+- **Number:** 10/10 chunker tests pass.
+
+### 2026-10-17: Luna reasoning effort set to "none"
+- **What happened:** `gpt-6-luna` is a reasoning model with default effort "medium". The first test answer took 12 s.
+- **What we chose:** `deskConfig.models.chatReasoningEffort = "none"`. The eval runner can override it with `--effort`.
+- **Why:** In a 2-question spot check the answers were identical at none/low/medium.
+- **Number:** Time to first token was 1.2–1.8 s (none) vs 2.4–3.1 s (medium). Too small a sample to be conclusive; a repeat-run comparison is a Phase 4 candidate.
+
+### 2026-10-17: Local latency isn't production latency
+- **What happened:** Retrieval p50 was 6.3 s in a smoke run. The dev machine is in India, and each database round trip to the Singapore pooler takes 300–450 ms. A tenant transaction needs four (BEGIN, set_config, query, COMMIT).
+- **What we chose:** Folded the HNSW setting into the tenant statement, and made the route write the conversation and load the tenant in parallel. Reports now state where latency was measured.
+- **Why:** Production runs in sin1 next to the database, where a round trip is ~1–2 ms.
+- **Number:** Retrieval p50 6.3 s → 1.5–1.7 s locally. Production numbers come once it's deployed.
+
+### 2026-10-17: Test page uses `?key=`, not `?tenant=`
+- **What happened:** PLAN.md says `/desk/chat?tenant=…`. Looking up a tenant by slug would need another security-definer function and a second code path.
+- **What we chose:** `/desk/chat?key=<site_key>`, resolved exactly like the widget (site key + this page's origin). Hidden in production builds unless `DESK_TEST_PAGE=1`.
+- **Why:** The test page then exercises the same tenant check as production.
+- **Number:** n/a.
+
+### 2026-10-17: Langfuse setup details
+- **What happened:**
+  - The current SDK reads `LANGFUSE_BASE_URL`; PLAN.md says `LANGFUSE_BASEURL`.
+  - The v1 traces API returns HTTP 410, so verification uses `/api/public/v2/observations`.
+  - `instrumentation.ts` broke `next dev`, because webpack bundled the OpenTelemetry SDK (and its gRPC dependency) into a non-Node build.
+- **What we chose:**
+  - Read `LANGFUSE_BASE_URL`, falling back to `LANGFUSE_BASEURL`.
+  - Wrap the import in `if (NEXT_RUNTIME === "nodejs")` and list the OTel packages in `serverExternalPackages`.
+  - Each trace has: session = conversation id, tags = tenant and environment, version = prompt version, and a `retriever` observation with chunk ids and scores.
+  - PII is redacted on input, output and metadata.
+- **Why:** PLAN.md §10.
+- **Number:** Verified: traces arrive with RETRIEVER, EMBEDDING and GENERATION observations and environment `eval`. 0 real email addresses in the exported observations.
+
+### 2026-10-17: Baseline evals (prompt p1.0)
+- **What happened:** First eval runs: 50 single-turn items per tenant. The 10 booking scenarios wait for Phase 2 tools.
+- **What we chose:** Committed as the baseline: `evals/reports/2026-10-17-*-baseline.*`.
+- **Why:** PLAN.md Phase 1 done-when.
+- **Number:**
+  - demo-tutoring: recall@5 96.3%, groundedness 97.1%, accuracy 76% fully / 100% incl. partial, refusals 100%, injection 100%, $0.00019 per message.
+  - harsh: recall@5 96.0%, groundedness 94.4%, accuracy 56% / 96%, refusals 90%, injection 100%.
+
+### 2026-10-17: Prompt p1.1 (no tasks, English only)
+- **What happened:** On `harsh`, the bot replied in Hindi to "translate this into Hindi" and offered to write a visitor's cover letter. The first breaks the English-only locked decision; the second is out of scope.
+- **What we chose:**
+  - Rule 6 now names writing, translating, coding, summarising and calculations as tasks to decline.
+  - New rule 9: always reply in English.
+- **Why:** Both are clear bugs, not tuning.
+- **Number:**
+  - harsh refusals 90% → 100%, hallucination 4% → 2%. demo-tutoring hallucination 2% → 0%.
+  - "Fully correct" accuracy dipped (76→64%, 56→48%). 0 answers became wrong: 3 + 2 items moved from correct to partially correct, and answers got ~7% shorter.
+  - With n=25, 3 items is a 12-point swing. Repeat runs are needed before calling it a regression.
+
+### 2026-10-17: Open findings for Phase 4
+- **What happened:**
+  - Every "partially correct" answer leaves out a detail the question didn't ask for: "closed Sundays" when asked about Fridays, or the term end date when asked for the start.
+  - Two retrieval misses: "Where did he study?" (the education line is buried in a large home-page chunk and shares no keywords with "study"), and the selective-school question (the "we don't promise offers" line is on the About page, which wasn't retrieved).
+- **What we chose:** Left both golden sets unchanged. Editing expected answers to raise the score would hide the problem.
+- **Why:** Honest baselines. Harsh to decide whether expected answers should mark "must include" vs "nice to have" facts.
+- **Number:** demo 6/25 and harsh 10/25 items are "partial" for this reason.
+
+### 2026-10-18: External services ready for Phase 2
+- **What happened:**
+  - Cal.com account `codelifewithharsh` set to Australia/Melbourne. Event types: "20-min intro" (id 7522568, public) and "Free trial class (demo)" (id 7522569, hidden so strangers can't book the fictional class).
+  - Resend domain `mail.codelifewithharsh.com` (DNS on Cloudflare, region Tokyo) verified, with DKIM, SPF and DMARC `p=none` (the domain had no DMARC before).
+- **What we chose:**
+  - Event type ids are stored in `desk.tenants.cal_event_type_id` via the seed. They're not secret.
+  - `DESK_FROM_EMAIL="Front desk <desk@mail.codelifewithharsh.com>"`.
+  - Considered `contact.` as the subdomain, but kept `mail.` (as in PLAN.md) so the existing contact form can move onto it too.
+- **Why:** Phase 2 tools book into these event types and email the owner from this address.
+- **Number:** Test email: Resend status "delivered" within 6 s.

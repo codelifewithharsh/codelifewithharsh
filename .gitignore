@@ -9,3 +9,4 @@ desk-data/
 evals/golden/harsh.jsonl
 supabase-migration/
 supabase/.temp/
+evals/reports/private/

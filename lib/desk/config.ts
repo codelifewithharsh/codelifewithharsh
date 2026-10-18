@@ -5,10 +5,20 @@ export const deskConfig = {
   models: {
     // Confirmed on developers.openai.com/api/docs/models/gpt-6-luna (2026-10-15).
     chat: "gpt-6-luna",
+    // Luna is a reasoning model (default effort "medium"). For grounded Q&A,
+    // "none" gave identical answers ~2x faster in a spot check (BUILD_LOG).
+    chatReasoningEffort: "none" as "none" | "low" | "medium" | "high",
     // Eval judge: must be stronger than the chat model. GPT-6.1 Sol is positioned
     // as "near-Astra performance at a lower cost".
     judge: "gpt-6.1-sol",
   },
+  // US$ per 1M tokens, OpenAI standard tier (model pages, 2026-10-17). Used
+  // for cost estimates in eval reports; Langfuse computes its own.
+  pricing: {
+    "gpt-6-luna": { input: 0.1, cachedInput: 0.01, output: 0.5 },
+    "gpt-6.1-sol": { input: 2, cachedInput: 0.1, output: 10 },
+    "text-embedding-3-small": { input: 0.02, cachedInput: 0.02, output: 0 },
+  } as Record<string, { input: number; cachedInput: number; output: number }>,
   embeddings: {
     // Confirmed on developers.openai.com/api/docs/guides/embeddings (2026-10-15).
     model: "text-embedding-3-small",

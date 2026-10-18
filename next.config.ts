@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: false,
+  // Front desk tracing: Node-only OpenTelemetry packages, loaded at runtime.
+  serverExternalPackages: ["@opentelemetry/sdk-node", "@langfuse/otel", "@grpc/grpc-js"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],
   },

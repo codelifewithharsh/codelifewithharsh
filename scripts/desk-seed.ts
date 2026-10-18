@@ -11,6 +11,8 @@ type TenantSeed = {
   name: string;
   ownerEmail: string;
   allowedOrigins: string[];
+  /** Cal.com event type the assistant books into (codelifewithharsh account). */
+  calEventTypeId: number | null;
   settings: Record<string, unknown>;
 };
 
@@ -19,6 +21,7 @@ const tenants: TenantSeed[] = [
     slug: "harsh",
     name: "Harsh Goyal",
     ownerEmail: "harshgoyal1415@gmail.com",
+    calEventTypeId: 7522568, // "20-min intro"
     allowedOrigins: [
       "https://www.codelifewithharsh.com",
       "https://codelifewithharsh.com",
@@ -43,6 +46,7 @@ const tenants: TenantSeed[] = [
     slug: "demo-tutoring",
     name: "Northgate Learning Studio (demo)",
     ownerEmail: "harshgoyal1415@gmail.com",
+    calEventTypeId: 7522569, // "Free trial class (demo)", hidden
     allowedOrigins: ["https://demo.codelifewithharsh.com", "http://localhost:3000", "http://localhost:4173"],
     settings: {
       assistantName: "Northgate's AI assistant",
@@ -66,21 +70,22 @@ async function main() {
   const sql = adminDb();
   try {
     for (const t of tenants) {
-      const [row] = await sql<{ id: string; slug: string; site_key: string }[]>`
-        insert into desk.tenants (slug, name, site_key, allowed_origins, owner_email, settings)
+      const [row] = await sql<{ id: string; slug: string; site_key: string; cal_event_type_id: number | null }[]>`
+        insert into desk.tenants (slug, name, site_key, allowed_origins, cal_event_type_id, owner_email, settings)
         values (
           ${t.slug}, ${t.name}, ${newSiteKey(t.slug)}, ${t.allowedOrigins},
-          ${t.ownerEmail}, ${sql.json(t.settings as postgres.JSONValue)}
+          ${t.calEventTypeId}, ${t.ownerEmail}, ${sql.json(t.settings as postgres.JSONValue)}
         )
         on conflict (slug) do update set
-          name            = excluded.name,
-          allowed_origins = excluded.allowed_origins,
-          owner_email     = excluded.owner_email,
-          settings        = excluded.settings
-        returning id, slug, site_key
+          name              = excluded.name,
+          allowed_origins   = excluded.allowed_origins,
+          cal_event_type_id = excluded.cal_event_type_id,
+          owner_email       = excluded.owner_email,
+          settings          = excluded.settings
+        returning id, slug, site_key, cal_event_type_id
       `;
       // site_key is public by design (it ships in the widget's script tag).
-      console.log(`${row.slug.padEnd(14)} id=${row.id}  site_key=${row.site_key}`);
+      console.log(`${row.slug.padEnd(14)} id=${row.id}  site_key=${row.site_key}  cal_event_type_id=${row.cal_event_type_id}`);
     }
   } finally {
     await sql.end();

@@ -31,8 +31,13 @@ export type TenantTx = postgres.TransactionSql;
 export async function withTenant<T>(tenantId: string, fn: (tx: TenantTx) => Promise<T>): Promise<T> {
   if (!UUID_RE.test(tenantId)) throw new Error("withTenant: tenantId must be a UUID");
   const result = await sql().begin(async (tx) => {
-    // set_config(..., true) == SET LOCAL, but parameterisable.
-    await tx`select set_config('app.tenant_id', ${tenantId}, true)`;
+    // set_config(..., true) == SET LOCAL, but parameterisable. One round trip
+    // sets the tenant and lets HNSW keep scanning when RLS filters rows out
+    // (Supabase won't allow that setting on the function itself; BUILD_LOG).
+    await tx`
+      select set_config('app.tenant_id', ${tenantId}, true),
+             set_config('hnsw.iterative_scan', 'relaxed_order', true)
+    `;
     return fn(tx);
   });
   return result as T;

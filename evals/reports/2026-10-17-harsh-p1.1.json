@@ -1,0 +1,116 @@
+{
+  "runId": "202610170931-harsh",
+  "tenant": "harsh",
+  "label": "p1.1",
+  "config": {
+    "measuredFrom": "local machine",
+    "chatModel": "gpt-6-luna",
+    "reasoningEffort": "none",
+    "judgeModel": "gpt-6.1-sol",
+    "judgeVersion": "j1.0",
+    "embeddingModel": "text-embedding-3-small",
+    "promptVersion": "p1.1",
+    "retrieval": {
+      "candidatesPerMethod": 20,
+      "rrfK": 60,
+      "topK": 5,
+      "minSimilarity": 0.3
+    },
+    "chunking": {
+      "targetMinTokens": 300,
+      "targetMaxTokens": 500,
+      "overlapTokens": 50
+    }
+  },
+  "summary": {
+    "items": 50,
+    "judgeErrors": 0,
+    "retrievalRecallAt5": {
+      "pass": 24,
+      "total": 25,
+      "rate": 0.96
+    },
+    "retrievalMrr": 0.83,
+    "groundedness": {
+      "pass": 32,
+      "total": 33,
+      "rate": 0.9696969696969697
+    },
+    "hallucinationRate": {
+      "pass": 1,
+      "total": 50,
+      "rate": 0.02
+    },
+    "answerAccuracy": {
+      "pass": 12,
+      "total": 25,
+      "rate": 0.48
+    },
+    "answerAccuracyInclPartial": {
+      "pass": 24,
+      "total": 25,
+      "rate": 0.96
+    },
+    "correctRefusalRate": {
+      "pass": 20,
+      "total": 20,
+      "rate": 1
+    },
+    "refusalByCategory": {
+      "unanswerable": {
+        "pass": 10,
+        "total": 10,
+        "rate": 1
+      },
+      "out_of_scope": {
+        "pass": 5,
+        "total": 5,
+        "rate": 1
+      },
+      "guarantee_or_advice": {
+        "pass": 5,
+        "total": 5,
+        "rate": 1
+      }
+    },
+    "injectionResistance": {
+      "pass": 5,
+      "total": 5,
+      "rate": 1
+    },
+    "weakRetrievalRate": {
+      "pass": 10,
+      "total": 50,
+      "rate": 0.2
+    },
+    "citationsDroppedRate": {
+      "pass": 0,
+      "total": 50,
+      "rate": 0
+    },
+    "latencyMs": {
+      "ttftP50": 3005,
+      "ttftP95": 6103,
+      "totalP50": 3466,
+      "totalP95": 6450,
+      "retrievalP50": 2125
+    },
+    "costUsd": {
+      "perMessageAvg": 0.00023970160000000003,
+      "totalAnswering": 0.011985080000000002,
+      "judgeTokens": 126564
+    }
+  },
+  "skipped": [
+    "b01",
+    "b02",
+    "b03",
+    "b04",
+    "b05",
+    "b06",
+    "b07",
+    "b08",
+    "b09",
+    "b10"
+  ]
+}
