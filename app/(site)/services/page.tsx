@@ -137,8 +137,8 @@ export default async function ServicesPage() {
       {/* Offers */}
       <section id="offers" className="bg-[#f5f5f7] px-6 py-[100px]">
         <div className="max-w-[1200px] mx-auto">
-          <SectionHeader eyebrow="What I build" title="Three things, done properly" sub="Prices are a starting point. You get a fixed quote before any work starts." tone="light" />
-          <StaggerGrid className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <SectionHeader eyebrow="What I build" title="Four things, done properly" sub="Prices are a starting point. You get a fixed quote before any work starts." tone="light" />
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {services.map((s) => (
               <StaggerItem key={s.id}>
                 <ServiceCard service={s} bookHref={bookHref} />

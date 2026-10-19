@@ -310,3 +310,80 @@ Format per entry: **What happened / What we chose / Why / Number** (if there is 
 - **What we chose:** Left the golden expectation for Harsh to review. Money-question handoffs are an acceptable judgement call for now. Cleanup joins the Phase 4 retention job.
 - **Why:** Don't edit tests to pass them.
 - **Number:** n/a.
+
+---
+
+## Phase 3
+
+### 2026-10-19: Route group so the widget iframe has no site chrome
+- **What happened:** Every page inherited the header, footer and fluid cursor from the root layout. The chat iframe and dashboard need a bare page.
+- **What we chose:**
+  - Moved the site routes into `app/(site)/` with their own layout (`git mv`, no code changes).
+  - The root layout keeps html/body/font/metadata/analytics.
+  - `/desk/*` pages render without chrome.
+  - PLAN.md's folder sketch already anticipated route groups.
+- **Why:** The standard Next.js way to have two root experiences without making the site dynamic.
+- **Number:** All site URLs unchanged and still static (homepage 9.14 kB before and after).
+
+### 2026-10-19: Widget design
+- **What happened:** The plan asks for one script tag, under 10 KB, with an iframe and postMessage only for open/close/resize.
+- **What we chose:** `public/desk/widget.js`:
+  - plain JS
+  - Shadow DOM, so the host page's CSS can't break it
+  - the iframe is created only on the first click (no cost or auto-open for visitors who never chat)
+  - skips itself inside frames and on `/desk/` pages
+  - Escape closes it
+  - full-screen sheet under 640 px
+  - messages accepted only from the desk origin and the iframe's own window
+
+  On the site it's rendered only when `NEXT_PUBLIC_DESK_WIDGET_KEY` is set, so it can go live on Preview before Production with no code change.
+- **Why:** Isolation, zero cost for visitors who don't chat, and a safe go-live switch.
+- **Number:** 4.9 KB raw / 3.7 KB minified.
+
+### 2026-10-19: Origin model for an iframe widget
+- **What happened:** The chat iframe runs on the desk's own origin, so API calls from it carry `Origin: codelifewithharsh.com`, not the business site. Phase 1's "Origin must be in allowed_origins" would have rejected every widget request from the demo site.
+- **What we chose:**
+  - The API accepts the tenant's allowed origins **or** the app's own origin.
+  - Which sites may show the iframe is enforced by the browser: `/desk/embed` sends `Content-Security-Policy: frame-ancestors 'self' <allowed_origins>` from middleware (Node runtime), and unknown keys get `'none'`.
+  - Origin values are validated before going into the CSP, so they can't inject other directives.
+- **Why:** Browser-enforced embedding control. Origin headers can be faked outside browsers anyway, so abuse is bounded by the rate limits and daily caps.
+- **Number:** Verified in a real browser: the demo key embeds on `localhost:4173`; the harsh key there is blocked ("violates … frame-ancestors"). API: a foreign, missing or unknown key/origin returns 403. 7 unit tests.
+
+### 2026-10-19: Owner dashboard and auth
+- **What happened:** The dashboard needs per-owner access without weakening tenant isolation.
+- **What we chose:**
+  - Supabase Auth magic link with `shouldCreateUser: false` (owners are invited with `npm run desk:grant-owner`).
+  - `getUser()` (verified with Supabase) rather than `getSession()`.
+  - `desk.memberships` plus a narrow `tenants_for_user()` definer function.
+  - After that, every read goes through `withTenant()` as `desk_app` under the same RLS as the chat.
+  - The login form gives the same message for owners and non-owners.
+  - Eval traffic is hidden by default ("Show test data" toggle).
+- **Why:** One isolation mechanism for chat and dashboard.
+- **Number:** Signed out, `/desk/dashboard` and conversation pages redirect to login. The data layer was verified on the demo tenant: 6 real conversations vs 334 with eval traffic.
+
+### 2026-10-19: Gaps report groups questions by meaning
+- **What happened:** Grouping unanswered questions by exact text split one topic across many wordings.
+- **What we chose:** `mark_unanswered` now embeds each question (text-embedding-3-small). The dashboard clusters them greedily at cosine ≥ 0.80. Existing rows were backfilled.
+- **Why:** The owner needs "6 people asked about gift vouchers", not six separate lines.
+- **Number:** 51 exact-text groups → 39 topics. Backfill cost US$0.000034 (148 questions).
+
+### 2026-10-19: Demo site generated from the bot's own content
+- **What happened:** Every demo citation links to `demo.codelifewithharsh.com/<page>`, so those pages must exist and match what the bot read.
+- **What we chose:** `npm run demo-site:build` renders the same 15 markdown files into static `demo-site/<page>/index.html`, with a "Demo business" banner and footer and the widget. A separate Vercel project serves `demo-site/` with no build step.
+- **Why:** The site and the bot's sources can't drift apart.
+- **Number:** 15 pages. A cross-origin chat from the demo site answered with a working citation.
+
+### 2026-10-19: Services page
+- **What happened:** The plan asks for a new service without changing the AI receptionist.
+- **What we chose:**
+  - Added "AI front desk for your website" (A$249 setup + A$99/month; setup free with a website build; founding offer of 30 days free then A$79/month for the first 5; demo link).
+  - "Try it now — it's the chat bubble on this page" shows only when the bubble is actually enabled.
+  - Grid changed to 2×2 and heading to "Four things, done properly".
+- **Why:** A fourth card would sit alone in a 3-column grid, and the copy must not promise a bubble that isn't there.
+- **Number:** AI receptionist entry: 0 lines changed.
+
+### 2026-10-19: OpenAI budget for Phase 3
+- **What happened:** Harsh capped Phase 3 OpenAI spend at US$1.
+- **What we chose:** No full eval runs this phase (~US$0.45 each, mostly the judge). Testing limited to 2 chat messages; spend tracked in a ledger.
+- **Why:** None of Phase 3's done-when criteria needs a re-eval, and the chat logic is unchanged since the Phase 2 evals.
+- **Number:** ≈ **US$0.0011** spent (2 messages + 148 embeddings).

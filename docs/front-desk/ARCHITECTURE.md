@@ -2,7 +2,7 @@
 
 A chat assistant a business puts on its website. It answers visitors' questions **only from that business's own content**, with links to the source pages. It is multi-tenant: one engine serves many businesses, and the database keeps their data apart.
 
-Status: Phases 1–2 done: grounded Q&A, plus actions (Cal.com booking, lead capture, owner handoff, owner emails), guardrails and rate limits. The embeddable widget and owner dashboard come in Phase 3. See [PLAN.md](PLAN.md) for the roadmap and [BUILD_LOG.md](BUILD_LOG.md) for every decision and its numbers.
+Status: Phases 1–3 built: grounded Q&A; actions (Cal.com booking, lead capture, owner handoff, owner emails), guardrails and rate limits; the one-script-tag widget, demo site and owner dashboard. Going live needs the dashboard and DNS steps in [GO_LIVE.md](GO_LIVE.md). See [PLAN.md](PLAN.md) for the roadmap and [BUILD_LOG.md](BUILD_LOG.md) for every decision and its numbers.
 
 ---
 
@@ -155,21 +155,39 @@ npm run desk:ingest -- --tenant demo-tutoring [--dry-run]
 - **Rate limits** (`lib/desk/ratelimit.ts`) are atomic Postgres upserts: 20 messages per visitor (hashed IP) per 10 minutes, plus a per-tenant daily cap.
 - **Timezones:** every availability lookup converts Melbourne day boundaries to exact UTC instants (DST-safe). Cal.com reads date-only ranges as UTC days.
 
-### 3.7 API and test page (`app/`)
+### 3.7 Widget, embed page and dashboard (`public/desk/widget.js`, `app/desk/`, `middleware.ts`)
+
+```
+Business site ──<script src=".../desk/widget.js?key=pk_…">──► bubble (Shadow DOM)
+      │ click (first time only)
+      ▼
+<iframe src="https://www.codelifewithharsh.com/desk/embed?key=pk_…">
+      │   CSP frame-ancestors = 'self' + tenant.allowed_origins   (browser-enforced)
+      ▼
+/api/desk/chat   ← Origin = the desk's own origin (or the tenant's site)
+```
+
+- **`widget.js`** (4.9 KB): bubble and panel in Shadow DOM; the iframe loads lazily on first click; full-screen under 640 px; Escape closes; postMessage only for open/close/resize, accepted only from the desk origin. On codelifewithharsh.com it renders only when `NEXT_PUBLIC_DESK_WIDGET_KEY` is set (the go-live switch).
+- **`middleware.ts`** (Node runtime): sets the embed page's `frame-ancestors` from the site key, and refreshes the Supabase session on dashboard routes.
+- **Owner dashboard** (`/desk/login`, `/desk/dashboard`): Supabase Auth magic link with no self sign-up, then `desk.memberships`, then every read via `withTenant()` as `desk_app`. It shows 30-day stats, a **gaps report** (unanswered questions grouped by embedding similarity), bookings, leads, handoffs, recent conversations and full transcripts. Eval traffic is hidden by default.
+- **Route groups:** the site lives in `app/(site)/` with its own chrome; `/desk/*` pages are bare.
+- **Demo site** (`demo-site/`): static pages generated from the same markdown the bot answers from, so every citation resolves. Served by a separate Vercel project at `demo.codelifewithharsh.com`.
+
+### 3.8 API and test page (`app/`)
 
 | Path | What |
 |---|---|
 | `app/api/desk/chat/route.ts` | Streaming endpoint (AI SDK 7 UI message stream). Checks key + Origin (403), 1,000-char limit (413), rate limits and 30-turn limit (429). Streams `source-url` parts before the text, then text and tool parts. |
 | `app/desk/chat/page.tsx` + `DeskTestChat.tsx` | `/desk/chat?key=<site_key>`: plain chat for testing, using the same key + origin check as the future widget. Returns 404 in production unless `DESK_TEST_PAGE=1`. |
 
-### 3.8 Observability (`lib/desk/observability/`, `instrumentation.ts`)
+### 3.9 Observability (`lib/desk/observability/`, `instrumentation.ts`)
 
 - **Langfuse via OpenTelemetry:** one trace per message. Session = conversation id, tags = tenant and environment, version = prompt version.
 - Retrieval is its own `retriever` observation, with chunk ids, similarity, both ranks and the RRF score.
 - `redact.ts` strips emails and phone numbers from inputs, outputs and metadata **before** anything leaves the server.
 - Tracing turns on only when Langfuse keys are present, so local runs and CI work without an account.
 
-### 3.9 Evals (`evals/`)
+### 3.10 Evals (`evals/`)
 
 - **Golden sets** were written *before* the bot existed: 60 questions per tenant across `answerable`, `unanswerable`, `out_of_scope`, `guarantee_or_advice`, `injection` and `booking`. The demo set is committed; the personal set is gitignored.
 - **Booking simulation** (`lib/simulate.ts`): `gpt-6-luna` plays the visitor from each scenario (persona, facts, what they will and won't share) until it ends the chat. The outcome (booked / lead / handoff / nothing) is read **from the database**, not from what the bot claims. Real Cal.com bookings go to a hidden demo event and are cancelled automatically.
@@ -219,7 +237,7 @@ npm run eval -- --tenant demo-tutoring --label my-change
 ## 5. Repo map
 
 ```
-docs/front-desk/          PLAN.md (roadmap) · BUILD_LOG.md (decisions + numbers) · ARCHITECTURE.md (this)
+docs/front-desk/          PLAN.md (roadmap) · BUILD_LOG.md (decisions + numbers) · ARCHITECTURE.md (this) · GO_LIVE.md (deploy steps)
 supabase/migrations/      desk schema, role, RLS, indexes · hybrid search function
 lib/desk/
   config.ts               single source of truth: models, limits, prices
@@ -229,11 +247,17 @@ lib/desk/
   agent/                  prompt · tenant loading · one chat turn · tools · guards
   integrations/           Cal.com client (slots, book, cancel) · owner emails (Resend)
   ratelimit.ts            Postgres fixed-window rate limits
+  auth.ts · dashboard.ts  owner sign-in + memberships · dashboard queries + gaps clustering
+  origin.ts               API origin rule + CSP frame-ancestors (unit-tested)
   observability/          Langfuse tracing · PII redaction
-  __tests__/              isolation · retrieval SQL · chunker · tools/guards · rate limits (71 tests)
+  __tests__/              isolation · retrieval SQL · chunker · tools/guards · rate limits · origin/CSP · gaps (78 tests)
+app/(site)/                the public site (own layout with header/footer)
 app/api/desk/chat/        streaming chat API
-app/desk/chat/            test page
-scripts/                  migrate · seed · ingest · role password (laptop only)
+app/desk/                 embed page · test page · login · dashboard (no site chrome)
+public/desk/widget.js     the one-script-tag widget
+middleware.ts             embed CSP + dashboard session
+demo-site/                generated static site for the fictional Northgate (separate Vercel project)
+scripts/                  migrate · seed · ingest · role password · grant owner · backfill gaps · build demo site (laptop only)
 evals/                    golden sets · runner · judge · simulated visitor · cross-tenant probes · reports
 desk-data-example/        fictional Northgate Learning Studio content (committed)
 desk-data/                real tenant content (gitignored)
@@ -279,6 +303,9 @@ So the bot is graded against the test, not the test fitted to the bot. And every
 
 **How do you stop the bot booking things nobody agreed to?**
 The prompt asks for a read-back and a yes, but the server enforces it. `book_call` must quote the visitor's confirming words, and that quote must appear in their latest message. The previous reply must contain the email and the same weekday and date as the slot being booked. The slot is re-checked against live availability. A model that skips steps gets a refusal it has to explain, not a booking.
+
+**How does the embeddable widget stay secure on other people's websites?**
+The chat runs in an iframe on my origin, so the host page can't read it and its CSS can't break it. Which sites may show that iframe is decided by the browser through a per-tenant CSP `frame-ancestors` header, and unknown keys can't be framed at all. Origin headers can be faked outside a browser, so the hard limits are server-side: per-visitor rate limits and a daily cap per business. The widget never loads the iframe until someone clicks, so idle visitors cost nothing.
 
 **How do you test multi-turn behaviour?**
 A second model plays the visitor from a written scenario: who they are, what they want, what they refuse to share. The outcome is read from the database, not from the bot's words. Real bookings land on a hidden demo event and are cancelled automatically.

@@ -13,7 +13,10 @@
     "desk:role-password": "tsx scripts/desk-role-password.ts",
     "desk:seed": "tsx scripts/desk-seed.ts",
     "desk:ingest": "tsx scripts/desk-ingest.ts",
-    "eval": "tsx evals/run.ts"
+    "eval": "tsx evals/run.ts",
+    "demo-site:build": "tsx scripts/build-demo-site.ts",
+    "desk:backfill-gaps": "tsx scripts/desk-backfill-gaps.ts",
+    "desk:grant-owner": "tsx scripts/desk-grant-owner.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.94",
@@ -23,6 +26,7 @@
     "@langfuse/tracing": "^6.0.0",
     "@langfuse/vercel-ai-sdk": "^6.0.0",
     "@opentelemetry/sdk-node": "^0.223.0",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.105.3",
     "@vercel/analytics": "^2.0.1",
     "ai": "^7.0.141",
@@ -45,6 +49,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.15",
+    "marked": "^18.1.1",
     "postcss": "^8.5.10",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",

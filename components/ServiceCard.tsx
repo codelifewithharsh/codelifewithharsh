@@ -37,6 +37,13 @@ export default function ServiceCard({ service, bookHref }: { service: Service; b
         ))}
       </ul>
 
+      {service.tryNow && process.env.NEXT_PUBLIC_DESK_WIDGET_KEY && (
+        <p className="text-[14px] font-medium text-[#1d1d1f]">
+          <span aria-hidden="true">💬 </span>
+          {service.tryNow}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-black/[0.05]">
         <a
           href={bookHref}

@@ -56,3 +56,26 @@ export async function closeDeskDb(): Promise<void> {
   await client?.end({ timeout: 5 });
   client = undefined;
 }
+
+type SiteKeyInfo = { id: string; allowedOrigins: string[] };
+const siteKeyCache = new Map<string, { at: number; value: SiteKeyInfo | null }>();
+const SITE_KEY_TTL_MS = 60_000;
+
+/** Tenant id + allowed origins for a public site key (cached for a minute). */
+export async function tenantBySiteKey(siteKey: string): Promise<SiteKeyInfo | null> {
+  if (!siteKey || siteKey.length > 100) return null;
+  const hit = siteKeyCache.get(siteKey);
+  if (hit && Date.now() - hit.at < SITE_KEY_TTL_MS) return hit.value;
+  const rows = await sql()<{ id: string; allowed_origins: string[] }[]>`
+    select id, allowed_origins from desk.tenant_by_site_key(${siteKey})
+  `;
+  const value = rows[0] ? { id: rows[0].id, allowedOrigins: rows[0].allowed_origins } : null;
+  siteKeyCache.set(siteKey, { at: Date.now(), value });
+  return value;
+}
+
+/** Tenants an authenticated dashboard user is a member of. */
+export async function tenantsForUser(userId: string): Promise<{ id: string; slug: string; name: string }[]> {
+  if (!UUID_RE.test(userId)) return [];
+  return sql()<{ id: string; slug: string; name: string }[]>`select id, slug, name from desk.tenants_for_user(${userId})`;
+}

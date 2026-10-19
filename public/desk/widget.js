@@ -1,0 +1,111 @@
+/*! AI front desk widget. Usage:
+ *  <script src="https://www.codelifewithharsh.com/desk/widget.js?key=SITE_KEY" async></script>
+ * Adds a chat bubble (bottom-right). The chat itself runs in an iframe on the
+ * desk's own origin; postMessage is used only for open/close/resize.
+ */
+(function () {
+  "use strict";
+  if (window.__deskWidget) return;
+  if (window.top !== window.self) return; // never inside the chat iframe (or any frame)
+  if (/^\/desk\//.test(location.pathname)) return; // not on the desk's own pages
+
+  var script =
+    document.currentScript ||
+    document.querySelector('script[src*="/desk/widget.js"]');
+  if (!script || !script.src) return;
+  var src = new URL(script.src, location.href);
+  var key = src.searchParams.get("key");
+  if (!key) return;
+  var host = src.origin;
+  window.__deskWidget = true;
+
+  var css =
+    ":host{all:initial}" +
+    ".btn{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;" +
+    "background:#0071e3;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;" +
+    "z-index:2147483646;transition:transform .15s ease}" +
+    ".btn:hover{transform:scale(1.06)}.btn:focus-visible{outline:3px solid #2997ff;outline-offset:3px}" +
+    ".panel{position:fixed;right:20px;bottom:88px;width:380px;height:min(640px,calc(100vh - 110px));border-radius:16px;" +
+    "overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.35);background:#1d1d1f;z-index:2147483647;" +
+    "opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}" +
+    ".panel.open{opacity:1;transform:none;pointer-events:auto}" +
+    "iframe{border:0;width:100%;height:100%;display:block;background:#1d1d1f}" +
+    "@media (max-width:639px){.panel{inset:0;width:auto;height:auto;border-radius:0}.panel.open~.btn{display:none}}" +
+    "@media (prefers-reduced-motion:reduce){.btn,.panel{transition:none}}";
+
+  var chatIcon =
+    '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  var closeIcon =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+  var root = document.createElement("div");
+  root.setAttribute("data-desk-widget", "");
+  var shadow = root.attachShadow({ mode: "open" });
+  var style = document.createElement("style");
+  style.textContent = css;
+
+  var panel = document.createElement("div");
+  panel.className = "panel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "Chat with our AI assistant");
+  panel.setAttribute("aria-hidden", "true");
+
+  var btn = document.createElement("button");
+  btn.className = "btn";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Open chat");
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = chatIcon;
+
+  shadow.appendChild(style);
+  shadow.appendChild(panel);
+  shadow.appendChild(btn);
+
+  var iframe = null;
+  var isOpen = false;
+
+  function ensureFrame() {
+    if (iframe) return;
+    iframe = document.createElement("iframe");
+    iframe.title = "Chat with our AI assistant";
+    iframe.src = host + "/desk/embed?key=" + encodeURIComponent(key);
+    iframe.setAttribute("allow", "clipboard-write");
+    panel.appendChild(iframe);
+  }
+
+  function setOpen(open) {
+    isOpen = open;
+    if (open) ensureFrame();
+    panel.classList.toggle("open", open);
+    panel.setAttribute("aria-hidden", open ? "false" : "true");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Close chat" : "Open chat");
+    btn.innerHTML = open ? closeIcon : chatIcon;
+    if (open) {
+      setTimeout(function () {
+        try { iframe.focus(); } catch (e) {}
+      }, 50);
+    } else {
+      btn.focus();
+    }
+  }
+
+  btn.addEventListener("click", function () { setOpen(!isOpen); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && isOpen) setOpen(false);
+  });
+
+  window.addEventListener("message", function (e) {
+    if (e.origin !== host || !iframe || e.source !== iframe.contentWindow) return;
+    var data = e.data || {};
+    if (data.type === "desk:close") setOpen(false);
+    else if (data.type === "desk:open") setOpen(true);
+    else if (data.type === "desk:resize" && typeof data.height === "number" && window.innerWidth >= 640) {
+      panel.style.height = Math.max(320, Math.min(data.height, window.innerHeight - 110)) + "px";
+    }
+  });
+
+  function mount() { document.body.appendChild(root); }
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount);
+})();

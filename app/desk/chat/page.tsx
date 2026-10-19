@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { loadTenant } from "@/lib/desk/agent/tenant";
 import { resolveTenant } from "@/lib/desk/db";
-import DeskTestChat from "./DeskTestChat";
+import ChatPanel from "../_components/ChatPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -32,10 +32,10 @@ export default async function DeskChatPage({ searchParams }: { searchParams: Pro
   const assistantName = tenant.settings.assistantName ?? `${tenant.name}'s AI assistant`;
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-2xl flex-col px-4 pb-6 pt-24">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-2xl flex-col px-4 pb-6 pt-10">
       <p className="text-xs uppercase tracking-[0.18em] text-white/40">Front desk · test page</p>
       <h1 className="mt-2 text-2xl font-semibold text-white">{tenant.name}</h1>
-      <DeskTestChat
+      <ChatPanel
         siteKey={key}
         assistantName={assistantName}
         starters={tenant.settings.starters ?? []}

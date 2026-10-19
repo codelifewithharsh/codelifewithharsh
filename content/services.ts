@@ -9,6 +9,8 @@ export type Service = {
   scopeNote?: string;
   bullets: string[];
   proof?: { label: string; href: string };
+  /** Shown only when the site's own chat bubble is live (NEXT_PUBLIC_DESK_WIDGET_KEY). */
+  tryNow?: string;
   ctaHref: string;
 };
 
@@ -72,6 +74,24 @@ export const services: Service[] = [
       "Examples: instant lead follow-ups, review requests after a job, invoice reminders",
       "Built on n8n — the same approach as my workflow featured on n8n's official template library",
     ],
+    ctaHref: "/#contact",
+  },
+  {
+    id: "ai-front-desk",
+    title: "AI front desk for your website",
+    shortTitle: "AI front desk",
+    priceFrom: "A$249",
+    priceUnit: "setup",
+    priceExtra: "+ A$99/month",
+    scopeNote:
+      "Setup is free with a website build. Founding offer: the first 5 businesses get 30 days free, then A$79/month.",
+    bullets: [
+      "Answers visitors from your own content, with links to where each answer came from",
+      "Books into your calendar and emails you every lead",
+      "A gaps report of the questions it couldn't answer, so your site keeps improving",
+    ],
+    tryNow: "Try it now — it's the chat bubble on this page",
+    proof: { label: "See the demo site", href: "https://demo.codelifewithharsh.com" },
     ctaHref: "/#contact",
   },
 ];

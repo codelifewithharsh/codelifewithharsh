@@ -2,11 +2,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import FluidCursor from "@/components/FluidCursor";
-import ScrollProgressBar from "@/components/ScrollProgressBar";
-import PageTransition from "@/components/PageTransition";
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
 import { site } from "@/content/site";
 
 const inter = Inter({
@@ -56,11 +51,9 @@ export default function RootLayout({
   return (
     <html lang="en-AU" className={inter.variable}>
       <body>
-        <FluidCursor />
-        <SiteHeader />
-        <ScrollProgressBar />
-        <PageTransition>{children}</PageTransition>
-        <SiteFooter />
+        {/* Site chrome lives in app/(site)/layout.tsx so /desk pages (the
+            embeddable chat, dashboard) render without it. */}
+        {children}
         <Analytics />
       </body>
     </html>

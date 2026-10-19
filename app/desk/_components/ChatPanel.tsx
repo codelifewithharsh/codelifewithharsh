@@ -4,7 +4,15 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
-type Props = { siteKey: string; assistantName: string; starters: string[] };
+type Props = {
+  siteKey: string;
+  assistantName: string;
+  starters: string[];
+  /** "page" = full-page test chat; "embed" = inside the widget iframe. */
+  variant?: "page" | "embed";
+  /** Embed only: header title. */
+  title?: string;
+};
 
 const MAX_CHARS = 1000;
 
@@ -115,7 +123,25 @@ function Message({ message }: { message: UIMessage }) {
   );
 }
 
-export default function DeskTestChat({ siteKey, assistantName, starters }: Props) {
+/** The widget page lives in an iframe; ask the parent page (widget.js) to close it. */
+function closeWidget() {
+  window.parent?.postMessage({ type: "desk:close" }, "*");
+}
+
+function friendlyError(error: Error | undefined): string | null {
+  if (!error) return null;
+  if (/too quickly|busy|too long/i.test(error.message)) {
+    try {
+      return (JSON.parse(error.message) as { error?: string }).error ?? error.message;
+    } catch {
+      return error.message;
+    }
+  }
+  return "Something went wrong. Please try again.";
+}
+
+export default function ChatPanel({ siteKey, assistantName, starters, variant = "page", title }: Props) {
+  const embed = variant === "embed";
   const [conversationId] = useState(() => crypto.randomUUID());
   const [input, setInput] = useState("");
   const vid = useRef<string>("");
@@ -143,6 +169,13 @@ export default function DeskTestChat({ siteKey, assistantName, starters }: Props
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, status]);
 
+  useEffect(() => {
+    if (!embed) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeWidget();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [embed]);
+
   const send = (text: string) => {
     const t = text.trim();
     if (!t || busy || t.length > MAX_CHARS) return;
@@ -150,9 +183,30 @@ export default function DeskTestChat({ siteKey, assistantName, starters }: Props
     setInput("");
   };
 
+  const errorText = friendlyError(error);
+
   return (
-    <div className="mt-6 flex flex-1 flex-col">
-      <div className="flex-1 space-y-3">
+    <div className={embed ? "flex h-dvh flex-col bg-[var(--color-near-black)]" : "mt-6 flex flex-1 flex-col"}>
+      {embed && (
+        <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <div>
+            <p className="text-sm font-semibold text-white">{title ?? assistantName}</p>
+            <p className="text-[11px] text-white/45">AI assistant · answers from this website</p>
+          </div>
+          <button
+            type="button"
+            onClick={closeWidget}
+            aria-label="Close chat"
+            className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+      )}
+
+      <div className={embed ? "flex-1 space-y-3 overflow-y-auto px-4 py-4" : "flex-1 space-y-3"} aria-live="polite">
         <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-[var(--color-dark-tile)] px-4 py-3 text-[15px] text-white/90">
           Hi, I&apos;m {assistantName}. I&apos;m an AI, so I can only answer from this website&apos;s content, and I&apos;ll
           link to where I found each answer.
@@ -175,12 +229,16 @@ export default function DeskTestChat({ siteKey, assistantName, starters }: Props
           <Message key={m.id} message={m} />
         ))}
         {status === "submitted" && <p className="text-sm text-white/40">Thinking…</p>}
-        {error && <p className="text-sm text-red-400">Something went wrong. Please try again.</p>}
+        {errorText && <p className="text-sm text-red-400">{errorText}</p>}
         <div ref={endRef} />
       </div>
 
       <form
-        className="sticky bottom-4 mt-6 flex gap-2 rounded-2xl border border-white/10 bg-[var(--color-near-black)]/95 p-2 backdrop-blur"
+        className={
+          embed
+            ? "flex gap-2 border-t border-white/10 p-3"
+            : "sticky bottom-4 mt-6 flex gap-2 rounded-2xl border border-white/10 bg-[var(--color-near-black)]/95 p-2 backdrop-blur"
+        }
         onSubmit={(e) => {
           e.preventDefault();
           send(input);

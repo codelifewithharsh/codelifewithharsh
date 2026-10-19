@@ -11,7 +11,8 @@ import { PROMPT_VERSION } from "@/lib/desk/agent/prompt";
 import { loadTenant } from "@/lib/desk/agent/tenant";
 import { ConversationError, startTurn, TurnLimitError } from "@/lib/desk/agent/turn";
 import { deskConfig } from "@/lib/desk/config";
-import { resolveTenant } from "@/lib/desk/db";
+import { tenantBySiteKey } from "@/lib/desk/db";
+import { isAllowedOrigin } from "@/lib/desk/origin";
 import { createMailer } from "@/lib/desk/integrations/email";
 import { flushTracing, recordRetrieval, withDeskTrace } from "@/lib/desk/observability/langfuse";
 import { checkLimits } from "@/lib/desk/ratelimit";
@@ -40,8 +41,16 @@ export async function POST(req: Request) {
     return json(413, `Messages are limited to ${deskConfig.limits.maxMessageChars} characters`);
   }
 
-  const tenantId = await resolveTenant(key, req.headers.get("origin"));
-  if (!tenantId) return json(403, "Unknown site key or origin");
+  // Allowed: the business's own site(s), or this app's origin (the widget's
+  // iframe at /desk/embed, whose embedding sites the browser restricts with
+  // CSP frame-ancestors). Origin is a browser-side control; abuse is bounded
+  // by the rate limits below.
+  const site = await tenantBySiteKey(key);
+  const origin = req.headers.get("origin");
+  if (!site || !isAllowedOrigin(origin, new URL(req.url).origin, site.allowedOrigins)) {
+    return json(403, "Unknown site key or origin");
+  }
+  const tenantId = site.id;
 
   const tenant = await loadTenant(tenantId);
   const limit = await checkLimits({ ip: clientIp(req), tenantId, dailyCap: tenant.settings.dailyMessageCap });

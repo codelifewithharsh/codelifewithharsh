@@ -10,7 +10,7 @@ export default function ServicesTeaser() {
       <div className="max-w-[1200px] mx-auto">
         <SectionHeader eyebrow="Services" title="Need something built?" tone="light" />
 
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {services.map((s) => (
             <StaggerItem key={s.id}>
               <Link

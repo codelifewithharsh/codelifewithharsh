@@ -7,6 +7,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import { deskConfig } from "../config";
 import { withTenant } from "../db";
+import { embedQuery, toVectorLiteral } from "../ingest/embedder";
 import { CalError, createBooking, formatSlot, getSlots } from "../integrations/cal";
 import type { Mailer } from "../integrations/email";
 import { clampRange, isPlausiblePhone, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "./guards";
@@ -227,9 +228,11 @@ export function buildTools(deps: ToolDeps) {
       description: "Log an on-topic question the sources couldn't answer, so the owner can add it to their content. Call it every time you say you don't have that information.",
       inputSchema: markUnansweredInput,
       execute: async ({ question }) => {
+        // Embedding powers the dashboard's gaps report (similar questions grouped).
+        const embedding = await embedQuery(question).then((r) => toVectorLiteral(r.embedding)).catch(() => null);
         await withTenant(tenant.id, (tx) => tx`
-          insert into desk.unanswered_questions (tenant_id, conversation_id, question, source)
-          values (${tenant.id}, ${conversationId}, ${question}, ${source})
+          insert into desk.unanswered_questions (tenant_id, conversation_id, question, source, embedding)
+          values (${tenant.id}, ${conversationId}, ${question}, ${source}, ${embedding}::extensions.vector)
         `);
         return { logged: true };
       },
