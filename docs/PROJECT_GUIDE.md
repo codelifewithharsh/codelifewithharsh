@@ -267,6 +267,7 @@ You run these from your laptop. They're never part of the live website.
 | File | What it is |
 |---|---|
 | `PROJECT_GUIDE.md` | This file |
+| `SYSTEM_MAP.html` | The whole system as diagrams, end to end. Open it in a browser |
 | `front-desk/PLAN.md` | The original plan and the phases, plus what changed along the way |
 | `front-desk/ARCHITECTURE.md` | How the front desk works, with diagrams |
 | `front-desk/BUILD_LOG.md` | A one-page record of the decisions and results |

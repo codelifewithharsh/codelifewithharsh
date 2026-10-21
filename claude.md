@@ -5,7 +5,7 @@ Personal portfolio, services site and content hub for Harsh Goyal (codelifewithh
 
 The repo also contains the **AI front desk**: a multi-tenant RAG chat assistant with booking, embedded on this site and on a demo site.
 
-Plain-English map of every folder and file: `docs/PROJECT_GUIDE.md`.
+Plain-English map of every folder and file: `docs/PROJECT_GUIDE.md` · end-to-end system diagrams: `docs/SYSTEM_MAP.html` (open in a browser).
 
 **Front desk project: follow docs/front-desk/PLAN.md.** Architecture: `docs/front-desk/ARCHITECTURE.md` · decisions: `docs/front-desk/BUILD_LOG.md` · deploy: `docs/front-desk/GO_LIVE.md`.
 

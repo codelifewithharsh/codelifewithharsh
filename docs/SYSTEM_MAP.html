@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CodeLifeWithHarsh System Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; each section = short plain-English intro, then a diagram in its own scroll box. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --muted: #5a6170;
+  --line: #c6ccd5;
+  --accent: #0062c4;
+  --accent-soft: #e5effa;
+  --good: #1d7448;
+  --good-soft: #e3f3ea;
+  --warn: #a8501a;
+  --warn-soft: #fbece2;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131417; --surface: #1c1e22; --ink: #eceef2; --muted: #9ba3af; --line: #3a3f48;
+    --accent: #5aa8ff; --accent-soft: #172638; --good: #62c58f; --good-soft: #15291f;
+    --warn: #f0a46a; --warn-soft: #2e1f15; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131417; --surface: #1c1e22; --ink: #eceef2; --muted: #9ba3af; --line: #3a3f48;
+  --accent: #5aa8ff; --accent-soft: #172638; --good: #62c58f; --good-soft: #15291f;
+  --warn: #f0a46a; --warn-soft: #2e1f15; color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--body);
+}
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-block: 48px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+header { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.eyebrow {
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.08; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(22px, 3.2vw, 28px); line-height: 1.2; font-weight: 600; }
+p { margin: 0; }
+.lede { font-size: 18px; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 18px; }
+section > p, section > ul { max-width: 68ch; }
+.sec-head { display: flex; flex-direction: column; gap: 6px; }
+.sec-num { font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: 0.06em; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+
+.status {
+  display: flex; flex-wrap: wrap; gap: 8px 20px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); font-size: 14px; color: var(--muted);
+}
+.status strong { color: var(--ink); font-weight: 600; }
+
+/* Diagrams */
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.scroll svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--muted); }
+figcaption { font-size: 14px; color: var(--muted); max-width: 72ch; }
+
+svg .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .bx-a { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .bx-g { fill: var(--good-soft); stroke: var(--good); stroke-width: 1.4; }
+svg .bx-w { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.4; }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 5; }
+svg .t { fill: var(--ink); font: 600 13.5px var(--body); }
+svg .s { fill: var(--muted); font: 400 11.5px var(--body); }
+svg .m { fill: var(--muted); font: 400 11px var(--mono); }
+svg .h { fill: var(--muted); font: 500 11px var(--mono); letter-spacing: 0.08em; }
+svg .ar { stroke: currentColor; stroke-width: 1.4; fill: none; }
+svg .al { fill: var(--muted); font: 500 11.5px var(--body); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+svg .t-a { fill: var(--accent); }
+svg .t-g { fill: var(--good); }
+svg .t-w { fill: var(--warn); }
+
+/* Step timeline: a real sequence, so numbered */
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-left: 2px solid var(--line); margin-left: 14px; }
+ol.steps li { position: relative; padding: 0 0 22px 28px; display: flex; flex-direction: column; gap: 4px; }
+ol.steps li:last-child { padding-bottom: 0; }
+ol.steps li::before {
+  counter-increment: step; content: counter(step);
+  position: absolute; left: -15px; top: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent); color: var(--accent);
+  font: 600 12px/24px var(--mono); text-align: center;
+}
+ol.steps { counter-reset: step; }
+.step-title { font-weight: 600; line-height: 28px; }
+.where { font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.step-body { color: var(--ink); max-width: 66ch; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 620px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card h3 { margin: 0; font: 600 16px/1.3 var(--display); }
+.card p, .card li { font-size: 14.5px; color: var(--muted); }
+.card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">System map · October 2026</span>
+  <h1>How the whole system works, end to end</h1>
+  <p class="lede">One project, two products: your website, and the AI front desk that lives on it (and on any business's site). This page follows the data from the moment content is loaded to the moment an owner reads a booking on their dashboard.</p>
+  <div class="status">
+    <span><strong>Status today:</strong> everything runs on your laptop against the real database.</span>
+    <span><strong>Not live yet:</strong> the push to Vercel is the GO_LIVE.md checklist.</span>
+  </div>
+</header>
+
+<!-- 1. Big picture -->
+<section>
+  <div class="sec-head"><span class="sec-num">1 · THE BIG PICTURE</span><h2>Who talks to what</h2></div>
+  <p>Three kinds of people use the system. Everything they touch is one app on Vercel. The app keeps all its data in one Supabase database, and calls four outside services when it needs them.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1040 640" role="img" aria-label="Visitors use the website and chat bubble; the chat engine talks to OpenAI, Cal.com, Resend and Langfuse and stores everything in Supabase; owners read the dashboard; your laptop loads content and invites owners.">
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <text class="h" x="20" y="72">PEOPLE</text>
+        <text class="h" x="790" y="134">OUTSIDE SERVICES</text>
+
+        <rect class="bx" x="20" y="95" width="170" height="56" rx="10"/>
+        <text class="t" x="105" y="119" text-anchor="middle">Website visitor</text>
+        <text class="s" x="105" y="137" text-anchor="middle">anyone on the site</text>
+
+        <rect class="bx" x="20" y="346" width="170" height="56" rx="10"/>
+        <text class="t" x="105" y="370" text-anchor="middle">Business owner</text>
+        <text class="s" x="105" y="388" text-anchor="middle">you, or a client</text>
+
+        <rect class="bx" x="20" y="540" width="170" height="56" rx="10"/>
+        <text class="t" x="105" y="564" text-anchor="middle">You, on your laptop</text>
+        <text class="s" x="105" y="582" text-anchor="middle">setup commands</text>
+
+        <rect class="zone" x="250" y="40" width="410" height="430" rx="14"/>
+        <text class="h" x="272" y="66">YOUR APP ON VERCEL · SINGAPORE</text>
+
+        <rect class="bx" x="275" y="84" width="360" height="48" rx="8"/>
+        <text class="t" x="455" y="104" text-anchor="middle">Website pages</text>
+        <text class="s" x="455" y="121" text-anchor="middle">home, services, work, academy, contact</text>
+
+        <rect class="bx" x="275" y="160" width="360" height="48" rx="8"/>
+        <text class="t" x="455" y="180" text-anchor="middle">Chat bubble + chat window</text>
+        <text class="m" x="455" y="197" text-anchor="middle">widget.js · /desk/embed</text>
+
+        <rect class="bx-a" x="275" y="240" width="360" height="64" rx="8"/>
+        <text class="t" x="455" y="266" text-anchor="middle">Chat engine</text>
+        <text class="s" x="455" y="285" text-anchor="middle">checks → finds info → AI answer → actions</text>
+
+        <rect class="bx" x="275" y="348" width="235" height="52" rx="8"/>
+        <text class="t" x="392" y="370" text-anchor="middle">Owner dashboard</text>
+        <text class="m" x="392" y="388" text-anchor="middle">/desk/dashboard</text>
+
+        <rect class="bx-a" x="300" y="520" width="360" height="90" rx="10"/>
+        <text class="t" x="480" y="553" text-anchor="middle">Supabase database · Singapore</text>
+        <text class="s" x="480" y="573" text-anchor="middle">business pages · chats · bookings · leads · owner logins</text>
+        <text class="s" x="480" y="591" text-anchor="middle">every row is tagged with its business</text>
+
+        <rect class="bx" x="790" y="150" width="230" height="48" rx="8"/>
+        <text class="t" x="905" y="170" text-anchor="middle">OpenAI</text>
+        <text class="s" x="905" y="187" text-anchor="middle">writes answers, fingerprints text</text>
+        <rect class="bx" x="790" y="220" width="230" height="48" rx="8"/>
+        <text class="t" x="905" y="240" text-anchor="middle">Cal.com</text>
+        <text class="s" x="905" y="257" text-anchor="middle">the calendar bookings go into</text>
+        <rect class="bx" x="790" y="290" width="230" height="48" rx="8"/>
+        <text class="t" x="905" y="310" text-anchor="middle">Resend</text>
+        <text class="s" x="905" y="327" text-anchor="middle">sends emails to the owner</text>
+        <rect class="bx" x="790" y="360" width="230" height="48" rx="8"/>
+        <text class="t" x="905" y="380" text-anchor="middle">Langfuse</text>
+        <text class="s" x="905" y="397" text-anchor="middle">records every step, for debugging</text>
+
+        <line class="ar" x1="190" y1="114" x2="272" y2="106" marker-end="url(#m1)"/>
+        <text class="al" x="231" y="100" text-anchor="middle">browses</text>
+        <line class="ar" x1="190" y1="132" x2="272" y2="180" marker-end="url(#m1)"/>
+        <text class="al" x="226" y="172" text-anchor="middle">opens chat</text>
+        <line class="ar" x1="455" y1="208" x2="455" y2="237" marker-end="url(#m1)"/>
+        <text class="al" x="466" y="227">sends message</text>
+
+        <line class="ar" x1="635" y1="272" x2="787" y2="176" marker-end="url(#m1)"/>
+        <line class="ar" x1="635" y1="272" x2="787" y2="245" marker-end="url(#m1)"/>
+        <line class="ar" x1="635" y1="272" x2="787" y2="314" marker-end="url(#m1)"/>
+        <line class="ar" x1="635" y1="272" x2="787" y2="383" marker-end="url(#m1)"/>
+        <text class="al" x="722" y="210" text-anchor="middle">writes answer</text>
+        <text class="al" x="742" y="250" text-anchor="middle">checks + books</text>
+        <text class="al" x="742" y="294" text-anchor="middle">emails owner</text>
+        <text class="al" x="722" y="340" text-anchor="middle">records trace</text>
+
+        <line class="ar" x1="580" y1="304" x2="580" y2="517" marker-end="url(#m1)"/>
+        <text class="al" x="590" y="440">searches + saves</text>
+        <line class="ar" x1="392" y1="400" x2="392" y2="517" marker-end="url(#m1)"/>
+        <text class="al" x="402" y="492">reads its own business only</text>
+
+        <line class="ar" x1="190" y1="374" x2="272" y2="374" marker-end="url(#m1)"/>
+        <text class="al" x="231" y="366" text-anchor="middle">signs in</text>
+
+        <line class="ar" x1="190" y1="568" x2="297" y2="568" marker-end="url(#m1)"/>
+        <text class="al" x="244" y="560" text-anchor="middle">loads pages</text>
+        <text class="al" x="244" y="586" text-anchor="middle">invites owners</text>
+      </svg>
+    </div>
+    <figcaption>The chat engine is the only part that talks to the AI, the calendar and email. The website pages also read two things from Supabase that aren't drawn: your live settings (phone, availability) and the contact-form log.</figcaption>
+  </figure>
+</section>
+
+<!-- 2. Teaching the bot -->
+<section>
+  <div class="sec-head"><span class="sec-num">2 · BEFORE ANY CHAT</span><h2>Teaching the bot a business</h2></div>
+  <p>The bot never browses the web. It only knows what you load into the database. You run <code>npm run desk:ingest</code> from your laptop, and the business's pages go through four steps.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 190" role="img" aria-label="Markdown pages are read, cut into pieces, turned into meaning fingerprints by OpenAI, and stored in the database.">
+        <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <rect class="bx-a" x="545" y="10" width="100" height="30" rx="15"/>
+        <text class="t" x="595" y="30" text-anchor="middle">OpenAI</text>
+        <line class="ar" x1="595" y1="40" x2="595" y2="77" marker-start="url(#m2)" marker-end="url(#m2)"/>
+
+        <rect class="bx" x="20" y="80" width="190" height="90" rx="10"/>
+        <text class="t" x="115" y="108" text-anchor="middle">Business pages</text>
+        <text class="s" x="115" y="128" text-anchor="middle">one text file per page</text>
+        <text class="m" x="115" y="148" text-anchor="middle">fees.md, faq.md …</text>
+
+        <rect class="bx" x="260" y="80" width="190" height="90" rx="10"/>
+        <text class="t" x="355" y="108" text-anchor="middle">Cut into pieces</text>
+        <text class="s" x="355" y="128" text-anchor="middle">about 300–500 tokens each,</text>
+        <text class="s" x="355" y="146" text-anchor="middle">headings kept inside</text>
+
+        <rect class="bx" x="500" y="80" width="190" height="90" rx="10"/>
+        <text class="t" x="595" y="108" text-anchor="middle">Fingerprint each piece</text>
+        <text class="s" x="595" y="128" text-anchor="middle">1,536 numbers that</text>
+        <text class="s" x="595" y="146" text-anchor="middle">capture its meaning</text>
+
+        <rect class="bx-a" x="740" y="80" width="190" height="90" rx="10"/>
+        <text class="t" x="835" y="108" text-anchor="middle">Store in database</text>
+        <text class="s" x="835" y="128" text-anchor="middle">text + fingerprint +</text>
+        <text class="s" x="835" y="146" text-anchor="middle">page link, per business</text>
+
+        <line class="ar" x1="210" y1="125" x2="257" y2="125" marker-end="url(#m2)"/>
+        <line class="ar" x1="450" y1="125" x2="497" y2="125" marker-end="url(#m2)"/>
+        <line class="ar" x1="690" y1="125" x2="737" y2="125" marker-end="url(#m2)"/>
+      </svg>
+    </div>
+    <figcaption>Today: 15 demo pages make 15 pieces, and your 8 pages make 12. Pages that haven't changed are skipped, so re-running costs almost nothing. The page link stored with each piece is what becomes the "[1]" source link in answers.</figcaption>
+  </figure>
+  <p>Two other setup commands write to the same database: <code>desk:seed</code> creates the businesses (name, site key, allowed websites, booking hours), and <code>desk:grant-owner</code> gives an email access to a business's dashboard. These change data, not code, so they take effect without pushing anything to Vercel.</p>
+</section>
+
+<!-- 3. One chat message -->
+<section>
+  <div class="sec-head"><span class="sec-num">3 · THE MAIN FLOW</span><h2>One chat message, from typing to dashboard</h2></div>
+  <ol class="steps">
+    <li>
+      <span class="step-title">The visitor opens the bubble</span>
+      <span class="where">visitor's browser · widget.js</span>
+      <span class="step-body">The bubble is one line of script on the business's site. When the mouse moves onto it, it starts loading the chat window from your app, with a shimmer until it's ready. The browser refuses to show the window on any site the business hasn't listed.</span>
+    </li>
+    <li>
+      <span class="step-title">The question is sent</span>
+      <span class="where">chat window → /api/desk/chat</span>
+      <span class="step-body">Only the new message travels. The rest of the conversation already lives in the database, so a visitor can't fake earlier messages.</span>
+    </li>
+    <li>
+      <span class="step-title">Gatekeeping</span>
+      <span class="where">chat engine</span>
+      <span class="step-body">The site key and the website must match a real business. Messages are capped at 1,000 characters, 20 per visitor per 10 minutes, 30 per conversation and 500 per business per day. This keeps the bill and abuse bounded.</span>
+    </li>
+    <li>
+      <span class="step-title">Finding the right information</span>
+      <span class="where">chat engine → OpenAI (fingerprint) → database</span>
+      <span class="step-body">The question gets its own fingerprint, then two searches run side by side (diagram below). Five pieces of that business's pages come back.</span>
+    </li>
+    <li>
+      <span class="step-title">The AI writes the answer</span>
+      <span class="where">chat engine → OpenAI gpt-6-luna</span>
+      <span class="step-body">The AI gets a rulebook, the five pieces and the recent chat. It may only use those pieces, must cite them, replies in English, and never promises outcomes. If the answer isn't there, it says so and notes the question for the owner.</span>
+    </li>
+    <li>
+      <span class="step-title">An action, if one is needed</span>
+      <span class="where">chat engine → Cal.com / Resend</span>
+      <span class="step-body">The AI can use five tools: check free times, book a call, save an enquiry, hand over to the owner, and note an unanswered question. Bookings pass safety checks first (section 4).</span>
+    </li>
+    <li>
+      <span class="step-title">The answer streams back</span>
+      <span class="where">chat engine → chat window</span>
+      <span class="step-body">Words appear as they're written, then the numbered source links. On the laptop the first words take about 1–2 seconds. A typical message costs about US$0.0002–0.0004.</span>
+    </li>
+    <li>
+      <span class="step-title">Saved and recorded</span>
+      <span class="where">database · Langfuse</span>
+      <span class="step-body">The message, its sources and any tool results go into the database. A trace of every step goes to Langfuse, with emails and phone numbers hidden.</span>
+    </li>
+    <li>
+      <span class="step-title">The owner sees it</span>
+      <span class="where">dashboard</span>
+      <span class="step-body">The chat, any booking or enquiry, and the questions it couldn't answer (grouped by topic) show up on the owner's dashboard. The owner adds the missing info to their pages, re-runs the ingest, and the bot knows it from then on.</span>
+    </li>
+  </ol>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 940 260" role="img" aria-label="The question is searched by meaning and by keywords; the two rankings are merged and the top five pieces become the numbered sources.">
+        <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <rect class="bx" x="20" y="95" width="160" height="70" rx="10"/>
+        <text class="t" x="100" y="122" text-anchor="middle">Visitor's question</text>
+        <text class="s" x="100" y="141" text-anchor="middle">+ the previous one</text>
+        <text class="s" x="100" y="156" text-anchor="middle">if it's a follow-up</text>
+
+        <rect class="bx" x="250" y="30" width="200" height="70" rx="10"/>
+        <text class="t" x="350" y="58" text-anchor="middle">Search by meaning</text>
+        <text class="s" x="350" y="78" text-anchor="middle">closest fingerprints · top 20</text>
+
+        <rect class="bx" x="250" y="160" width="200" height="70" rx="10"/>
+        <text class="t" x="350" y="188" text-anchor="middle">Search by keywords</text>
+        <text class="s" x="350" y="208" text-anchor="middle">matching words · top 20</text>
+
+        <rect class="bx" x="520" y="95" width="170" height="70" rx="10"/>
+        <text class="t" x="605" y="122" text-anchor="middle">Merge the lists</text>
+        <text class="s" x="605" y="142" text-anchor="middle">found by both = ranked higher</text>
+
+        <rect class="bx-a" x="760" y="95" width="160" height="70" rx="10"/>
+        <text class="t" x="840" y="122" text-anchor="middle">Top 5 pieces</text>
+        <text class="s" x="840" y="142" text-anchor="middle">become sources [1]–[5]</text>
+
+        <line class="ar" x1="180" y1="118" x2="247" y2="70" marker-end="url(#m3)"/>
+        <line class="ar" x1="180" y1="142" x2="247" y2="190" marker-end="url(#m3)"/>
+        <line class="ar" x1="450" y1="65" x2="517" y2="117" marker-end="url(#m3)"/>
+        <line class="ar" x1="450" y1="195" x2="517" y2="143" marker-end="url(#m3)"/>
+        <line class="ar" x1="690" y1="130" x2="757" y2="130" marker-end="url(#m3)"/>
+        <text class="al" x="210" y="84" text-anchor="middle">"study"≈"education"</text>
+        <text class="al" x="210" y="190" text-anchor="middle">exact words, names</text>
+      </svg>
+    </div>
+    <figcaption>This is "hybrid search". Meaning search finds "Where did he study?" in a page that says "education". Keyword search catches exact names and prices that meaning search can blur. Both run inside the database, and only over the current business's pieces.</figcaption>
+  </figure>
+</section>
+
+<!-- 4. Booking -->
+<section>
+  <div class="sec-head"><span class="sec-num">4 · ACTIONS</span><h2>When a visitor wants to book</h2></div>
+  <p>Booking is the riskiest thing the bot does, because it changes a real calendar. So the decision isn't left to the AI. The AI can ask to book, but code checks five rules before anything reaches Cal.com.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 940 400" role="img" aria-label="A booking conversation ends with the visitor saying yes; five code checks must all pass before Cal.com books it and the owner is emailed; if any fails the bot asks again.">
+        <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <rect class="bx" x="20" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="95" y="50" text-anchor="middle">Visitor asks</text>
+        <text class="t" x="95" y="68" text-anchor="middle">to book</text>
+        <rect class="bx" x="204" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="279" y="46" text-anchor="middle">Bot checks</text>
+        <text class="t" x="279" y="64" text-anchor="middle">free times</text>
+        <text class="s" x="279" y="82" text-anchor="middle">Cal.com + opening hours</text>
+        <rect class="bx" x="388" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="463" y="46" text-anchor="middle">Visitor picks</text>
+        <text class="t" x="463" y="64" text-anchor="middle">a time</text>
+        <text class="s" x="463" y="82" text-anchor="middle">gives name + email</text>
+        <rect class="bx" x="572" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="647" y="46" text-anchor="middle">Bot reads back</text>
+        <text class="s" x="647" y="66" text-anchor="middle">"Tue 21 Oct, 4:00 pm,</text>
+        <text class="s" x="647" y="82" text-anchor="middle">jo@… — shall I book?"</text>
+        <rect class="bx" x="756" y="20" width="164" height="72" rx="10"/>
+        <text class="t" x="838" y="50" text-anchor="middle">Visitor says</text>
+        <text class="t" x="838" y="68" text-anchor="middle">"yes please"</text>
+        <line class="ar" x1="170" y1="56" x2="201" y2="56" marker-end="url(#m4)"/>
+        <line class="ar" x1="354" y1="56" x2="385" y2="56" marker-end="url(#m4)"/>
+        <line class="ar" x1="538" y1="56" x2="569" y2="56" marker-end="url(#m4)"/>
+        <line class="ar" x1="722" y1="56" x2="753" y2="56" marker-end="url(#m4)"/>
+
+        <rect class="bx-a" x="590" y="132" width="330" height="168" rx="10"/>
+        <text class="t t-a" x="610" y="160">Safety checks, in code</text>
+        <text class="s" x="610" y="186">✓ the "yes" is quoted from the visitor's latest message</text>
+        <text class="s" x="610" y="208">✓ the email was read back first</text>
+        <text class="s" x="610" y="230">✓ the time matches what was read back</text>
+        <text class="s" x="610" y="252">✓ the slot is still free in Cal.com right now</text>
+        <text class="s" x="610" y="274">✓ only one booking per conversation</text>
+        <line class="ar" x1="838" y1="92" x2="838" y2="129" marker-end="url(#m4)"/>
+
+        <rect class="bx-g" x="330" y="188" width="200" height="56" rx="10"/>
+        <text class="t t-g" x="430" y="212" text-anchor="middle">Booked in Cal.com</text>
+        <text class="s" x="430" y="230" text-anchor="middle">real calendar event</text>
+        <rect class="bx" x="20" y="188" width="250" height="56" rx="10"/>
+        <text class="t" x="145" y="212" text-anchor="middle">Owner emailed + saved</text>
+        <text class="s" x="145" y="230" text-anchor="middle">appears on the dashboard</text>
+        <line class="ar" x1="590" y1="216" x2="533" y2="216" marker-end="url(#m4)"/>
+        <text class="al" x="561" y="208" text-anchor="middle">all pass</text>
+        <line class="ar" x1="330" y1="216" x2="273" y2="216" marker-end="url(#m4)"/>
+
+        <rect class="bx-w" x="590" y="332" width="330" height="52" rx="10"/>
+        <text class="t t-w" x="755" y="355" text-anchor="middle">Blocked: nothing is booked</text>
+        <text class="s" x="755" y="372" text-anchor="middle">the bot is told why and asks the visitor again</text>
+        <line class="ar" x1="755" y1="300" x2="755" y2="329" marker-end="url(#m4)"/>
+        <text class="al" x="766" y="320">any fails</text>
+      </svg>
+    </div>
+    <figcaption>These checks exist because evals caught real mistakes, such as booking the wrong day. With them in place, booking success is 100% on both businesses in the latest evals. Test bookings go to a hidden demo event and are cancelled.</figcaption>
+  </figure>
+  <p>The other tools follow the same pattern with lighter rules. <strong>Save an enquiry</strong> stores name, contact and need, then emails the owner. <strong>Hand over to the owner</strong> only fires for clear reasons (upset, complaint, asked for a human, owner-only decision, or two unanswered questions), once per chat. <strong>Note an unanswered question</strong> feeds the gaps report.</p>
+</section>
+
+<!-- 5. Isolation -->
+<section>
+  <div class="sec-head"><span class="sec-num">5 · SAFETY</span><h2>How businesses are kept apart</h2></div>
+  <p>Many businesses share one database, so the most important promise is that one business's bot can never read another's data. That promise doesn't rest on one lock. Each layer below works even if the one outside it fails.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 900 320" role="img" aria-label="Four nested protection layers: browser framing rules, key and website check with limits, a database login without master access, and a per-business row lock, around the one business's rows.">
+        <rect class="bx" x="10" y="10" width="880" height="300" rx="14"/>
+        <text class="t" x="30" y="36">Browser rule</text>
+        <text class="s" x="140" y="36">only the business's own websites may show its chat window</text>
+        <rect class="bx" x="40" y="54" width="820" height="246" rx="12"/>
+        <text class="t" x="60" y="80">Chat engine</text>
+        <text class="s" x="160" y="80">site key and website must match; message limits apply</text>
+        <rect class="bx" x="70" y="98" width="760" height="192" rx="10"/>
+        <text class="t" x="90" y="124">Limited database login</text>
+        <text class="s" x="260" y="124">the app never uses the master key; that stays on your laptop</text>
+        <rect class="bx" x="100" y="142" width="700" height="138" rx="10"/>
+        <text class="t" x="120" y="168">Row lock</text>
+        <text class="s" x="196" y="168">each request is pinned to one business; the database hides every other row</text>
+        <rect class="bx-a" x="130" y="186" width="640" height="80" rx="10"/>
+        <text class="t t-a" x="450" y="218" text-anchor="middle">That one business's pages, chats and bookings</text>
+        <text class="s" x="450" y="240" text-anchor="middle">tested every eval run: 0 pieces ever leaked across businesses</text>
+      </svg>
+    </div>
+    <figcaption>The row lock is the strongest layer. It lives in the database itself, so even a bug in the app code can't read another business's rows. The dashboard uses the same lock as the chat.</figcaption>
+  </figure>
+</section>
+
+<!-- 6. Owner side -->
+<section>
+  <div class="sec-head"><span class="sec-num">6 · THE OWNER'S SIDE</span><h2>Signing in and the dashboard</h2></div>
+  <p>Owners sign in with an emailed link, with no password. Only emails you've invited with <code>desk:grant-owner</code> ever get a link.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 940 210" role="img" aria-label="An owner types their email; Supabase sends a link only to invited emails; the link opens the dashboard, which loads only that owner's businesses.">
+        <defs><marker id="m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <rect class="bx" x="20" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="95" y="50" text-anchor="middle">Owner types</text>
+        <text class="t" x="95" y="68" text-anchor="middle">their email</text>
+        <text class="m" x="95" y="84" text-anchor="middle">/desk/login</text>
+        <rect class="bx-a" x="204" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="279" y="46" text-anchor="middle">Supabase Auth</text>
+        <text class="s" x="279" y="66" text-anchor="middle">is this email invited?</text>
+        <text class="s" x="279" y="82" text-anchor="middle">no new accounts</text>
+        <rect class="bx" x="388" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="463" y="50" text-anchor="middle">Email with a</text>
+        <text class="t" x="463" y="68" text-anchor="middle">sign-in link</text>
+        <rect class="bx" x="572" y="20" width="150" height="72" rx="10"/>
+        <text class="t" x="647" y="50" text-anchor="middle">Link signs</text>
+        <text class="t" x="647" y="68" text-anchor="middle">them in</text>
+        <text class="m" x="647" y="84" text-anchor="middle">/desk/auth/callback</text>
+        <rect class="bx-g" x="756" y="20" width="164" height="72" rx="10"/>
+        <text class="t" x="838" y="46" text-anchor="middle">Dashboard</text>
+        <text class="s" x="838" y="66" text-anchor="middle">only the businesses</text>
+        <text class="s" x="838" y="82" text-anchor="middle">they're invited to</text>
+        <line class="ar" x1="170" y1="56" x2="201" y2="56" marker-end="url(#m6)"/>
+        <line class="ar" x1="354" y1="56" x2="385" y2="56" marker-end="url(#m6)"/>
+        <text class="al" x="370" y="46" text-anchor="middle">yes</text>
+        <line class="ar" x1="538" y1="56" x2="569" y2="56" marker-end="url(#m6)"/>
+        <line class="ar" x1="722" y1="56" x2="753" y2="56" marker-end="url(#m6)"/>
+
+        <rect class="bx-w" x="184" y="138" width="190" height="56" rx="10"/>
+        <text class="t t-w" x="279" y="162" text-anchor="middle">Not invited</text>
+        <text class="s" x="279" y="180" text-anchor="middle">nothing is sent</text>
+        <line class="ar" x1="279" y1="92" x2="279" y2="135" marker-end="url(#m6)"/>
+        <text class="al" x="290" y="118">no</text>
+        <text class="s" x="394" y="162">The page shows the same "check your email" message either way,</text>
+        <text class="s" x="394" y="180">so it never reveals who has an account.</text>
+      </svg>
+    </div>
+    <figcaption>Inside, the dashboard shows the last 30 days: counts, a gaps report of unanswered questions grouped by meaning, bookings, enquiries, handoffs, and every conversation. Test traffic from evals is hidden unless you tick "Show test data". <code>desk:revoke-owner</code> takes access away.</figcaption>
+  </figure>
+</section>
+
+<!-- 7. Website + evals -->
+<section>
+  <div class="sec-head"><span class="sec-num">7 · AROUND THE EDGES</span><h2>The website itself, and how we know the bot works</h2></div>
+  <div class="pair">
+    <div class="card">
+      <h3>The website</h3>
+      <ul>
+        <li>Pages are built once and served instantly. The words come from the <code>content/</code> files.</li>
+        <li>Phone, email, availability, resume link and the Nourish install count come from Supabase (refreshed every 5 minutes), so you can change them without redeploying.</li>
+        <li>The contact form filters spam bots, saves the message to Supabase and emails it to you through Resend.</li>
+        <li>The chat bubble appears only when its key is set on Vercel. That's the on/off switch.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Evals: the bot's exam</h3>
+      <ul>
+        <li>About 50 test questions per business with expected answers, plus 10 booking conversations played by a second AI acting as a visitor.</li>
+        <li>A stronger AI (gpt-6.1-sol) marks each answer: correct, backed by sources, nothing made up.</li>
+        <li>Five attempts per run to make one business's bot leak another's data. All five have failed every time.</li>
+        <li>About US$0.45 per full run, so only run it when something changed.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Where things live -->
+<section>
+  <div class="sec-head"><span class="sec-num">8 · REFERENCE</span><h2>Where everything lives</h2></div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Thing</th><th>Where it lives</th><th>In what form</th></tr></thead>
+      <tbody>
+        <tr><td>Website + front desk code</td><td>Your git repo, deployed to Vercel (Singapore)</td><td>Next.js app</td></tr>
+        <tr><td>Business pages (the source)</td><td><span class="mono">desk-data-example/</span> (demo), <span class="mono">desk-data/</span> (yours, laptop only)</td><td>Markdown text files</td></tr>
+        <tr><td>Pieces + fingerprints</td><td>Supabase · <span class="mono">desk.chunks</span></td><td>Text plus a list of 1,536 numbers</td></tr>
+        <tr><td>Chats, bookings, enquiries, handoffs, gaps</td><td>Supabase · <span class="mono">desk.*</span> tables</td><td>Rows, each tagged with its business</td></tr>
+        <tr><td>Owner logins and access</td><td>Supabase Auth + <span class="mono">desk.memberships</span></td><td>Email account + "person ↔ business" rows</td></tr>
+        <tr><td>Calendar bookings</td><td>Cal.com (Melbourne time)</td><td>Calendar events</td></tr>
+        <tr><td>Step-by-step traces</td><td>Langfuse (Japan region)</td><td>Traces, personal details hidden</td></tr>
+        <tr><td>Secret keys</td><td><span class="mono">.env.local</span> on your laptop; Vercel settings</td><td>Never in git. Admin keys stay on the laptop.</td></tr>
+        <tr><td>Website live settings</td><td>Supabase · <span class="mono">public.site_settings</span></td><td>One row</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
