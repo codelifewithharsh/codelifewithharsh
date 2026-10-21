@@ -56,33 +56,43 @@ Two goals: (1) portfolio proof for AI Product Engineer roles (RAG, tools, multi-
 
 ## 4. Folder structure
 
+_As built (updated 2026-10-19; see "Changes from the original plan" at the end)._
+
 ```
 app/
-  (desk)/desk/dashboard/...      owner dashboard (auth-protected)
+  (site)/...                     the public website (its own layout: header, footer)
   desk/embed/page.tsx            chat UI rendered inside the iframe
-  desk/chat/page.tsx             plain full-page chat for testing (Phase 1)
+  desk/chat/page.tsx             plain full-page chat for testing (?key=<site_key>)
+  desk/login, desk/dashboard/... owner dashboard (magic-link auth, no site chrome)
+  desk/auth/callback, signout    dashboard auth routes
   api/desk/chat/route.ts         streaming chat endpoint
-  api/desk/cron/retention/route.ts  daily transcript-retention job
+  api/desk/cron/retention/route.ts  daily transcript-retention job (Phase 4)
+middleware.ts                    embed CSP frame-ancestors + dashboard session refresh
 lib/desk/
-  config.ts                      model IDs, thresholds, limits (single source of truth)
+  config.ts                      model IDs, thresholds, limits, prices (single source of truth)
   db.ts                          tenant-scoped DB access (see section 6)
   ingest/                        markdown loader, chunker, embedder
-  retrieval/                     hybrid search, citation formatting
-  agent/                         system prompt, tools, guardrails
+  retrieval/                     hybrid search, query builder, citation formatting
+  agent/                         system prompt, tenant loading, chat turn, tools, guards
+  integrations/                  Cal.com client, owner emails (Resend)
   observability/                 Langfuse setup, PII redaction
+  auth.ts, dashboard.ts          dashboard access (memberships) and queries
+  origin.ts                      API origin rule + CSP frame-ancestors
   ratelimit.ts
 public/desk/widget.js            embeddable script (vanilla JS, <10 KB)
 desk-data/harsh/*.md             gitignored, Harsh's content
 desk-data-example/demo-tutoring/*.md   committed, fictional business content
-demo-site/                       tiny static site for the fictional tutoring centre (separate Vercel project, root dir = demo-site)
+demo-site/                       static site generated from the demo markdown (separate Vercel project, root dir = demo-site)
 evals/
   golden/demo-tutoring.jsonl     committed
   golden/harsh.jsonl             gitignored
   run.ts                         eval runner
-  reports/                       generated reports (committed)
-scripts/desk-ingest.ts           npm run desk:ingest -- --tenant <id>
+  lib/                           judge, simulated visitor, cross-tenant probes, reports
+  reports/                       generated reports (committed; per-item details for private tenants in reports/private/, gitignored)
+scripts/                         desk-migrate, desk-seed, desk-ingest, desk-role-password,
+                                 desk-grant-owner, desk-backfill-gaps, build-demo-site (laptop only)
 supabase/migrations/             SQL for the desk schema
-docs/front-desk/PLAN.md, BUILD_LOG.md, EVAL_REPORT.md
+docs/front-desk/PLAN.md, BUILD_LOG.md, ARCHITECTURE.md, GO_LIVE.md, EVAL_REPORT.md (Phase 4)
 ```
 
 ---
@@ -298,7 +308,7 @@ One JSONL file per tenant. Write them in **Phase 0, before the bot exists**. Abo
 ### Phase 1 — Grounded Q&A (~4–5 days)
 
 1. Ingest script + `desk.match_chunks` + the retrieval module.
-2. `/api/desk/chat` streaming with citations (no tools yet). Plain test page at `/desk/chat?tenant=…`.
+2. `/api/desk/chat` streaming with citations (no tools yet). Plain test page at `/desk/chat?key=<site_key>` (originally `?tenant=…`; see changes below).
 3. Langfuse tracing from the first request.
 4. Eval runner v1: recall@5, groundedness, accuracy, refusal (via text only for now). Commit the baseline report.
 
@@ -362,16 +372,22 @@ One JSONL file per tenant. Write them in **Phase 0, before the bot exists**. Abo
 |---|---|
 | `OPENAI_API_KEY` | Chat model and embeddings |
 | `DESK_DATABASE_URL` | `desk_app` role, transaction pooler |
-| `SUPABASE_SERVICE_ROLE_KEY` | Local ingest script only; never set on Vercel |
+| `DESK_ADMIN_DATABASE_URL` | Admin login for migrate, seed, ingest, tests. **Laptop only; never on Vercel** |
+| `DESK_APP_PASSWORD` | Sets the `desk_app` password (`npm run desk:role-password`). Laptop only |
+| `SUPABASE_SERVICE_ROLE_KEY` | Desk code uses it only in `desk:grant-owner` (laptop). It's also on Vercel for the site's existing contact form, which predates the front desk |
 | `LANGFUSE_PUBLIC_KEY` | Tracing |
 | `LANGFUSE_SECRET_KEY` | Tracing |
-| `LANGFUSE_BASEURL` | Tracing |
+| `LANGFUSE_BASE_URL` | Tracing (originally `LANGFUSE_BASEURL`; the current SDK reads `LANGFUSE_BASE_URL`) |
 | `RESEND_API_KEY` | Owner emails |
-| `DESK_FROM_EMAIL` | Sending address |
+| `DESK_FROM_EMAIL` | Sending address (`Front desk <desk@mail.codelifewithharsh.com>`) |
 | `CAL_API_KEY` | Booking |
-| `CRON_SECRET` | Protects the retention job |
+| `DESK_RATE_LIMIT_SALT` | Salt for hashing visitor IPs in rate-limit keys |
+| `DESK_EMAIL_MODE` | Optional: `capture` records owner emails instead of sending (local testing) |
+| `DESK_EVAL_CAL_EVENT_TYPE_ID`, `DESK_EVAL_EMAIL_ALIAS_BASE` | Evals only: hidden event type for test bookings; inbox for visitor email aliases |
+| `NEXT_PUBLIC_DESK_WIDGET_KEY` | Public site key that turns the chat bubble on for codelifewithharsh.com (unset = no bubble) |
+| `CRON_SECRET` | Protects the retention job (Phase 4) |
 
-Never prefix any of these with `NEXT_PUBLIC_`. The only public value is a tenant's `site_key`.
+Never prefix any secret with `NEXT_PUBLIC_`. The only public values are a tenant's `site_key` (and `NEXT_PUBLIC_DESK_WIDGET_KEY`, which holds one).
 
 ---
 
@@ -382,3 +398,30 @@ Never prefix any of these with `NEXT_PUBLIC_`. The only public value is a tenant
 - Self-serve signup, billing
 - Other channels and languages
 - Moving to Sydney: happens when the first paying client signs, alongside extracting the product to its own repo and a Pro Supabase project
+
+---
+
+## 15. Changes from the original plan
+
+The plan above is the original brief, with references updated to match what was built. Each change below has a dated entry in [BUILD_LOG.md](BUILD_LOG.md) with the reason and any numbers.
+
+| Area | Original plan | As built | Why (short) |
+|---|---|---|---|
+| Intro call | 15 min | **20 min** ("20-min intro", Cal.com event 7522568) | Harsh's decision; matches the services page |
+| Script DB access | Service-role key for ingest | Local-only `DESK_ADMIN_DATABASE_URL` for migrate, seed, ingest, tests | The `desk` schema is deliberately not exposed through Supabase's REST API |
+| `memberships` | Phase 0 | Added in Phase 3 | Testing it in Phase 0 would have meant fake rows in `auth.users` |
+| Test page | `/desk/chat?tenant=…` | `/desk/chat?key=<site_key>` | Same tenant check as the widget; no extra lookup function |
+| Langfuse env | `LANGFUSE_BASEURL` | `LANGFUSE_BASE_URL` | Current SDK name (old name still accepted as fallback) |
+| Model setting | Not specified | `gpt-6-luna` with reasoning effort `none` | Same answers, about 2× faster in a spot check |
+| Full-text search | `websearch_to_tsquery` | Parsed with `websearch_to_tsquery`, terms OR-ed | AND-ing every word of a question rarely matched |
+| Chat history | Not specified | Stored server-side (incl. tool calls); clients send only the new message | Multi-turn booking needs real tool results; clients can't forge history |
+| Booking hours | Cal.com availability | Plus per-tenant `bookingWindows` (business hours) | The calendar was wider than the business's stated hours |
+| Demo content | Trial = "normal class with the regular group" | Trial = separate 60-min session, Mon–Thu 4 pm | Eval found the page contradicted the calendar |
+| Handoff | Free-form | Fixed reasons, once per conversation, "repeated unknown" needs 2 logged unknowns | Evals showed over-eager handoffs |
+| Tool calls | Not specified | One at a time (`parallelToolCalls: false`) | Parallel calls led to claims of actions a guard had blocked |
+| Widget origin check | Request Origin must be in `allowed_origins` | API accepts the tenant's sites **or** the app's own origin (the iframe); framing restricted by CSP `frame-ancestors` | Requests from the iframe carry the desk's origin, not the business site's |
+| Dashboard path | `app/(desk)/desk/dashboard` | `app/desk/dashboard`, with the site moved into `app/(site)` | The iframe and dashboard need pages without site chrome; URLs unchanged |
+| Bubble go-live | Script tag in the root layout | In the site layout, only when `NEXT_PUBLIC_DESK_WIDGET_KEY` is set | Turn on in Preview before Production with no code change |
+| Eval bookings | Cal.com test event type | Hidden demo event (7522569), auto-cancelled; fictional emails mapped to `+desk-eval` aliases; reports redact emails | Cal.com rejects `@example.com`; nothing private in committed reports |
+| Phase 3 evals | Not specified | No full eval re-run (OpenAI budget US$1 for the phase) | Chat logic unchanged since the Phase 2 evals |
+
