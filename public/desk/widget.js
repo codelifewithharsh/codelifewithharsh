@@ -29,9 +29,34 @@
     "overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.35);background:#1d1d1f;z-index:2147483647;" +
     "opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}" +
     ".panel.open{opacity:1;transform:none;pointer-events:auto}" +
-    "iframe{border:0;width:100%;height:100%;display:block;background:#1d1d1f}" +
+    "iframe{position:absolute;inset:0;border:0;width:100%;height:100%;display:block;background:#1d1d1f;opacity:0;transition:opacity .2s ease}" +
+    ".panel.ready iframe{opacity:1}" +
+    // Loading skeleton, shown until the chat iframe has loaded. Mirrors the chat's layout.
+    ".ld{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .2s ease}" +
+    ".panel.ready .ld{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}" +
+    ".ld-h{display:flex;flex-direction:column;gap:7px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.1)}" +
+    ".ld-b{flex:1;padding:16px;display:flex;flex-direction:column;gap:10px}" +
+    ".ld-m{background:#272729;border-radius:16px 16px 16px 6px;padding:14px 16px;width:78%;display:flex;flex-direction:column;gap:8px}" +
+    ".ld-c{display:flex;gap:8px;flex-wrap:wrap}" +
+    ".ld-f{border-top:1px solid rgba(255,255,255,.1);padding:12px;display:flex;gap:8px}" +
+    ".sk{position:relative;overflow:hidden;background:rgba(255,255,255,.07);border-radius:6px}" +
+    ".sk::after{content:'';position:absolute;inset:0;transform:translateX(-100%);" +
+    "background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);animation:sw 1.6s ease-in-out infinite}" +
+    "@keyframes sw{to{transform:translateX(100%)}}" +
     "@media (max-width:639px){.panel{inset:0;width:auto;height:auto;border-radius:0}.panel.open~.btn{display:none}}" +
-    "@media (prefers-reduced-motion:reduce){.btn,.panel{transition:none}}";
+    "@media (prefers-reduced-motion:reduce){.btn,.panel,iframe,.ld{transition:none}.sk::after{display:none}}";
+
+  function bone(w, h, extra) {
+    return '<div class="sk" style="width:' + w + ";height:" + h + "px" + (extra || "") + '"></div>';
+  }
+  var loaderHtml =
+    '<div class="ld" aria-hidden="true">' +
+    '<div class="ld-h">' + bone("45%", 13) + bone("62%", 9) + "</div>" +
+    '<div class="ld-b"><div class="ld-m">' + bone("100%", 10) + bone("92%", 10) + bone("55%", 10) + "</div>" +
+    '<div class="ld-c">' + bone("120px", 30, ";border-radius:999px") + bone("150px", 30, ";border-radius:999px") +
+    bone("100px", 30, ";border-radius:999px") + "</div></div>" +
+    '<div class="ld-f">' + bone("100%", 38, ";border-radius:12px;flex:1") + bone("64px", 38, ";border-radius:12px") + "</div>" +
+    "</div>";
 
   var chatIcon =
     '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
@@ -49,6 +74,8 @@
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", "Chat with our AI assistant");
   panel.setAttribute("aria-hidden", "true");
+  panel.setAttribute("aria-busy", "true");
+  panel.innerHTML = loaderHtml;
 
   var btn = document.createElement("button");
   btn.className = "btn";
@@ -70,6 +97,10 @@
     iframe.title = "Chat with our AI assistant";
     iframe.src = host + "/desk/embed?key=" + encodeURIComponent(key);
     iframe.setAttribute("allow", "clipboard-write");
+    iframe.addEventListener("load", function () {
+      panel.classList.add("ready");
+      panel.removeAttribute("aria-busy");
+    }, { once: true });
     panel.appendChild(iframe);
   }
 
@@ -91,6 +122,10 @@
   }
 
   btn.addEventListener("click", function () { setOpen(!isOpen); });
+  // Start loading the chat as soon as the visitor shows intent (hover or
+  // keyboard focus), so it's usually ready by the time they click.
+  btn.addEventListener("pointerenter", ensureFrame, { once: true });
+  btn.addEventListener("focus", ensureFrame, { once: true });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && isOpen) setOpen(false);
   });

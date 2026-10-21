@@ -24,11 +24,16 @@ const DAY_RANGE = 30;
 export async function loadDashboard(tenantId: string, opts: { includeEval?: boolean } = {}) {
   const ev = !!opts.includeEval;
   return withTenant(tenantId, async (tx) => {
-    const since = tx`now() - make_interval(days => ${DAY_RANGE})`;
+    // Inlined, not a bind parameter: parameters cost an extra round trip to
+    // resolve their types, which would undo the batching below. DAY_RANGE is a constant.
+    const since = tx.unsafe(`now() - interval '${DAY_RANGE} days'`);
     const sourceOk = ev ? tx`true` : tx`source = 'chat'`;
     const visitorOk = ev ? tx`true` : tx`c.visitor_id not like 'eval:%'`;
 
-    const [overview] = await tx<Overview[]>`
+    // Sent together: postgres.js pipelines concurrent queries on the
+    // transaction's connection, so this costs ~one round trip instead of six.
+    const [[overview], conversations, leads, bookings, handoffs, unanswered] = await Promise.all([
+      tx<Overview[]>`
       select
         (select count(*)::int from desk.conversations c where c.started_at > ${since} and ${visitorOk}) as conversations,
         (select count(*)::int from desk.messages m join desk.conversations c on c.id = m.conversation_id
@@ -37,9 +42,8 @@ export async function loadDashboard(tenantId: string, opts: { includeEval?: bool
         (select count(*)::int from desk.leads where created_at > ${since} and ${sourceOk}) as leads,
         (select count(*)::int from desk.handoffs where created_at > ${since} and ${sourceOk}) as handoffs,
         (select count(*)::int from desk.unanswered_questions where created_at > ${since} and ${sourceOk}) as unanswered
-    `;
-
-    const conversations = await tx<ConversationRow[]>`
+      `,
+      tx<ConversationRow[]>`
       select c.id, c.started_at as "startedAt", c.last_message_at as "lastMessageAt",
         (select count(*)::int from desk.messages m where m.conversation_id = c.id and m.role = 'user') as "visitorMessages",
         coalesce((select left(m.content, 140) from desk.messages m where m.conversation_id = c.id and m.role = 'user'
@@ -53,25 +57,25 @@ export async function loadDashboard(tenantId: string, opts: { includeEval?: bool
       where ${visitorOk}
       order by c.last_message_at desc
       limit 25
-    `;
-
-    const leads = await tx<LeadRow[]>`
+      `,
+      tx<LeadRow[]>`
       select id, name, email, phone, need, created_at as "createdAt", conversation_id as "conversationId"
       from desk.leads where ${sourceOk} order by created_at desc limit 25
-    `;
-    const bookings = await tx<BookingRow[]>`
+      `,
+      tx<BookingRow[]>`
       select id, name, email, start_time as "startTime", status, created_at as "createdAt", conversation_id as "conversationId"
       from desk.bookings where ${sourceOk} order by start_time desc limit 25
-    `;
-    const handoffs = await tx<HandoffRow[]>`
+      `,
+      tx<HandoffRow[]>`
       select id, reason, summary, created_at as "createdAt", conversation_id as "conversationId"
       from desk.handoffs where ${sourceOk} order by created_at desc limit 25
-    `;
-    const unanswered = await tx<{ question: string; createdAt: Date; embedding: string | null }[]>`
+      `,
+      tx<{ question: string; createdAt: Date; embedding: string | null }[]>`
       select question, created_at as "createdAt", embedding::text as embedding
       from desk.unanswered_questions where ${sourceOk} and created_at > now() - interval '90 days'
       order by created_at desc limit 300
-    `;
+      `,
+    ]);
 
     return { overview, conversations, leads, bookings, handoffs, gaps: clusterQuestions(unanswered) };
   });
@@ -132,15 +136,17 @@ export function clusterQuestions(
 
 export async function loadConversation(tenantId: string, conversationId: string) {
   return withTenant(tenantId, async (tx) => {
-    const [conv] = await tx<{ id: string; startedAt: Date; visitorId: string }[]>`
-      select id, started_at as "startedAt", visitor_id as "visitorId" from desk.conversations where id = ${conversationId}
-    `;
+    const [[conv], messages] = await Promise.all([
+      tx<{ id: string; startedAt: Date; visitorId: string }[]>`
+        select id, started_at as "startedAt", visitor_id as "visitorId" from desk.conversations where id = ${conversationId}
+      `,
+      tx<{ role: string; content: string; sources: { n: number; url: string; title: string }[]; createdAt: Date }[]>`
+        select role, content, sources, created_at as "createdAt"
+        from desk.messages where conversation_id = ${conversationId}
+        order by created_at, id
+      `,
+    ]);
     if (!conv) return null;
-    const messages = await tx<{ role: string; content: string; sources: { n: number; url: string; title: string }[]; createdAt: Date }[]>`
-      select role, content, sources, created_at as "createdAt"
-      from desk.messages where conversation_id = ${conversationId}
-      order by created_at, id
-    `;
     return { conversation: conv, messages: messages.filter((m) => m.content.trim()) };
   });
 }

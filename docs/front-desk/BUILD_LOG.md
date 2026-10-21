@@ -51,13 +51,20 @@ One line per decision: **what we chose, and why** (with the number if there is o
 ## Phase 3: widget, dashboard, site (19 Oct)
 
 - **Route group `app/(site)`:** the widget iframe and dashboard get bare pages. Site URLs are unchanged and still static.
-- **Widget:** one script tag, 4.9 KB, Shadow DOM, and the iframe loads only on first click. It's switched on by `NEXT_PUBLIC_DESK_WIDGET_KEY`.
+- **Widget:** one script tag, 7.4 KB (5.5 KB minified), Shadow DOM, and the iframe loads only when the visitor hovers over or clicks the bubble. It's switched on by `NEXT_PUBLIC_DESK_WIDGET_KEY`.
 - **Embedding control:** the CSP `frame-ancestors` header means only allowed sites can show the chat (verified in a browser). The API also accepts the desk's own origin.
 - **Dashboard:** magic link for invited owners only. All reads go through the same RLS as the chat, and eval traffic is hidden by default.
 - **Gaps report** groups unanswered questions by meaning (cosine ≥ 0.8): 51 groups became 39 topics.
 - **Demo site** is built from the same markdown the bot reads, so citations always match: 15 pages.
 - **Services page:** the new "AI front desk" card in a 2×2 grid. "Try it now" shows only when the bubble is on.
 - **Spend:** about US$0.001 against a $1 cap; no full eval runs.
+
+## After Phase 3: speed and loading states (21 Oct)
+
+- **Loading feedback:** shimmer skeletons for the dashboard, conversation pages and chat window, shaped like the real layout so nothing jumps; plus a typing indicator while the bot replies. Static (no shimmer) for people who turn off animations.
+- **Chat preloads on hover,** so it's usually ready by the time the visitor clicks.
+- **Dashboard queries go together,** with the fixed 30-day filter written into the query because parameters cost an extra round trip. From the laptop: **1.2–1.7 s → 0.6–0.8 s**, with identical results.
+- **Why it felt slow locally:** dev mode builds each page on first visit, and every database trip from India to Singapore takes 100–500 ms. Production runs next to the database.
 
 ## Open items
 

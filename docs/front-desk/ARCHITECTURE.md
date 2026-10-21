@@ -167,7 +167,7 @@ Business site ──<script src=".../desk/widget.js?key=pk_…">──► bubble
 /api/desk/chat   ← Origin = the desk's own origin (or the tenant's site)
 ```
 
-- **`widget.js`** (4.9 KB): bubble and panel in Shadow DOM; the iframe loads lazily on first click; full-screen under 640 px; Escape closes; postMessage only for open/close/resize, accepted only from the desk origin. On codelifewithharsh.com it renders only when `NEXT_PUBLIC_DESK_WIDGET_KEY` is set (the go-live switch).
+- **`widget.js`** (7.4 KB): bubble and panel in Shadow DOM; the iframe loads lazily when the visitor hovers over or focuses the bubble, with a shimmer skeleton until it has loaded; full-screen under 640 px; Escape closes; postMessage only for open/close/resize, accepted only from the desk origin. On codelifewithharsh.com it renders only when `NEXT_PUBLIC_DESK_WIDGET_KEY` is set (the go-live switch).
 - **`middleware.ts`** (Node runtime): sets the embed page's `frame-ancestors` from the site key, and refreshes the Supabase session on dashboard routes.
 - **Owner dashboard** (`/desk/login`, `/desk/dashboard`): Supabase Auth magic link with no self sign-up, then `desk.memberships`, then every read via `withTenant()` as `desk_app`. It shows 30-day stats, a **gaps report** (unanswered questions grouped by embedding similarity), bookings, leads, handoffs, recent conversations and full transcripts. Eval traffic is hidden by default.
 - **Route groups:** the site lives in `app/(site)/` with its own chrome; `/desk/*` pages are bare.

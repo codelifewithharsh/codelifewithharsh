@@ -257,7 +257,7 @@ You run these from your laptop. They're never part of the live website.
 | `desk-data-example/demo-tutoring/` | The 15 pages of Northgate, the fictional tutoring business: fees, timetable, trial class, FAQs… The bot learns from these |
 | `desk-data/harsh/` | Your own pages for your bot to learn from. Kept private on your laptop |
 | `demo-site/` | The demo business's website, built automatically from those 15 pages so that the bot's source links always match. It's hosted separately at demo.codelifewithharsh.com |
-| `public/desk/widget.js` | The chat bubble. A business pastes one line on its site and the bubble appears; the chat opens only when clicked |
+| `public/desk/widget.js` | The chat bubble. A business pastes one line on its site and the bubble appears; the chat starts loading only when the visitor hovers over the bubble, with a shimmering placeholder until it's ready |
 
 ---
 

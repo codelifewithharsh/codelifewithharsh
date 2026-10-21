@@ -228,7 +228,14 @@ export default function ChatPanel({ siteKey, assistantName, starters, variant = 
         {messages.map((m) => (
           <Message key={m.id} message={m} />
         ))}
-        {status === "submitted" && <p className="text-sm text-white/40">Thinking…</p>}
+        {status === "submitted" && (
+          <div role="status" className="inline-flex items-center gap-1 rounded-2xl rounded-bl-md bg-[var(--color-dark-tile)] px-4 py-3.5">
+            <span className="sr-only">Thinking…</span>
+            {[0, 1, 2].map((i) => (
+              <span key={i} aria-hidden="true" className="typing-dot h-1.5 w-1.5 rounded-full bg-white/70" />
+            ))}
+          </div>
+        )}
         {errorText && <p className="text-sm text-red-400">{errorText}</p>}
         <div ref={endRef} />
       </div>
