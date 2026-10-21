@@ -1,9 +1,29 @@
 # CodeLifeWithHarsh — Personal Website
 
 ## Project Overview
-Personal portfolio + content hub for Harsh Goyal (codelifewithharsh) — a frontend engineer building AI products and creating content. Target audience: recruiters (especially in Australia), potential clients, and Instagram/YouTube followers learning AI/automation.
+Personal portfolio, services site and content hub for Harsh Goyal (codelifewithharsh): a Melbourne-based software engineer (ex-SDE-2 at Zeta) who builds websites, AI agents and automations, and teaches AI on Instagram/YouTube. Audiences: recruiters (especially in Australia), small-business clients, and learners.
 
-## Design Tokens (Tailwind v4 — defined in `app/globals.css` `@theme`)
+The repo also contains the **AI front desk**: a multi-tenant RAG chat assistant with booking, embedded on this site and on a demo site.
+
+Plain-English map of every folder and file: `docs/PROJECT_GUIDE.md`.
+
+**Front desk project: follow docs/front-desk/PLAN.md.** Architecture: `docs/front-desk/ARCHITECTURE.md` · decisions: `docs/front-desk/BUILD_LOG.md` · deploy: `docs/front-desk/GO_LIVE.md`.
+
+## Tech Stack
+
+| Layer | Library / Version |
+|---|---|
+| Framework | Next.js 15.5 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS v4 (tokens in `app/globals.css` `@theme`; **no** `tailwind.config.ts`) |
+| Animation | Framer Motion 12 |
+| Email | Resend 6 |
+| Data | Supabase (Postgres 17 + pgvector, Singapore `ap-southeast-1`) |
+| Front desk AI | Vercel AI SDK 7 (`ai`, `@ai-sdk/openai`, `@ai-sdk/react`), zod 4, postgres.js |
+| Front desk services | Cal.com API v2, Resend, Langfuse (OpenTelemetry), Supabase Auth (`@supabase/ssr`) |
+| Tests | Vitest (runs against the real database; DB tests skip without credentials) |
+| Hosting | Vercel, functions in `sin1` (Singapore), see `vercel.json` |
+
+## Design Tokens (`app/globals.css` `@theme`)
 
 | Token | Value |
 |---|---|
@@ -15,233 +35,150 @@ Personal portfolio + content hub for Harsh Goyal (codelifewithharsh) — a front
 | `--color-parchment` | `#f5f5f7` |
 | `--font-sans` | Inter, system-ui, … |
 
-**Body background**: `#1d1d1f` — **no** `tailwind.config.ts` (Tailwind v4 uses `@theme` only).
+- **Body background:** `#1d1d1f`. Light sections use `#f5f5f7` or white.
+- **Keyframes:** `float-a/b/c` (hero badges), `pulse-dot`, `shimmer`.
+- **Utility classes:** `.card-lift`, `.nav-link`, `.pulse-dot`, `.stat-hover`, `.reel-stack` / `.reel-1/2/3`, `.float-a/b/c`.
 
-## Tech Stack
+## Layouts and route groups
 
-| Layer | Library / Version |
-|---|---|
-| Framework | Next.js 15.5.15 (App Router) |
-| UI | React 19 |
-| Styling | Tailwind CSS v4 |
-| Animation | Framer Motion 12 |
-| Email | Resend v6.12.2 |
-| GitHub calendar | react-github-calendar v5.0.6 |
+```
+app/layout.tsx           root: <html>/<body>, Inter font, site metadata, Vercel Analytics. No chrome.
+app/(site)/layout.tsx    public site chrome: SiteHeader, ScrollProgressBar,
+                         PageTransition, SiteFooter, and the front desk bubble (only when
+                         NEXT_PUBLIC_DESK_WIDGET_KEY is set)
+app/desk/*               front desk pages (embed, test chat, login, dashboard): no site chrome
+```
+
+Route groups don't change URLs: `app/(site)/services/page.tsx` serves `/services`.
 
 ## Routes
 
+### Public site (`app/(site)/`)
+
 | Route | File | Notes |
 |---|---|---|
-| `/` | `app/page.tsx` | Homepage — server component |
-| `/toolkit` | `app/toolkit/page.tsx` | Toolkit page — server component with metadata |
-| `/api/contact` | `app/api/contact/route.ts` | POST — sends email via Resend to harshgoyal1415@gmail.com |
+| `/` | `(site)/page.tsx` | Homepage. `revalidate = 300` (live settings from Supabase). Person JSON-LD |
+| `/services` | `(site)/services/page.tsx` | Services and pricing, process, why-me, FAQ, proof projects |
+| `/work`, `/work/[slug]` | `(site)/work/` | Filterable project grid (`WorkGrid.tsx`) and case studies |
+| `/academy` | `(site)/academy/page.tsx` | AI workshops from `content/courses.ts` |
+| `/toolkit` | `(site)/toolkit/page.tsx` | Short "Free AI resources" page from `content/resources.ts` |
+| `/contact` | `(site)/contact/page.tsx` | Contact form |
+| `/resume` | `(site)/resume/route.ts` | Redirects to `site_settings.resume_url` (fallback `/Harsh_Goyal_Resume.pdf`) |
+| `/privacy`, `/terms`, `/refund-policy` | `(site)/…` | Legal pages |
+| `/nourish-privacy`, `/nourish-delete-account` | `(site)/…` | Nourish app pages (Play Store requirements) |
+| `/sitemap.xml`, `/robots.txt`, OG images | `app/sitemap.ts`, `app/robots.ts`, `*/opengraph-image.tsx` (`lib/og.tsx`) | |
 
-## File Structure (actual)
+### API
 
-```
-app/
-  layout.tsx
-  page.tsx
-  globals.css                  ← Tailwind @theme + all global keyframes
-  api/
-    contact/
-      route.ts                 ← Resend email handler
-  toolkit/
-    page.tsx                   ← Metadata + layout shell
-    ToolkitContent.tsx         ← All toolkit UI ("use client")
-
-components/
-  Navbar.tsx                   ← Sticky, cross-page aware
-  Hero.tsx                     ← Homepage hero with floating badges
-  Stats.tsx                    ← Light-bg animated counters (after hero)
-  CodeLifeWithHarsh.tsx        ← Reel showcase section
-  About.tsx                    ← Story + achievement badges
-  Projects.tsx                 ← 4 project cards grid
-  Skills.tsx                   ← 4 grouped tag buckets
-  Connect.tsx                  ← Contact form (calls /api/contact)
-  Footer.tsx                   ← Black footer with link columns + socials
-  AnimatedSection.tsx          ← FadeUp, SlideLeft, StaggerGrid/Item, useCountUp
-  OrbitalRing.tsx              ← Orbiting logo animation (toolkit hero only)
-
-data/
-  resources.json               ← 23 resources, 6 categories
-  weekly-pick.json             ← Single "Pick of the Week" card
-
-public/
-  logo.png
-  hero.png                     ← Hero photo
-  background.png               ← Toolkit hero background
-  logos/                       ← claude.png, n8n.png, react.png, nextjs.png,
-                                  flutter.png, vapi.png, supabase.png, github.png
-  (other project images)
-```
-
-## Homepage Sections (in order)
-
-### 1. Navbar (`components/Navbar.tsx`)
-- Sticky, black bg — `bg-black/85 backdrop-blur` when scrolled
-- Logo (`/logo.png`) → smooth scroll to top on `/`, `router.push('/')` from other pages
-- Nav links: **Studio** (`#content`), **About** (`#about`), **Projects** (`#projects`), **Skills** (`#skills`)
-- **Toolkit** link styled separately: blue pill border, active highlight on `/toolkit`
-- **"Let's connect"** CTA button → scrolls to `#connect` (or navigates to `/#connect` cross-page)
-- `usePathname` used for cross-page awareness
-
-### 2. Hero (`components/Hero.tsx`)
-- Full-viewport, dark `#1d1d1f` bg
-- Name: "Harsh Goyal" — 64–92px, semibold, tight tracking
-- Subtitle: "Software Engineer · AI Builder · Creator"
-- Two statement lines: "I build AI products." / "Teaching what I learn." (second at 50% opacity)
-- Hero photo: `/hero.png` with blue glow behind
-- Floating badge chips (Framer Motion float animations): "10M+ Users", "Tech Conclave Speaker", "Quick Facts"
-- CTAs: "See my work" (→ `#projects`), "Let's connect" (→ `#connect`)
-- Social icons: Instagram, LinkedIn, GitHub, YouTube
-
-### 3. Stats (`components/Stats.tsx`)
-- Light `#f5f5f7` background section
-- 4 animated count-up counters in a grid: `2+` years, `5+` awards, `100+` n8n templates, `16K+` Instagram views
-- Uses `useCountUp` from `AnimatedSection.tsx` + Framer Motion `useInView`
-
-### 4. CodeLifeWithHarsh (`components/CodeLifeWithHarsh.tsx`)
-- Section id: `#content`
-- Heading: "codelifewithharsh" / "I teach what I build"
-- 3 placeholder reel cards (9:16 ratio) — Tutorial, Project demo, AI explainer
-- Reel stack hover fan animation (CSS classes `.reel-1/.reel-2/.reel-3`)
-- Buttons: "Follow on Instagram", "Connect on LinkedIn", "GitHub"
-
-### 5. About (`components/About.tsx`)
-- Section id: `#about`
-- 60-word story about 2 years at Zeta, BITS Pilani, AI focus, Australia opportunities
-- Inline achievement badges: "Tech Talk at Zeta", "Multiple Awards"
-
-### 6. Projects (`components/Projects.tsx`)
-- Section id: `#projects`
-- Heading: "What I build" / "Latest projects"
-- 4 cards: Job Fit Evaluator (n8n/RAG), AI Voice Assistant (Vapi), App Review Analyzer (NLP), 100 n8n Templates
-- All GitHub links → `https://github.com/codelifewithharsh`
-
-### 7. Skills (`components/Skills.tsx`)
-- Section id: `#skills`
-- 4 tag groups: Frontend, AI & Automation, Tools & Infrastructure, Currently Learning
-
-### 8. Connect (`components/Connect.tsx`)
-- Section id: `#connect`
-- 3-field form: Name, Email, "What do you need?" textarea
-- Submits to `POST /api/contact` → Resend → harshgoyal1415@gmail.com
-- Trust line: "I reply within 24 hours"
-- Social links row
-
-### 9. Footer (`components/Footer.tsx`)
-- Black bg, two link columns: Sections + Content
-- Social icons: Instagram, LinkedIn, GitHub, YouTube
-- Copy: "Made with intent. Shipped with care."
-
----
-
-## Toolkit Page (`/toolkit`)
-
-Full client component in `app/toolkit/ToolkitContent.tsx`.
-
-### Sections (top to bottom)
-
-**Breadcrumb** — "← Home / Toolkit"
-
-**Changelog strip** — slim pill banner linking to `#changelog`
-
-**Hero** — full-width section with `background.png` + gradient overlay blending to `#1d1d1f`. Two-column layout:
-- Left: eyebrow, h1 "Everything I use to build.", description, filter tabs, difficulty legend
-- Right (desktop only): `OrbitalRing` component — 3 rings, 8 orbiting logos, CSS-only animation
-- Mobile: static logo grid (hidden on `md+`)
-
-**Stats bar** — 4 animated counters matching the Studio style: `40+` Resources, `6` Categories, `Weekly` Updated, `100%` Free. Bordered grid card on dark bg.
-
-**Pick of the Week** — full-width dark card, data from `data/weekly-pick.json`
-
-**Resource grid** — `StaggerGrid` of `ResourceCard` components filtered by tab. Each card has:
-- `id={resource.id}` for deep-linking
-- `iDailyUse` → "✓ I use this daily" badge
-- `level` → colored dot (green=beginner, amber=intermediate, red=advanced)
-- Copy-link button → copies `window.location.origin + '/toolkit#' + id`
-
-**GitHub calendar** — `react-github-calendar` (dynamic import, named export workaround)
-
-**Changelog section** — id `#changelog`, timestamped entries
-
-**Email subscribe** — placeholder section
-
-### Data files
-
-**`data/resources.json`** — 23 resources with fields:
-```ts
-{
-  id: string;           // e.g. "stack-1" — used for anchor deep-linking
-  emoji: string;
-  title: string;
-  description: string;
-  category: string;     // one of the 6 categories below
-  tags: string[];       // e.g. ["Free", "Free tier"]
-  type: string;         // Tool | Docs | Guide | Template
-  link: string;
-  youtubeLink?: string;
-  isFeatured: boolean;
-  iDailyUse: boolean;   // shows "I use this daily" badge
-  level: "beginner" | "intermediate" | "advanced";
-}
-```
-Categories: `Automation & Workflows`, `LLMs & APIs`, `Voice AI`, `Frontend + AI`, `Learning Paths`, `My Daily Stack`
-
-**`data/weekly-pick.json`** — single object: `title`, `description`, `link`, `reelLink`, `category`, `week`
-
-### OrbitalRing (`components/OrbitalRing.tsx`)
-- `LOGO_DATA` exported for mobile static grid
-- 3 rings: r=90 (cw), r=150 (ccw), r=215 (cw)
-- Container: 480×480px
-- CSS keyframes `orbit-cw`, `orbit-ccw`, `logo-breathe` in `globals.css`
-- Technique: `rotate(θ) translateX(var(--r)) rotate(-θ)` — logos stay upright
-- `--r` CSS custom property set inline per logo
-- Hover: pauses animation, scales logo 1.4×, shows tooltip
-
----
-
-## Animations (globals.css)
-
-| Keyframe | Used by |
+| Route | Notes |
 |---|---|
-| `float-a/b/c` | Hero floating badge chips |
-| `orbit-cw` / `orbit-ccw` | OrbitalRing logos |
-| `logo-breathe` | OrbitalRing logos (scale 1→1.08→1) |
-| `pulse-dot` | Status indicator dots |
+| `POST /api/contact` | Validates, honeypot, logs to `public.contact_messages` (best effort), emails via Resend to `site_settings.email` |
+| `POST /api/desk/chat` | Front desk streaming chat (see below) |
 
-CSS utilities: `.reel-1/.reel-2/.reel-3` fan stack, `.stat-hover` underline, `.card-lift`, `.nav-link` underline, `.pulse-dot`
+### Front desk (`app/desk/`, no site chrome)
 
----
+| Route | Notes |
+|---|---|
+| `/desk/embed?key=` | Chat UI inside the widget iframe. CSP `frame-ancestors` set in `middleware.ts` |
+| `/desk/chat?key=` | Full-page test chat. **404 in production** unless `DESK_TEST_PAGE=1` |
+| `/desk/login`, `/desk/auth/callback`, `/desk/auth/signout` | Owner magic-link sign-in (Supabase Auth, no self sign-up) |
+| `/desk/dashboard`, `/desk/dashboard/conversations/[id]` | Owner dashboard: stats, gaps report, bookings, leads, handoffs, transcripts |
 
-## Social Links
+## Homepage sections (in order, `app/(site)/page.tsx`)
+
+1. **Hero** (`Hero.tsx`): fluid cursor effect (this section only), name, positioning, CTAs "View resume" (`/resume`), "Work with me" (`/services`), "See my work ↓" (`#work`), visa line plus live availability, social icons.
+2. **Stats** (`Stats.tsx`): proof strip from `content/site.ts` `proofStrip`.
+3. **Projects** (`Projects.tsx`, `id="work"`): featured projects (`featuredProjectTitles`) with the live Nourish install count.
+4. **Experience** (`Experience.tsx`, `id="experience"`).
+5. **About** (`About.tsx`, `id="about"`).
+6. **Skills** (`Skills.tsx`, `id="skills"`).
+7. **ServicesTeaser** (`ServicesTeaser.tsx`, `id="services"`): one card per service, linking to `/services#<id>`.
+8. **Speaking** (`Speaking.tsx`, `id="speaking"`).
+9. **Awards** (`Awards.tsx`, `id="awards"`).
+10. **Farewell notes** (`FarewellNotes.tsx`, `id="notes"`): only when `publishedFarewellNotes` is non-empty.
+11. **Workshop testimonial** (`id="workshop-note"`).
+12. **Connect** (`Connect.tsx` + `ContactForm.tsx`, `id="contact"`): topic select, name, email, message; posts to `/api/contact`.
+
+Header (`SiteHeader.tsx` → `Navbar.tsx`): links from `content/site.ts` `headerNav` (Work, Services, About, Academy) plus CTA "Let's talk" (`/#contact`). Footer (`SiteFooter.tsx` → `Footer.tsx`): "Site" and "Elsewhere" link columns, "Made with intent. Shipped with care."
+
+## Content (edit these, not the components)
+
+| File | Holds |
+|---|---|
+| `content/site.ts` | Name, URL, positioning, visa line, socials, header/footer nav, proof strip, experience, about, skills, speaking |
+| `content/services.ts` | Services (`websites`, `ai-receptionist`, `automation`, `ai-front-desk`), audiences, process, FAQs. `tryNow` shows only when the bubble is on |
+| `content/projects.ts` | All projects and categories (no paying clients yet; never word a project as client work) |
+| `content/case-studies/*.ts` | `/work/[slug]` case studies (payzapp-cards, nourish, ai-job-assistant) |
+| `content/courses.ts` | Academy courses |
+| `content/resources.ts` | Toolkit resources |
+| `content/awards.ts`, `content/testimonials.ts`, `content/contact.ts` | Awards, testimonials and farewell notes, contact topics |
+
+### Live settings (no redeploy)
+
+`lib/settings.ts` reads Supabase `public.site_settings` (single row): `phone`, `email`, `cal_link`, `resume_url`, `abn`, `availability`, `nourish_installs`. It's cached for 5 minutes and falls back to safe defaults if Supabase is unreachable.
+
+## Front desk (summary; details in `docs/front-desk/`)
+
+```
+lib/desk/        config · db (withTenant, RLS) · ingest · retrieval · agent (prompt, turn, tools, guards)
+                 integrations (Cal.com, Resend) · observability (Langfuse, redaction) · auth · dashboard · origin · ratelimit
+supabase/migrations/   desk schema, desk_app role, RLS, match_chunks, phase 2/3 additions
+public/desk/widget.js  embeddable bubble (one script tag)
+middleware.ts          embed CSP + dashboard session (matcher: /desk/embed, /desk/dashboard, /desk/login)
+desk-data-example/demo-tutoring/   committed demo content · desk-data/harsh/ (gitignored)
+demo-site/             generated static site for the demo (separate Vercel project)
+evals/                 golden sets, runner, judge, simulated visitor, reports
+```
+
+### Commands
+
+| Command | What |
+|---|---|
+| `npm run dev` / `build` / `lint` / `typecheck` / `test` | Usual |
+| `npm run desk:migrate [-- --dry-run \| --yes]` | Apply `supabase/migrations` (Supabase CLI) |
+| `npm run desk:seed` | Create or update tenants (keeps site keys) |
+| `npm run desk:ingest -- --tenant <slug> [--dry-run]` | Chunk, embed and store content (skips unchanged pages) |
+| `npm run desk:grant-owner -- --email <e> --tenant <slug>[,<slug>]` | Invite a dashboard owner |
+| `npm run desk:backfill-gaps` | Embed unanswered questions missing an embedding |
+| `npm run demo-site:build` | Regenerate `demo-site/` from the demo markdown |
+| `npm run eval -- --tenant <slug> [--label x] [--only ids] [--skip-booking]` | Evals. **Costs money** (~US$0.45 per full run, mostly the judge): check the budget first |
+
+### Rules
+
+- **Never commit or print secrets.** Values live in `.env.local` (gitignored); `.env.example` holds names only. When checking env vars, print only names or yes/no, never values, even on parse errors.
+- `DESK_ADMIN_DATABASE_URL` and `DESK_APP_PASSWORD` are **laptop only**, never on Vercel. Request code uses only `DESK_DATABASE_URL` (`desk_app`, no BYPASSRLS).
+- Desk code stays in the folders above. Shared site code may import desk code, never the other way round.
+- Every decision, surprise or fix gets a one-line BUILD_LOG.md bullet: what we chose, why, and the number. Keep the log to about one page.
+- Before starting a phase, report which docs are up to date or stale.
+- OpenAI spend is capped per phase by Harsh: estimate before running evals or many chat tests.
+- Test bookings go only to the hidden demo event (7522569) and are cancelled; the 20-min intro (7522568) is real.
+
+## Environment variables
+
+| Key | Where | Purpose |
+|---|---|---|
+| `RESEND_API_KEY` | `.env.local` + Vercel | Contact form and front desk owner emails |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` + Vercel | Site settings, dashboard auth |
+| `SUPABASE_SERVICE_ROLE_KEY` | `.env.local` + Vercel | Contact form logging; `desk:grant-owner` (laptop) |
+| `OPENAI_API_KEY`, `DESK_DATABASE_URL`, `CAL_API_KEY`, `DESK_FROM_EMAIL`, `LANGFUSE_*`, `DESK_RATE_LIMIT_SALT` | `.env.local` + Vercel | Front desk runtime |
+| `NEXT_PUBLIC_DESK_WIDGET_KEY` | `.env.local` + Vercel | Turns the chat bubble on (public site key) |
+| `DESK_ADMIN_DATABASE_URL`, `DESK_APP_PASSWORD` | `.env.local` only | Migrations, seed, ingest, tests |
+
+The full list with descriptions is in `.env.example` and PLAN.md §13.
+
+## Social links (`content/site.ts`)
 
 | Platform | URL |
 |---|---|
-| Instagram | https://www.instagram.com/codelifewithharsh?igsh=OWtpcHRhMWJlaW1h |
 | LinkedIn | https://www.linkedin.com/in/code-life-with-harsh/ |
 | GitHub | https://github.com/codelifewithharsh |
+| Instagram | https://www.instagram.com/codelifewithharsh |
 | YouTube | https://youtube.com/@codelifewithharsh |
-| Email | codelifewithharsh@gmail.com |
 
----
+## Build notes
 
-## Environment Variables
-
-| Key | Purpose |
-|---|---|
-| `RESEND_API_KEY` | Contact form email sending |
-
----
-
-## Build Notes
-- `npm run build` compiles cleanly — verify after any change to `ToolkitContent.tsx` or `OrbitalRing.tsx`
-- `react-github-calendar` v5 uses named export; dynamic import pattern:
-  ```ts
-  dynamic(() => import("react-github-calendar").then(m => ({ default: m.GitHubCalendar })))
-  ```
-- No `tailwind.config.ts` — all design tokens live in `globals.css` `@theme` block
-- `--r` CSS custom property on orbital wrappers requires cast: `["--r" as string]: \`${radius}px\``
-
-Front desk project: follow docs/front-desk/PLAN.md.
+- Run `npm run build` after layout, routing or middleware changes. Public pages should stay static (`○`); `/desk/*` and `/api/*` are dynamic.
+- `tsc` can report errors from stale `.next/types` after files move; run `npm run build` once to regenerate them.
+- `middleware.ts` uses the Node runtime (`export const config = { runtime: "nodejs" }`, Next 15.5) because it reads the database.
+- `instrumentation.ts` starts Langfuse tracing; the import must stay inside `if (NEXT_RUNTIME === "nodejs")`, and the OTel packages are in `serverExternalPackages` (`next.config.ts`).
+- AI SDK 7 is ESM-only and renamed several APIs (`system` → `instructions`, `onFinish` → `onEnd`, telemetry via `runtimeContext`). Check `node_modules/ai/docs/` before writing AI SDK code.
