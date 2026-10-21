@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { socialLinks } from "@/components/SocialIcons";
+import FluidCursor from "@/components/FluidCursor";
 import { site } from "@/content/site";
 import { useRef } from "react";
 import {
@@ -158,7 +159,8 @@ export default function Hero({ availability }: { availability: string | null }) 
   const imageY = useTransform(scrollYProgress, [0, 1], ["0px", "-70px"]);
 
   return (
-    <section ref={sectionRef} className="min-h-screen bg-[#1d1d1f] flex items-center pt-[52px] overflow-hidden">
+    <section ref={sectionRef} className="relative min-h-screen bg-[#1d1d1f] flex items-center pt-[52px] overflow-hidden">
+      <FluidCursor />
       <div className="max-w-[1200px] mx-auto px-6 w-full py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
 

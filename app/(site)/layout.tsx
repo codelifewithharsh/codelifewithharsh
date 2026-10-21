@@ -1,5 +1,4 @@
 import Script from "next/script";
-import FluidCursor from "@/components/FluidCursor";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
 import PageTransition from "@/components/PageTransition";
 import SiteHeader from "@/components/SiteHeader";
@@ -14,7 +13,6 @@ const deskWidgetKey = process.env.NEXT_PUBLIC_DESK_WIDGET_KEY;
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <FluidCursor />
       <SiteHeader />
       <ScrollProgressBar />
       <PageTransition>{children}</PageTransition>

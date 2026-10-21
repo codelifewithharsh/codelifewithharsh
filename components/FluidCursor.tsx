@@ -611,11 +611,17 @@ export default function FluidCursor() {
     }
 
     // ─── Events ───────────────────────────────────────────────────────────────
+    // Coordinates are relative to the canvas, which fills its parent section,
+    // so the effect only reacts while the pointer is over that section.
     function onMouseMove(e: MouseEvent) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
       pointer.prevTexcoordX = pointer.texcoordX;
       pointer.prevTexcoordY = pointer.texcoordY;
-      pointer.texcoordX = scaleByPixelRatio(e.clientX) / canvas.width;
-      pointer.texcoordY = 1 - scaleByPixelRatio(e.clientY) / canvas.height;
+      pointer.texcoordX = scaleByPixelRatio(x) / canvas.width;
+      pointer.texcoordY = 1 - scaleByPixelRatio(y) / canvas.height;
       pointer.deltaX = correctDeltaX(pointer.texcoordX - pointer.prevTexcoordX);
       pointer.deltaY = correctDeltaY(pointer.texcoordY - pointer.prevTexcoordY);
       pointer.moved = Math.abs(pointer.deltaX) > 0 || Math.abs(pointer.deltaY) > 0;
@@ -623,10 +629,14 @@ export default function FluidCursor() {
 
     function onTouchMove(e: TouchEvent) {
       const t = e.targetTouches[0];
+      const rect = canvas.getBoundingClientRect();
+      const x = t.clientX - rect.left;
+      const y = t.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
       pointer.prevTexcoordX = pointer.texcoordX;
       pointer.prevTexcoordY = pointer.texcoordY;
-      pointer.texcoordX = scaleByPixelRatio(t.pageX) / canvas.width;
-      pointer.texcoordY = 1 - scaleByPixelRatio(t.pageY) / canvas.height;
+      pointer.texcoordX = scaleByPixelRatio(x) / canvas.width;
+      pointer.texcoordY = 1 - scaleByPixelRatio(y) / canvas.height;
       pointer.deltaX = correctDeltaX(pointer.texcoordX - pointer.prevTexcoordX);
       pointer.deltaY = correctDeltaY(pointer.texcoordY - pointer.prevTexcoordY);
       pointer.moved = true;
@@ -647,9 +657,9 @@ export default function FluidCursor() {
     <canvas
       ref={canvasRef}
       style={{
-        position: "fixed", top: 0, left: 0,
-        width: "100vw", height: "100vh",
-        pointerEvents: "none", zIndex: 9999,
+        position: "absolute", inset: 0,
+        width: "100%", height: "100%",
+        pointerEvents: "none", zIndex: 20,
       }}
     />
   );
