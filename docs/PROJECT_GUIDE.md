@@ -230,6 +230,7 @@ You run these from your laptop. They're never part of the live website.
 | `desk-seed.ts` | `npm run desk:seed` | Creates or updates the businesses and their settings |
 | `desk-ingest.ts` | `npm run desk:ingest` | Teaches the bot a business's pages. Unchanged pages are skipped |
 | `desk-grant-owner.ts` | `npm run desk:grant-owner` | Gives someone access to a business's dashboard |
+| `desk-revoke-owner.ts` | `npm run desk:revoke-owner` | Takes that access away again: from one business, from all of them, or deletes the login entirely |
 | `desk-backfill-gaps.ts` | `npm run desk:backfill-gaps` | Adds fingerprints to old unanswered questions so they can be grouped |
 | `build-demo-site.ts` | `npm run demo-site:build` | Regenerates the demo website from the demo pages |
 | `lib/admin-db.ts` | — | Shared "admin" database connection for these scripts (laptop only) |

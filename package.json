@@ -16,7 +16,8 @@
     "eval": "tsx evals/run.ts",
     "demo-site:build": "tsx scripts/build-demo-site.ts",
     "desk:backfill-gaps": "tsx scripts/desk-backfill-gaps.ts",
-    "desk:grant-owner": "tsx scripts/desk-grant-owner.ts"
+    "desk:grant-owner": "tsx scripts/desk-grant-owner.ts",
+    "desk:revoke-owner": "tsx scripts/desk-revoke-owner.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.94",

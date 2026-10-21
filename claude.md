@@ -139,6 +139,7 @@ evals/                 golden sets, runner, judge, simulated visitor, reports
 | `npm run desk:seed` | Create or update tenants (keeps site keys) |
 | `npm run desk:ingest -- --tenant <slug> [--dry-run]` | Chunk, embed and store content (skips unchanged pages) |
 | `npm run desk:grant-owner -- --email <e> --tenant <slug>[,<slug>]` | Invite a dashboard owner |
+| `npm run desk:revoke-owner -- --email <e> --tenant <slug>[,<slug>] \| all [--delete-login]` | Remove dashboard access (optionally delete the login) |
 | `npm run desk:backfill-gaps` | Embed unanswered questions missing an embedding |
 | `npm run demo-site:build` | Regenerate `demo-site/` from the demo markdown |
 | `npm run eval -- --tenant <slug> [--label x] [--only ids] [--skip-booking]` | Evals. **Costs money** (~US$0.45 per full run, mostly the judge): check the budget first |
