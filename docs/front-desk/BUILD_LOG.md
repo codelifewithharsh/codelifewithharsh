@@ -80,13 +80,15 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **`--no-judge` eval mode:** skips the judge (~95% of a run's cost). Retrieval, tools, logging, bookings, handoffs and leaks are still checked by code.
 - **Re-run (p2.4, no judge, ~US$0.09):** unknowns logged **10/10 on both** (safety net caught 1 on demo, 2 on mine); no unconditional "will follow up" left, only offers; demo scenarios **9/10 → 10/10**, handoff correctness 95% → 100%; leaks 0; all 9 test bookings cancelled. Mine had one booking fail (b02): it re-booked a slot cancelled seconds earlier by the previous test, and passed when re-run alone, so it's a test-timing clash, not the bot.
 - **Report fix:** the run id (`YYYYMMDDHHMM-…`) was being redacted as a phone number, which would break "change vs last run"; it's now kept out of redaction.
+- **Judge on the 3 demo items (~US$0.03):** hallucinations **3/3 → 0/3**; a20 fully correct, without the unneeded handoff.
+- **New bug found by reading u05:** with no contact details in the chat, the bot called `capture_lead` with an invented `@example.com` email and said it passed the question on "with the contact details provided". The judge missed it because the tool said "saved". 4 of 37 leads so far have contact details the visitor never typed (all eval traffic: 3 on 23 Oct, 1 on 18 Oct).
 - **Known limit:** the safety net also logged one injection attempt (i02) as an unanswered question, because the refusal said "I don't have information". The only effect is a junk line in the gaps report.
 
 ## Open items
 
 - **Phase 4:**
   - split the answer key ("must include" vs "nice to have") and re-run
-  - judge-check the 3 demo items (a20, u05, g05) under p2.4, ~US$0.03
+  - guard `capture_lead`: only save an email or phone the visitor actually typed
   - a `rate_limits` cleanup job
   - repeat-run evals before calling a score change real
   - measure latency in production
