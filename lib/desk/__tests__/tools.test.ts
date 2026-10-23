@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampRange, isPlausiblePhone, shouldAutoLogUnanswered, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "../agent/guards";
+import { clampRange, isPlausiblePhone, shouldAutoLogUnanswered, verifyContactFromVisitor, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "../agent/guards";
 import { bookCallInput, captureLeadInput, checkAvailabilityInput, handoffInput, markUnansweredInput } from "../agent/tools";
 import { inWindows, localDaysToUtcRange, zonedMidnight } from "../integrations/cal";
 import { renderOwnerEmail } from "../integrations/email";
@@ -164,5 +164,24 @@ describe("shouldAutoLogUnanswered (rule 14 safety net)", () => {
     expect(log("Classes run Monday to Thursday, 4:00 pm to 8:30 pm. [1]")).toBe(false);
     expect(log("I don't have your email yet. What's the best address?")).toBe(false);
     expect(log("I can only help with questions about Northgate.")).toBe(false);
+  });
+});
+
+describe("verifyContactFromVisitor (capture_lead guard)", () => {
+  const ok = (msgs: string[], c: { email?: string; phone?: string }) => verifyContactFromVisitor(msgs, c).ok;
+
+  it("accepts details the visitor typed, in any case or phone format", () => {
+    expect(ok(["Hi", "You can reach me at Sarah.N@Gmail.com"], { email: "sarah.n@gmail.com" })).toBe(true);
+    expect(ok(["call me on 0412 345 678 please"], { phone: "+61 412 345 678" })).toBe(true);
+    expect(ok(["my number is +61412345678"], { phone: "0412-345-678" })).toBe(true);
+  });
+
+  it("rejects invented details (the u05 case: no contact details in the chat)", () => {
+    expect(ok(["Do you offer scholarships or fee assistance?"], { email: "visitor@example.com" })).toBe(false);
+    expect(ok(["What are your fees?"], { phone: "0400 000 000" })).toBe(false);
+  });
+
+  it("rejects when any one of the details is invented", () => {
+    expect(ok(["email me: jo@x.com"], { email: "jo@x.com", phone: "0412 345 678" })).toBe(false);
   });
 });

@@ -37,6 +37,25 @@ export function verifyReadBack(previousAssistantMessage: string, email: string):
   return { ok: true };
 }
 
+/**
+ * capture_lead may only save contact details the visitor actually typed. The
+ * model once invented an @example.com address (and claimed it had passed the
+ * question on) when the visitor hadn't given any. Phones match on their last
+ * 8 digits, so "0412 345 678" and "+61 412 345 678" are the same number.
+ */
+export function verifyContactFromVisitor(visitorMessages: string[], contact: { email?: string; phone?: string }): GuardResult {
+  const typed = visitorMessages.map(norm).join("\n");
+  const typedDigits = visitorMessages.map((m) => m.replace(/\D/g, ""));
+  const emailOk = !contact.email || typed.includes(norm(contact.email));
+  const last8 = contact.phone?.replace(/\D/g, "").slice(-8) ?? "";
+  const phoneOk = !contact.phone || (last8.length === 8 && typedDigits.some((d) => d.includes(last8)));
+  if (emailOk && phoneOk) return { ok: true };
+  return {
+    ok: false,
+    reason: "Nothing was saved: use only an email or phone number the visitor typed in this chat. Ask them for one, and don't say their details were passed on.",
+  };
+}
+
 /** Accepts AU and international numbers: 8–15 digits with optional + and separators. */
 export function isPlausiblePhone(phone: string): boolean {
   if (!/^\+?[\d\s().-]+$/.test(phone.trim())) return false;

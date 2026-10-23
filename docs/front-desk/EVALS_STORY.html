@@ -490,6 +490,7 @@ ol.open li strong { color: var(--ink); }
     <li>The slot matches the day and time that were read back.</li>
     <li>The slot is still free in Cal.com right now.</li>
     <li>Only one booking and one handoff per conversation; a "repeated unknown" handoff needs two logged unknowns.</li>
+    <li>A lead is saved only with an email or phone the visitor actually typed (added 23 Oct).</li>
   </ul>
   <p class="muted">If a check fails, nothing happens and the bot is told why. The evals count these blocked attempts too, so I can see when the model keeps trying.</p>
 </section>
@@ -531,6 +532,7 @@ ol.open li strong { color: var(--ink); }
     <li><span class="chip w">9.4</span><p><strong>Case b07.</strong> After declining a Year 1 child, the bot took the parent's details when they asked for an exception. The key says "no action"; it's arguably helpful. My call.</p></li>
     <li><span class="chip w">9.5</span><p><strong>Small samples.</strong> 25 questions means one item = 4 points. Changes under about 10 points need repeat runs.</p></li>
     <li><span class="chip w">9.6</span><p><strong>The judge isn't calibrated yet.</strong> Next step: compare it with 40 answers I mark by hand.</p></li>
+    <li><span class="chip g">9.8</span><p><strong>Invented contact details: found and fixed.</strong> With no contact details in the chat, the bot once saved a lead with a made-up email and said it had passed the question on. The judge missed it because the tool said "saved"; I caught it by reading the answer. 4 of 37 leads were affected, all from tests. A code check now accepts only an email or phone the visitor typed. Backtested on all 37 leads: it blocks exactly those 4.</p></li>
     <li><span class="chip w">9.7</span><p><strong>Speed numbers are from my laptop in India.</strong> Each database trip to Singapore takes 100–500 ms. Real numbers come after go-live.</p></li>
   </ol>
 </section>

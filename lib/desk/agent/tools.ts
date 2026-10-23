@@ -10,7 +10,7 @@ import { withTenant } from "../db";
 import { embedQuery, toVectorLiteral } from "../ingest/embedder";
 import { CalError, createBooking, formatSlot, getSlots } from "../integrations/cal";
 import type { Mailer } from "../integrations/email";
-import { clampRange, isPlausiblePhone, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "./guards";
+import { clampRange, isPlausiblePhone, todayIn, verifyConfirmation, verifyContactFromVisitor, verifyReadBack, verifySlotReadBack } from "./guards";
 import type { DeskTenant } from "./tenant";
 
 export type ToolDeps = {
@@ -181,6 +181,9 @@ export function buildTools(deps: ToolDeps) {
       description: "Save the visitor's contact details and what they need, and notify the owner. Needs at least an email or a phone number.",
       inputSchema: captureLeadInput,
       execute: async ({ name, email, phone, need }) => {
+        const visitorMessages = [...deps.transcript.filter((t) => t.role === "user").map((t) => t.text), deps.latestVisitorMessage];
+        const contactCheck = verifyContactFromVisitor(visitorMessages, { email, phone });
+        if (!contactCheck.ok) return { saved: false, reason: contactCheck.reason };
         await withTenant(tenant.id, (tx) => tx`
           insert into desk.leads (tenant_id, conversation_id, name, email, phone, need, source)
           values (${tenant.id}, ${conversationId}, ${name}, ${email ?? null}, ${phone ?? null}, ${need}, ${source})

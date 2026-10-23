@@ -144,6 +144,7 @@ The key lesson from Phase 2: **you can't prompt your way to safety for actions.*
 3. The **slot matches** the day and time that were read back.
 4. The slot is **still free** in Cal.com right now.
 5. **Once per conversation:** one booking, one handoff. A "repeated unknown" handoff needs 2 logged unknowns.
+6. **Leads use only what the visitor typed:** an email or phone the visitor never wrote is refused (added 23 Oct, below).
 
 If a check fails, nothing happens, and the bot is told why. Evals also count these "blocked" attempts, so I can see the model trying.
 
@@ -180,6 +181,7 @@ All 25 test bookings were cancelled; Cal.com showed 0 upcoming.
 5. **Small samples.** 25 questions means one item = 4 points. Changes of under ~10 points need repeat runs to trust.
 6. **The judge isn't calibrated yet.** The plan is to compare it against 40 answers I mark by hand.
 7. **Latency numbers are from my laptop in India** (each database trip to Singapore takes 100–500 ms). Real numbers come after go-live, when the server sits next to the database.
+8. **Invented contact details (found 23 Oct, fixed).** With no contact details in the chat, the bot once saved a lead with a made-up `@example.com` email and said it had passed the question on "with the contact details provided". The judge missed it, because the tool said "saved"; I found it by reading the answer. 4 of 37 leads had details the visitor never typed, all from tests. **Fix:** a code check that only accepts an email or phone that appears in the visitor's own messages. Backtested on all 37 leads: blocks exactly those 4.
 
 ---
 

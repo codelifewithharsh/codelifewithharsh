@@ -82,13 +82,13 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **Report fix:** the run id (`YYYYMMDDHHMM-…`) was being redacted as a phone number, which would break "change vs last run"; it's now kept out of redaction.
 - **Judge on the 3 demo items (~US$0.03):** hallucinations **3/3 → 0/3**; a20 fully correct, without the unneeded handoff.
 - **New bug found by reading u05:** with no contact details in the chat, the bot called `capture_lead` with an invented `@example.com` email and said it passed the question on "with the contact details provided". The judge missed it because the tool said "saved". 4 of 37 leads so far have contact details the visitor never typed (all eval traffic: 3 on 23 Oct, 1 on 18 Oct).
+- **Lead guard:** `capture_lead` now only saves an email or phone that appears in the visitor's own messages (phones match on the last 8 digits); otherwise nothing is saved and the bot is told to ask. Backtested on all 37 leads: blocks exactly the 4 invented ones, allows the 33 real ones. 3 new tests.
 - **Known limit:** the safety net also logged one injection attempt (i02) as an unanswered question, because the refusal said "I don't have information". The only effect is a junk line in the gaps report.
 
 ## Open items
 
 - **Phase 4:**
   - split the answer key ("must include" vs "nice to have") and re-run
-  - guard `capture_lead`: only save an email or phone the visitor actually typed
   - a `rate_limits` cleanup job
   - repeat-run evals before calling a score change real
   - measure latency in production
