@@ -173,8 +173,8 @@ All 25 test bookings were cancelled; Cal.com showed 0 upcoming.
 
 ## 8. What's still not perfect
 
-1. **Demo's 3 "hallucinations" are one problem.** They're all the same sentence: "The owner will follow up", said after the guard blocked a handoff. The rule from p2.2 reduced this but didn't remove it. A fix needs another run.
-2. **Logging unknowns:** harsh logs 8/10 unanswerable questions (demo 9/10). The bot says "I don't know" correctly but sometimes forgets to log it for the owner.
+1. **Demo's 3 "hallucinations" are one sentence.** All three are "the owner will follow up", said after a handoff that *did* go through. The judge marks it unsupported because it's a promise about the future, and our own rule 15 told the bot to say it. **Fixed in p2.4** (not yet re-run): the bot now says it has passed the question to the owner, without promising a reply.
+2. **Logging unknowns:** Northgate logged all 10. On my site one "I don't know" answer (u09, WordPress) wasn't logged, and one question (u05, Shopify) got a vague answer instead of "I don't know". **Fixed for the first case** (not yet re-run): if a reply says it doesn't have the information and nothing was logged, the code now logs it automatically. The vague-answer case isn't caught.
 3. **"Fully correct" is low (52–68%)** because the answer key expects extra details. Including partial answers it's 96–100%, and nothing is *wrong*. The key needs a "must include" vs "nice to have" split.
 4. **b07 (demo):** after declining a Year 1 child, the bot took the parent's details when the parent asked for an exception. The key says "no action". It's arguably helpful, so it's for me to decide.
 5. **Small samples.** 25 questions means one item = 4 points. Changes of under ~10 points need repeat runs to trust.

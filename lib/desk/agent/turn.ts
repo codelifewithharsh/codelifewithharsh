@@ -14,9 +14,10 @@ import type { Mailer } from "../integrations/email";
 import { citedSources, numberSources, type Source } from "../retrieval/citations";
 import { buildRetrievalQuery } from "../retrieval/query";
 import { retrieve, type RetrievalResult } from "../retrieval/search";
+import { shouldAutoLogUnanswered } from "./guards";
 import { buildInstructions, PROMPT_VERSION } from "./prompt";
 import type { DeskTenant } from "./tenant";
-import { buildTools } from "./tools";
+import { buildTools, logUnansweredQuestion } from "./tools";
 
 export type ChatTurn = { role: "user" | "assistant"; text: string };
 
@@ -82,6 +83,14 @@ const textOf = (m: ModelMessage): string =>
         .map((p) => (p.type === "text" ? p.text : ""))
         .join("")
         .trim();
+
+const toolNamesIn = (messages: ModelMessage[]): string[] =>
+  messages.flatMap((m) =>
+    m.role === "assistant" && typeof m.content !== "string" ? m.content.flatMap((p) => (p.type === "tool-call" ? [p.toolName] : [])) : []
+  );
+
+/** What happened after the reply was saved (the eval runner reads this). */
+export type TurnOutcome = { autoLoggedUnanswered: boolean };
 
 function toolSummary(m: ModelMessage): string {
   if (typeof m.content === "string") return m.content;
@@ -150,6 +159,9 @@ export async function startTurn(o: TurnOptions) {
     calEventTypeIdOverride: o.calEventTypeIdOverride,
   });
 
+  let finish!: (o: TurnOutcome) => void;
+  const outcome = new Promise<TurnOutcome>((resolve) => (finish = resolve));
+
   const result = streamText({
     model: openai(deskConfig.models.chat),
     instructions: prepared.instructions,
@@ -202,8 +214,21 @@ export async function startTurn(o: TurnOptions) {
       } catch (err) {
         console.error("desk chat: saving response messages failed", err);
       }
+
+      // Rule 14 safety net: said "I don't have that information" without logging it.
+      let autoLoggedUnanswered = false;
+      try {
+        const replyText = responseMessages.filter((m) => m.role === "assistant").map(textOf).join(" ");
+        if (shouldAutoLogUnanswered(replyText, toolNamesIn(responseMessages))) {
+          await logUnansweredQuestion(tenant.id, conversationId, o.userText, o.source);
+          autoLoggedUnanswered = true;
+        }
+      } catch (err) {
+        console.error("desk chat: auto-logging an unanswered question failed", err);
+      }
+      finish({ autoLoggedUnanswered });
     },
   });
 
-  return { result, prepared };
+  return { result, prepared, outcome };
 }

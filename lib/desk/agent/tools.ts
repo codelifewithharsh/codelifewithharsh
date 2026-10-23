@@ -228,16 +228,21 @@ export function buildTools(deps: ToolDeps) {
       description: "Log an on-topic question the sources couldn't answer, so the owner can add it to their content. Call it every time you say you don't have that information.",
       inputSchema: markUnansweredInput,
       execute: async ({ question }) => {
-        // Embedding powers the dashboard's gaps report (similar questions grouped).
-        const embedding = await embedQuery(question).then((r) => toVectorLiteral(r.embedding)).catch(() => null);
-        await withTenant(tenant.id, (tx) => tx`
-          insert into desk.unanswered_questions (tenant_id, conversation_id, question, source, embedding)
-          values (${tenant.id}, ${conversationId}, ${question}, ${source}, ${embedding}::extensions.vector)
-        `);
+        await logUnansweredQuestion(tenant.id, conversationId, question, source);
         return { logged: true };
       },
     }),
   };
+}
+
+/** Used by mark_unanswered, and by the turn itself when the model forgets to call it. */
+export async function logUnansweredQuestion(tenantId: string, conversationId: string, question: string, source: "chat" | "eval") {
+  // Embedding powers the dashboard's gaps report (similar questions grouped).
+  const embedding = await embedQuery(question).then((r) => toVectorLiteral(r.embedding)).catch(() => null);
+  await withTenant(tenantId, (tx) => tx`
+    insert into desk.unanswered_questions (tenant_id, conversation_id, question, source, embedding)
+    values (${tenantId}, ${conversationId}, ${question}, ${source}, ${embedding}::extensions.vector)
+  `);
 }
 
 export type DeskTools = ReturnType<typeof buildTools>;

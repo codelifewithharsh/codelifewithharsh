@@ -73,11 +73,17 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **Answer key:** split expected answers into "must include" vs "nice to have" facts. Queued for the next paid eval, because it needs a judge change and a run to verify.
 - **Money questions** (refunds, scholarships, tax) reaching the owner as handoffs: accepted.
 
+## After the decisions: fixes awaiting a re-run (23 Oct)
+
+- **"The owner will follow up" (demo's 3 hallucinations):** the handoffs had gone through; the judge flagged the *promise*, which rule 15 told the bot to make. Prompt **p2.4** says "passed it to the owner" instead, without promising a reply.
+- **Auto-log unknowns:** if a reply says "I don't have that information" and `mark_unanswered` wasn't called, the turn logs the question itself. Checked against the last runs' 100 answers: fires on 2, both correct (u09 WordPress; a07 "Where did he study?", a search miss worth seeing in the gaps report). 3 new tests.
+- **`--no-judge` eval mode:** skips the judge (~95% of a run's cost). Retrieval, tools, logging, bookings, handoffs and leaks are still checked by code.
+
 ## Open items
 
 - **Phase 4:**
   - split the answer key ("must include" vs "nice to have") and re-run
-  - fix "The owner will follow up" after a blocked handoff; log every unknown
+  - re-run (no-judge, ~US$0.10–0.15) to confirm p2.4 and the auto-log
   - a `rate_limits` cleanup job
   - repeat-run evals before calling a score change real
   - measure latency in production

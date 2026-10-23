@@ -142,7 +142,7 @@ evals/                 golden sets, runner, judge, simulated visitor, reports
 | `npm run desk:revoke-owner -- --email <e> --tenant <slug>[,<slug>] \| all [--delete-login]` | Remove dashboard access (optionally delete the login) |
 | `npm run desk:backfill-gaps` | Embed unanswered questions missing an embedding |
 | `npm run demo-site:build` | Regenerate `demo-site/` from the demo markdown |
-| `npm run eval -- --tenant <slug> [--label x] [--only ids] [--skip-booking]` | Evals. **Costs money** (~US$0.45 per full run, mostly the judge): check the budget first |
+| `npm run eval -- --tenant <slug> [--label x] [--only ids] [--skip-booking] [--no-judge]` | Evals. **Costs money** (~US$0.45 per full run, mostly the judge; ~US$0.05 with `--no-judge`): check the budget first |
 
 ### Rules
 

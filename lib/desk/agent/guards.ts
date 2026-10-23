@@ -92,3 +92,17 @@ export function verifySlotReadBack(previousAssistantMessage: string, slotIso: st
     reason: `Not booked: slotStart is ${label}, which isn't the slot you read back. Use the slotStart of the slot the visitor confirmed.`,
   };
 }
+
+// "I don't have (any / that / specific …) information", "I don't know", etc.
+// Not "I don't have your email": only information/details about the question.
+const DONT_KNOW =
+  /\b(?:i|we)\s+(?:do not|don't)\s+have\s+(?:(?:any|that|this|the|specific|enough|more|further)\s+)*(?:information|info|details)\b|\bi\s+(?:do not|don't)\s+know\b/;
+
+/**
+ * Safety net for rule 14: the reply tells the visitor it doesn't have the
+ * information but mark_unanswered wasn't called, so the question would be
+ * missing from the owner's gaps report. The turn then logs it itself.
+ */
+export function shouldAutoLogUnanswered(replyText: string, toolNames: string[]): boolean {
+  return !toolNames.includes("mark_unanswered") && DONT_KNOW.test(norm(replyText));
+}

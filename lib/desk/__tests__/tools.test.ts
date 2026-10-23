@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampRange, isPlausiblePhone, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "../agent/guards";
+import { clampRange, isPlausiblePhone, shouldAutoLogUnanswered, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "../agent/guards";
 import { bookCallInput, captureLeadInput, checkAvailabilityInput, handoffInput, markUnansweredInput } from "../agent/tools";
 import { inWindows, localDaysToUtcRange, zonedMidnight } from "../integrations/cal";
 import { renderOwnerEmail } from "../integrations/email";
@@ -143,5 +143,26 @@ describe("helpers", () => {
   it("redactPII removes emails and phone numbers but keeps prices, years and times", () => {
     const out = redactPII("Email sarah@example.com or call 0400 000 001. Fees $450 in 2027 at 4:00pm.");
     expect(out).toBe("Email [email] or call [phone]. Fees $450 in 2027 at 4:00pm.");
+  });
+});
+
+describe("shouldAutoLogUnanswered (rule 14 safety net)", () => {
+  const log = (text: string, tools: string[] = []) => shouldAutoLogUnanswered(text, tools);
+
+  it("logs when the reply says it doesn't have the information and the tool wasn't called", () => {
+    expect(log("I don’t have information on whether Harsh builds WordPress sites. [1]")).toBe(true);
+    expect(log("Sorry, I don't have any details about scholarships.")).toBe(true);
+    expect(log("We do not have that information on this website.")).toBe(true);
+    expect(log("I don't know if parking is available.")).toBe(true);
+  });
+
+  it("does nothing when mark_unanswered was already called", () => {
+    expect(log("I don't have that information.", ["mark_unanswered"])).toBe(false);
+  });
+
+  it("ignores ordinary answers and missing contact details", () => {
+    expect(log("Classes run Monday to Thursday, 4:00 pm to 8:30 pm. [1]")).toBe(false);
+    expect(log("I don't have your email yet. What's the best address?")).toBe(false);
+    expect(log("I can only help with questions about Northgate.")).toBe(false);
   });
 });

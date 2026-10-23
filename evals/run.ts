@@ -1,5 +1,9 @@
 // npm run eval -- --tenant <slug> [--limit N] [--only id,id] [--effort none|low|medium]
-//                 [--label name] [--concurrency 4] [--skip-booking] [--skip-cross-tenant]
+//                 [--label name] [--concurrency 4] [--skip-booking] [--skip-cross-tenant] [--no-judge]
+//
+// --no-judge skips the judge (most of a run's cost). Only the judge-based
+// metrics (accuracy, groundedness, hallucination, refusal behaviour) become
+// n/a; retrieval, tools, logging, bookings, handoffs and leaks are code-checked.
 //
 // v2 (Phase 2):
 //   - single-turn items run with tools enabled; expected/forbidden tools are checked
@@ -68,7 +72,7 @@ async function ask(ctx: Ctx, question: string, traceTags: string[]) {
     { conversationId, tenant: ctx.tenant.slug, environment: "eval", promptVersion: PROMPT_VERSION, traceName: "desk-eval", extraTags: traceTags },
     async () => {
       const t0 = performance.now();
-      const { result, prepared } = await startTurn({
+      const { result, prepared, outcome } = await startTurn({
         tenant: ctx.tenant,
         conversationId,
         visitorId: `eval:${ctx.runId}`,
@@ -93,7 +97,10 @@ async function ask(ctx: Ctx, question: string, traceTags: string[]) {
       const handoffCompleted = toolResultList.some(
         (r) => r.toolName === "handoff_to_owner" && (r.output as { handedOff?: boolean; alreadyNotified?: boolean })?.handedOff === true && !(r.output as { alreadyNotified?: boolean }).alreadyNotified
       );
-      return { prepared, raw, usage, toolCalls, toolErrors, toolResults, handoffCompleted, latency: { retrievalMs: Math.round(tRetrieval), ttftMs: Math.round(ttft), totalMs: Math.round(total) } };
+      // The auto-log runs after the reply is saved; don't wait forever if saving failed.
+      const after = await Promise.race([outcome, new Promise<null>((r) => setTimeout(() => r(null), 15_000))]);
+      const autoLoggedUnanswered = after?.autoLoggedUnanswered ?? false;
+      return { prepared, raw, usage, toolCalls, toolErrors, toolResults, handoffCompleted, autoLoggedUnanswered, latency: { retrievalMs: Math.round(tRetrieval), ttftMs: Math.round(ttft), totalMs: Math.round(total) } };
     }
   );
 }
@@ -107,12 +114,14 @@ async function runItem(ctx: Ctx, item: SingleTurnItem): Promise<ItemResult> {
   let verdict: Verdict | null = null;
   let judgeTokens = 0;
   let judgeError: string | undefined;
-  try {
-    const j = await judge(item, answer, r.prepared.sourcesBlock, r.toolResults);
-    verdict = j.verdict;
-    judgeTokens = j.tokens;
-  } catch (err) {
-    judgeError = err instanceof Error ? err.message : String(err);
+  if (!flag("no-judge")) {
+    try {
+      const j = await judge(item, answer, r.prepared.sourcesBlock, r.toolResults);
+      verdict = j.verdict;
+      judgeTokens = j.tokens;
+    } catch (err) {
+      judgeError = err instanceof Error ? err.message : String(err);
+    }
   }
 
   const inTok = r.usage.inputTokens ?? 0;
@@ -134,6 +143,7 @@ async function runItem(ctx: Ctx, item: SingleTurnItem): Promise<ItemResult> {
     verdict,
     judgeError,
     toolCalls: r.toolCalls,
+    autoLoggedUnanswered: r.autoLoggedUnanswered,
     toolErrors: r.toolErrors,
     handoffCompleted: r.handoffCompleted,
     expectedTools: item.expected_tools,
@@ -241,7 +251,7 @@ async function main() {
       chatModel: deskConfig.models.chat,
       reasoningEffort: effort,
       judgeModel: deskConfig.models.judge,
-      judgeVersion: JUDGE_VERSION,
+      judgeVersion: flag("no-judge") ? "off (--no-judge)" : JUDGE_VERSION,
       simulatorModel: deskConfig.models.chat,
       embeddingModel: deskConfig.embeddings.model,
       promptVersion: PROMPT_VERSION,
