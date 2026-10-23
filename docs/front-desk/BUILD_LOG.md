@@ -75,12 +75,9 @@ One line per decision: **what we chose, and why** (with the number if there is o
 
 ## Open items
 
-- **For you:**
-  - review golden case b07 (the bot takes details when a visitor asks for an exception)
-  - decide whether golden answers should mark "must include" vs "nice to have" facts
 - **Phase 4:**
-  - money questions sometimes trigger handoffs
+  - split the answer key ("must include" vs "nice to have") and re-run
+  - fix "The owner will follow up" after a blocked handoff; log every unknown
   - a `rate_limits` cleanup job
   - repeat-run evals before calling a score change real
   - measure latency in production
-  - test the dashboard login end to end
