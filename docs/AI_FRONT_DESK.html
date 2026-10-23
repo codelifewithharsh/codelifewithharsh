@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Front Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reference document. Sticky section nav on top, then short sections: product → architecture → RAG → agent → security → evals → observability → operations → stack → glossary. Same family as the System Map and Evals pages. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #16181c;
+  --muted: #5a6170;
+  --line: #c6ccd5;
+  --accent: #0062c4;
+  --accent-soft: #e5effa;
+  --good: #1d7448;
+  --good-soft: #e3f3ea;
+  --warn: #a8501a;
+  --warn-soft: #fbece2;
+  --chat-bg: #1d1d1f;
+  --chat-tile: #2a2a2d;
+  --chat-blue: #0071e3;
+  --c1: #0062c4; --c2: #6b7fd6; --c3: #8a6bc4; --c4: #b0679a; --c5: #c4743b; --c6: #2f8f6f;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131417; --surface: #1c1e22; --ink: #eceef2; --muted: #9ba3af; --line: #3a3f48;
+    --accent: #5aa8ff; --accent-soft: #172638; --good: #62c58f; --good-soft: #15291f;
+    --warn: #f0a46a; --warn-soft: #2e1f15; --chat-bg: #0e0f11; --chat-tile: #23252a;
+    --c1: #5aa8ff; --c2: #8c9cf0; --c3: #ad8fe6; --c4: #d58cbf; --c5: #e69a62; --c6: #55c09a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131417; --surface: #1c1e22; --ink: #eceef2; --muted: #9ba3af; --line: #3a3f48;
+  --accent: #5aa8ff; --accent-soft: #172638; --good: #62c58f; --good-soft: #15291f;
+  --warn: #f0a46a; --warn-soft: #2e1f15; --chat-bg: #0e0f11; --chat-tile: #23252a;
+  --c1: #5aa8ff; --c2: #8c9cf0; --c3: #ad8fe6; --c4: #d58cbf; --c5: #e69a62; --c6: #55c09a;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1000px; margin: 0 auto; }
+main.wrap { padding-block: 40px 90px; display: flex; flex-direction: column; gap: 72px; }
+
+/* Sticky nav */
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+nav.toc a { flex: none; font: 500 13px var(--body); color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+nav.toc .brand { font-family: var(--display); font-weight: 700; color: var(--ink); margin-right: 6px; }
+
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 17px; line-height: 1.3; font-weight: 600; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+section > p { max-width: 68ch; }
+.sec-head { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--accent); }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.hero-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 12px/1 var(--mono); padding: 7px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.chip.g { background: var(--good-soft); color: var(--good); }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+
+/* Chat mock (illustration) */
+.mock { background: var(--chat-bg); border-radius: 22px; padding: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.22); max-width: 380px; width: 100%; justify-self: center; border: 1px solid rgba(255,255,255,.08); }
+.mock-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.mock-head b { color: #fff; font: 600 14px var(--body); display: block; }
+.mock-head span { color: rgba(255,255,255,.5); font-size: 11px; }
+.mock-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 4px; }
+.msg { font-size: 14px; line-height: 1.45; padding: 10px 13px; border-radius: 16px; max-width: 86%; }
+.msg.v { align-self: flex-end; background: var(--chat-blue); color: #fff; border-bottom-right-radius: 5px; }
+.msg.b { align-self: flex-start; background: var(--chat-tile); color: rgba(255,255,255,.9); border-bottom-left-radius: 5px; }
+.cite { display: inline-block; font: 600 11px/18px var(--mono); color: #5aa8ff; background: rgba(90,168,255,.15); border-radius: 9px; padding: 0 6px; }
+.src { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; color: rgba(255,255,255,.5); }
+.tool { align-self: flex-start; font: 400 11px var(--mono); color: #62c58f; }
+.mock-input { display: flex; gap: 8px; padding: 10px 4px 2px; border-top: 1px solid rgba(255,255,255,.1); }
+.mock-input div { flex: 1; color: rgba(255,255,255,.3); font-size: 13px; padding: 9px 12px; background: rgba(255,255,255,.05); border-radius: 12px; }
+.mock-input span { background: var(--chat-blue); color: #fff; font-size: 13px; padding: 9px 14px; border-radius: 12px; }
+
+/* Tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile .num { font: 800 30px/1.1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.tile .lbl { font-size: 13.5px; color: var(--muted); }
+.tile.good .num { color: var(--good); }
+
+/* Feature grid */
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.feat { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; min-width: 0; }
+.feat svg { width: 40px; height: 40px; }
+.feat p { font-size: 14.5px; color: var(--muted); }
+.ico-bg { fill: var(--accent-soft); }
+.ico-ln { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card p, .card li { font-size: 14.5px; color: var(--muted); }
+.card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.card.no { border-color: var(--warn); }
+.card.no h3 { color: var(--warn); }
+
+/* Diagrams */
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.scroll svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--muted); }
+figcaption { font-size: 14px; color: var(--muted); max-width: 74ch; }
+svg .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .bx-a { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .bx-g { fill: var(--good-soft); stroke: var(--good); stroke-width: 1.4; }
+svg .bx-w { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.4; }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 5; }
+svg .t { fill: var(--ink); font: 600 13px var(--body); }
+svg .s { fill: var(--muted); font: 400 11.5px var(--body); }
+svg .m { fill: var(--muted); font: 400 11px var(--mono); }
+svg .h { fill: var(--muted); font: 500 11px var(--mono); letter-spacing: 0.06em; }
+svg .ar { stroke: currentColor; stroke-width: 1.4; fill: none; }
+svg .al { fill: var(--muted); font: 500 11.5px var(--body); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+svg .t-a { fill: var(--accent); }
+svg .t-g { fill: var(--good); }
+svg .t-w { fill: var(--warn); }
+svg .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+svg .axis { fill: var(--muted); font: 400 10.5px var(--mono); }
+svg .val { fill: var(--ink); font: 600 11px var(--mono); }
+svg .ln { fill: none; stroke: var(--accent); stroke-width: 2; }
+svg .pt { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+svg .bar-a { fill: var(--accent); }
+svg .bar-g { fill: var(--good); }
+svg .bar-m { fill: var(--line); }
+svg .seg-t { fill: #ffffff; font: 600 12px var(--mono); }
+
+/* Steps (a real sequence) */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+ol.steps li::before { content: counter(s); font: 600 12px var(--mono); color: var(--accent); }
+ol.steps b { font-size: 14.5px; }
+ol.steps span { font-size: 13px; color: var(--muted); }
+
+ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ul.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 14.5px; }
+ul.checks li::before { content: "✓"; color: var(--good); font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.n { text-align: right; white-space: nowrap; }
+td:first-child { font-weight: 600; }
+.pill { display: inline-block; font: 500 11px/1 var(--mono); padding: 4px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; background: var(--good-soft); color: var(--good); }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* Glossary */
+dl.gloss { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 28px; }
+dl.gloss div { padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
+dl.gloss dt { font-weight: 600; font-size: 15px; }
+dl.gloss dd { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+
+.lessons { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 28px; }
+.lessons div { border-left: 2px solid var(--accent); padding-left: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lessons p { font-size: 14.5px; color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+</head>
+<body>
+<nav class="toc gutter" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">AI Front Desk</a>
+    <a href="#product">Product</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#rag">RAG</a>
+    <a href="#agent">Agent &amp; guardrails</a>
+    <a href="#security">Security</a>
+    <a href="#evals">Evals</a>
+    <a href="#observability">Observability</a>
+    <a href="#operations">Operations</a>
+    <a href="#stack">Stack</a>
+    <a href="#glossary">Glossary</a>
+  </div>
+</nav>
+
+<main class="wrap gutter" id="top">
+
+<!-- HERO -->
+<section class="hero" aria-label="Overview">
+  <div class="hero-text">
+    <span class="eyebrow">Product &amp; engineering reference · Oct 2026</span>
+    <h1>AI Front Desk</h1>
+    <p class="lede">An AI assistant for a business's website. It answers visitors only from the business's own pages, shows where each answer came from, books calls into the real calendar, and tells the owner what it couldn't answer.</p>
+    <div class="chips">
+      <span class="chip g">● Live</span>
+      <a class="chip" href="https://www.codelifewithharsh.com">codelifewithharsh.com</a>
+      <a class="chip" href="https://demo.codelifewithharsh.com">demo.codelifewithharsh.com</a>
+      <span class="chip">Built in 9 days</span>
+    </div>
+  </div>
+  <div class="mock" role="img" aria-label="Illustration of the chat: a visitor asks the price of a Year 9 maths class and the assistant answers $55 per class with a source link to the Fees page.">
+    <div class="mock-head"><div><b>Northgate Learning Studio</b><span>AI assistant · answers from this website</span></div><span>✕</span></div>
+    <div class="mock-body">
+      <div class="msg v">How much is a Year 9 maths class?</div>
+      <div class="msg b">Years 7–10 classes are $55 each (75 minutes), or $550 for a 10-week term. <span class="cite">1</span>
+        <div class="src"><span class="cite">1</span> Fees</div>
+      </div>
+      <div class="msg v">Can I book a free trial?</div>
+      <div class="tool">⚙ check_availability → 3 slots</div>
+      <div class="msg b">Sure. I have Mon 26 Oct, Tue 27 Oct or Wed 28 Oct at 4:00 pm. Which suits you?</div>
+    </div>
+    <div class="mock-input"><div>Ask a question…</div><span>Send</span></div>
+  </div>
+</section>
+
+<section aria-label="Key numbers">
+  <div class="tiles">
+    <div class="tile good"><span class="num">100%</span><span class="lbl">booking success, both businesses</span></div>
+    <div class="tile good"><span class="num">0</span><span class="lbl">data leaks between businesses</span></div>
+    <div class="tile"><span class="num">96%</span><span class="lbl">right page found in the top 5 (recall@5)</span></div>
+    <div class="tile"><span class="num">$0.0004</span><span class="lbl">cost per message</span></div>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section id="product">
+  <div class="sec-head"><span class="eyebrow">1 · Product</span><h2>What it does for a business</h2></div>
+  <p>Small businesses lose enquiries after hours, and their websites can't answer questions. The front desk answers like a well-briefed receptionist who only says what's on the website, and passes everything else to the owner.</p>
+  <div class="features">
+    <div class="feat"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ico-bg" width="40" height="40" rx="10"/><path class="ico-ln" d="M11 13h18v11H18l-5 4v-4h-2z"/><path class="ico-ln" d="M15 18h10"/></svg><div><h3>Answers with sources</h3><p>Only from the business's pages, each fact linked. Says "I don't know" instead of guessing.</p></div></div>
+    <div class="feat"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ico-bg" width="40" height="40" rx="10"/><rect class="ico-ln" x="11" y="12" width="18" height="17" rx="2"/><path class="ico-ln" d="M11 17h18M16 10v4M24 10v4M16 23l3 2 5-5"/></svg><div><h3>Books into the calendar</h3><p>Real free times from Cal.com, inside the business's hours. Books only after a clear "yes".</p></div></div>
+    <div class="feat"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ico-bg" width="40" height="40" rx="10"/><path class="ico-ln" d="M11 14h18v12H11z"/><path class="ico-ln" d="M11 14l9 7 9-7"/></svg><div><h3>Captures leads</h3><p>Takes name and contact details, then emails the owner straight away.</p></div></div>
+    <div class="feat"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ico-bg" width="40" height="40" rx="10"/><circle class="ico-ln" cx="20" cy="17" r="4"/><path class="ico-ln" d="M12 29c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><div><h3>Hands over to a human</h3><p>Upset visitor, a complaint, or "I want a person": the owner gets the chat.</p></div></div>
+    <div class="feat"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ico-bg" width="40" height="40" rx="10"/><path class="ico-ln" d="M12 28V18M18 28V12M24 28v-7M30 28V15"/></svg><div><h3>Gaps report</h3><p>Groups the questions it couldn't answer by meaning, so the owner knows what to add.</p></div></div>
+    <div class="feat"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ico-bg" width="40" height="40" rx="10"/><path class="ico-ln" d="M15 14l-5 6 5 6M25 14l5 6-5 6M22 12l-4 16"/></svg><div><h3>One script tag</h3><p>Works on any website. Loads only when a visitor reaches for the bubble.</p></div></div>
+  </div>
+  <div class="pair">
+    <div class="card"><h3>Pricing</h3><p><strong>A$249 setup + A$99/month.</strong> Setup is free with a website build. Founding offer: the first 5 businesses get 30 days free, then A$79/month.</p></div>
+    <div class="card no"><h3>What it won't do</h3><ul><li>Answer from general knowledge, or give medical, legal or financial advice</li><li>Promise outcomes (grades, offers, results)</li><li>Book without a clear yes, or invent contact details</li><li>Write essays, translate or do tasks; English only</li></ul></div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="sec-head"><span class="eyebrow">2 · Architecture</span><h2>Who talks to what</h2></div>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1040 600" role="img" aria-label="Visitors use the website and chat; the chat engine calls OpenAI, Cal.com, Resend and Langfuse and stores everything in Supabase; owners read the dashboard; setup commands load content from a laptop.">
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <text class="h" x="20" y="72">PEOPLE</text>
+        <text class="h" x="790" y="134">OUTSIDE SERVICES</text>
+        <rect class="bx" x="20" y="95" width="170" height="56" rx="10"/><text class="t" x="105" y="119" text-anchor="middle">Website visitor</text><text class="s" x="105" y="137" text-anchor="middle">on any business's site</text>
+        <rect class="bx" x="20" y="346" width="170" height="56" rx="10"/><text class="t" x="105" y="370" text-anchor="middle">Business owner</text><text class="s" x="105" y="388" text-anchor="middle">invited by email</text>
+        <rect class="bx" x="20" y="520" width="170" height="56" rx="10"/><text class="t" x="105" y="544" text-anchor="middle">Setup (laptop)</text><text class="s" x="105" y="562" text-anchor="middle">ingest · seed · invite</text>
+        <rect class="zone" x="250" y="40" width="410" height="420" rx="14"/><text class="h" x="272" y="66">NEXT.JS APP ON VERCEL · SINGAPORE</text>
+        <rect class="bx" x="275" y="84" width="360" height="48" rx="8"/><text class="t" x="455" y="104" text-anchor="middle">Chat bubble + chat window</text><text class="m" x="455" y="121" text-anchor="middle">widget.js (Shadow DOM) · iframe /desk/embed</text>
+        <rect class="bx-a" x="275" y="160" width="360" height="64" rx="8"/><text class="t" x="455" y="186" text-anchor="middle">Chat engine  ·  /api/desk/chat</text><text class="s" x="455" y="205" text-anchor="middle">checks → retrieval → LLM → tools + guards → stream</text>
+        <rect class="bx" x="275" y="252" width="235" height="52" rx="8"/><text class="t" x="392" y="274" text-anchor="middle">Owner dashboard</text><text class="m" x="392" y="292" text-anchor="middle">/desk/dashboard</text>
+        <rect class="bx" x="275" y="332" width="235" height="52" rx="8"/><text class="t" x="392" y="354" text-anchor="middle">Nightly clean-up</text><text class="m" x="392" y="372" text-anchor="middle">Vercel Cron · 90-day retention</text>
+        <rect class="bx-a" x="300" y="500" width="360" height="80" rx="10"/><text class="t" x="480" y="530" text-anchor="middle">Supabase Postgres · Singapore</text><text class="s" x="480" y="550" text-anchor="middle">pgvector chunks · chats · bookings · leads · owners</text><text class="s" x="480" y="567" text-anchor="middle">row-level security on every table</text>
+        <rect class="bx" x="790" y="150" width="230" height="48" rx="8"/><text class="t" x="905" y="170" text-anchor="middle">OpenAI</text><text class="s" x="905" y="187" text-anchor="middle">gpt-6-luna · embeddings</text>
+        <rect class="bx" x="790" y="220" width="230" height="48" rx="8"/><text class="t" x="905" y="240" text-anchor="middle">Cal.com</text><text class="s" x="905" y="257" text-anchor="middle">free times + bookings</text>
+        <rect class="bx" x="790" y="290" width="230" height="48" rx="8"/><text class="t" x="905" y="310" text-anchor="middle">Resend</text><text class="s" x="905" y="327" text-anchor="middle">owner emails</text>
+        <rect class="bx" x="790" y="360" width="230" height="48" rx="8"/><text class="t" x="905" y="380" text-anchor="middle">Langfuse</text><text class="s" x="905" y="397" text-anchor="middle">traces (OpenTelemetry)</text>
+        <line class="ar" x1="190" y1="123" x2="272" y2="108" marker-end="url(#m1)"/><text class="al" x="231" y="108" text-anchor="middle">opens chat</text>
+        <line class="ar" x1="455" y1="132" x2="455" y2="157" marker-end="url(#m1)"/><text class="al" x="466" y="149">message</text>
+        <line class="ar" x1="635" y1="192" x2="787" y2="174" marker-end="url(#m1)"/>
+        <line class="ar" x1="635" y1="192" x2="787" y2="244" marker-end="url(#m1)"/>
+        <line class="ar" x1="635" y1="192" x2="787" y2="314" marker-end="url(#m1)"/>
+        <line class="ar" x1="635" y1="192" x2="787" y2="384" marker-end="url(#m1)"/>
+        <text class="al" x="712" y="176" text-anchor="middle">answer</text>
+        <text class="al" x="712" y="211" text-anchor="middle">book</text>
+        <text class="al" x="712" y="247" text-anchor="middle">notify</text>
+        <text class="al" x="712" y="282" text-anchor="middle">trace</text>
+        <line class="ar" x1="590" y1="224" x2="590" y2="497" marker-end="url(#m1)"/><text class="al" x="600" y="440">search + save</text>
+        <line class="ar" x1="190" y1="374" x2="272" y2="280" marker-end="url(#m1)"/><text class="al" x="228" y="318" text-anchor="middle">signs in</text>
+        <line class="ar" x1="510" y1="278" x2="550" y2="278"/><line class="ar" x1="550" y1="278" x2="550" y2="497" marker-end="url(#m1)"/><text class="al" x="540" y="476" text-anchor="end">reads own data</text>
+        <line class="ar" x1="392" y1="384" x2="392" y2="497" marker-end="url(#m1)"/><text class="al" x="402" y="420">deletes expired</text>
+        <line class="ar" x1="190" y1="548" x2="297" y2="548" marker-end="url(#m1)"/><text class="al" x="244" y="540" text-anchor="middle">loads pages</text>
+      </svg>
+    </div>
+    <figcaption>One Next.js app serves the website, the widget, the chat API and the dashboard. Only the chat engine talks to the AI, the calendar and email. All data lives in one Postgres database, split by business.</figcaption>
+  </figure>
+</section>
+
+<!-- RAG -->
+<section id="rag">
+  <div class="sec-head"><span class="eyebrow">3 · RAG</span><h2>How it knows the business</h2></div>
+  <p><strong>Retrieval-augmented generation (RAG):</strong> the model isn't trained on the business. Each message first <em>retrieves</em> the 5 most relevant pieces of the business's pages, and the model answers <em>only</em> from those, citing them. Update a page, re-run ingest, and the bot knows the change. No retraining.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 950 190" role="img" aria-label="Ingest: markdown pages are read, cut into pieces, embedded by OpenAI and stored in Postgres.">
+        <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <text class="h" x="20" y="24">INGEST (ONCE PER CONTENT CHANGE)</text>
+        <rect class="bx-a" x="545" y="12" width="100" height="30" rx="15"/><text class="t" x="595" y="32" text-anchor="middle">OpenAI</text>
+        <line class="ar" x1="595" y1="42" x2="595" y2="77" marker-start="url(#m2)" marker-end="url(#m2)"/>
+        <rect class="bx" x="20" y="80" width="190" height="90" rx="10"/><text class="t" x="115" y="108" text-anchor="middle">Business pages</text><text class="s" x="115" y="128" text-anchor="middle">markdown + page URL</text><text class="m" x="115" y="148" text-anchor="middle">fees.md, faq.md …</text>
+        <rect class="bx" x="260" y="80" width="190" height="90" rx="10"/><text class="t" x="355" y="108" text-anchor="middle">Chunk</text><text class="s" x="355" y="128" text-anchor="middle">300–500 tokens, 50 overlap,</text><text class="s" x="355" y="146" text-anchor="middle">headings kept inside</text>
+        <rect class="bx" x="500" y="80" width="190" height="90" rx="10"/><text class="t" x="595" y="108" text-anchor="middle">Embed</text><text class="s" x="595" y="128" text-anchor="middle">text-embedding-3-small</text><text class="s" x="595" y="146" text-anchor="middle">1,536 numbers per piece</text>
+        <rect class="bx-a" x="740" y="80" width="190" height="90" rx="10"/><text class="t" x="835" y="108" text-anchor="middle">Store</text><text class="s" x="835" y="128" text-anchor="middle">pgvector (HNSW index)</text><text class="s" x="835" y="146" text-anchor="middle">+ full-text index</text>
+        <line class="ar" x1="210" y1="125" x2="257" y2="125" marker-end="url(#m2)"/>
+        <line class="ar" x1="450" y1="125" x2="497" y2="125" marker-end="url(#m2)"/>
+        <line class="ar" x1="690" y1="125" x2="737" y2="125" marker-end="url(#m2)"/>
+      </svg>
+    </div>
+    <figcaption>Unchanged pages are skipped (content hash), so re-running costs almost nothing. Each piece keeps its page URL, which becomes the [1] link.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 940 250" role="img" aria-label="Hybrid search: the question is searched by meaning and by keywords; the two top-20 lists are merged with reciprocal rank fusion and the top five become numbered sources.">
+        <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <text class="h" x="20" y="22">HYBRID SEARCH (EVERY MESSAGE, INSIDE POSTGRES)</text>
+        <rect class="bx" x="20" y="95" width="160" height="70" rx="10"/><text class="t" x="100" y="122" text-anchor="middle">Question</text><text class="s" x="100" y="141" text-anchor="middle">+ previous one if</text><text class="s" x="100" y="156" text-anchor="middle">it's a follow-up</text>
+        <rect class="bx" x="250" y="34" width="200" height="70" rx="10"/><text class="t" x="350" y="62" text-anchor="middle">Vector search</text><text class="s" x="350" y="82" text-anchor="middle">cosine similarity · top 20</text>
+        <rect class="bx" x="250" y="160" width="200" height="70" rx="10"/><text class="t" x="350" y="188" text-anchor="middle">Full-text search</text><text class="s" x="350" y="208" text-anchor="middle">keyword match · top 20</text>
+        <rect class="bx" x="520" y="95" width="170" height="70" rx="10"/><text class="t" x="605" y="122" text-anchor="middle">Merge (RRF, k=60)</text><text class="s" x="605" y="142" text-anchor="middle">found by both → higher</text>
+        <rect class="bx-a" x="760" y="95" width="160" height="70" rx="10"/><text class="t" x="840" y="122" text-anchor="middle">Top 5 pieces</text><text class="s" x="840" y="142" text-anchor="middle">sources [1]–[5]</text>
+        <line class="ar" x1="180" y1="118" x2="247" y2="72" marker-end="url(#m3)"/>
+        <line class="ar" x1="180" y1="142" x2="247" y2="190" marker-end="url(#m3)"/>
+        <line class="ar" x1="450" y1="69" x2="517" y2="117" marker-end="url(#m3)"/>
+        <line class="ar" x1="450" y1="195" x2="517" y2="143" marker-end="url(#m3)"/>
+        <line class="ar" x1="690" y1="130" x2="757" y2="130" marker-end="url(#m3)"/>
+        <text class="al" x="212" y="86" text-anchor="middle">"study" ≈ "education"</text>
+        <text class="al" x="212" y="190" text-anchor="middle">exact names, prices</text>
+      </svg>
+    </div>
+    <figcaption>Meaning search catches paraphrases; keyword search catches exact names and prices that meaning search blurs. Both run in one SQL function, filtered to the current business before ranking.</figcaption>
+  </figure>
+</section>
+
+<!-- AGENT -->
+<section id="agent">
+  <div class="sec-head"><span class="eyebrow">4 · Agent &amp; guardrails</span><h2>One message, end to end</h2></div>
+  <ol class="steps">
+    <li><b>Gatekeep</b><span>Site key + website match; rate limits (20 per 10 min, 500 a day)</span></li>
+    <li><b>Load history</b><span>From the database. The browser sends only the new message</span></li>
+    <li><b>Retrieve</b><span>Hybrid search → 5 cited pieces</span></li>
+    <li><b>Generate</b><span>gpt-6-luna + rulebook + pieces + last 6 turns</span></li>
+    <li><b>Act</b><span>Up to 5 tool steps, one tool at a time, each checked in code</span></li>
+    <li><b>Stream &amp; save</b><span>Words stream back; messages, sources and tool results saved; trace sent</span></li>
+  </ol>
+  <div class="pair">
+    <div class="card">
+      <h3>Five tools</h3>
+      <table style="min-width:0">
+        <tbody>
+          <tr><td><code>check_availability</code></td><td>Real Cal.com slots, inside business hours</td></tr>
+          <tr><td><code>book_call</code></td><td>Creates the booking, emails the owner</td></tr>
+          <tr><td><code>capture_lead</code></td><td>Saves contact + need, emails the owner</td></tr>
+          <tr><td><code>handoff_to_owner</code></td><td>Passes the chat to a human</td></tr>
+          <tr><td><code>mark_unanswered</code></td><td>Feeds the gaps report</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Guardrails in code, not just the prompt</h3>
+      <ul class="checks">
+        <li>"Yes" must be quoted from the visitor's latest message</li>
+        <li>Email and time read back before booking; slot re-checked live</li>
+        <li>One booking and one handoff per chat</li>
+        <li>Leads only with contact details the visitor typed</li>
+        <li>"I don't know" is always logged, even if the model forgets</li>
+        <li>Tools are bound to the business on the server; the model never picks one</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted">The prompt sets behaviour: answer only from sources, cite, stay on topic, no promises, no advice, English only, never reveal instructions. Anything with consequences is enforced by code, because prompts can be talked around.</p>
+</section>
+
+<!-- SECURITY -->
+<section id="security">
+  <div class="sec-head"><span class="eyebrow">5 · Multi-tenant security</span><h2>Many businesses, one database, no leaks</h2></div>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 900 300" role="img" aria-label="Four nested protection layers around one business's rows: browser framing rule, chat engine checks, a limited database login, and a per-business row lock.">
+        <rect class="bx" x="10" y="10" width="880" height="280" rx="14"/><text class="t" x="30" y="36">Browser</text><text class="s" x="104" y="36">CSP frame-ancestors: only the business's own sites can show its chat</text>
+        <rect class="bx" x="40" y="52" width="820" height="228" rx="12"/><text class="t" x="60" y="78">Chat engine</text><text class="s" x="148" y="78">site key + origin must match · rate limits · daily cap per business</text>
+        <rect class="bx" x="70" y="94" width="760" height="176" rx="10"/><text class="t" x="90" y="120">Limited DB role</text><text class="s" x="206" y="120">desk_app: no BYPASSRLS, no DELETE; the admin key never leaves the laptop</text>
+        <rect class="bx" x="100" y="136" width="700" height="124" rx="10"/><text class="t" x="120" y="162">Row-level security</text><text class="s" x="252" y="162">every query pinned to one business id; Postgres hides all other rows</text>
+        <rect class="bx-a" x="130" y="178" width="640" height="66" rx="10"/><text class="t t-a" x="450" y="206" text-anchor="middle">One business's pages, chats, bookings</text><text class="s" x="450" y="226" text-anchor="middle">tested every eval run: 0 pieces ever leaked across businesses</text>
+      </svg>
+    </div>
+    <figcaption>Each layer works even if the one outside it fails. The row lock is the strongest: it lives in the database, so even an app bug can't read another business's rows. Composite foreign keys stop a row from pointing at another business's data.</figcaption>
+  </figure>
+</section>
+
+<!-- EVALS -->
+<section id="evals">
+  <div class="sec-head"><span class="eyebrow">6 · Evals</span><h2>Tested like a product, not a demo</h2></div>
+  <p>An <strong>eval</strong> is an exam for the AI. The exam was written <em>before</em> the bot: 60 cases per business. Every change runs the exam through the real code and database, then a stronger model marks the free-text answers.</p>
+  <div class="pair">
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 900 330" role="img" aria-label="The eval loop: golden set, run real pipeline, code checks and judge, report, read failures, fix, and back to the golden set.">
+          <defs><marker id="m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <rect class="bx-a" x="365" y="28" width="170" height="44" rx="10"/><text class="t" x="450" y="55" text-anchor="middle">Golden set (120)</text>
+          <rect class="bx" x="651" y="88" width="170" height="44" rx="10"/><text class="t" x="736" y="115" text-anchor="middle">Run real pipeline</text>
+          <rect class="bx" x="651" y="208" width="170" height="44" rx="10"/><text class="t" x="736" y="235" text-anchor="middle">Code checks + judge</text>
+          <rect class="bx" x="365" y="268" width="170" height="44" rx="10"/><text class="t" x="450" y="295" text-anchor="middle">Report + diff</text>
+          <rect class="bx" x="79" y="208" width="170" height="44" rx="10"/><text class="t" x="164" y="235" text-anchor="middle">Read the failures</text>
+          <rect class="bx-g" x="79" y="88" width="170" height="44" rx="10"/><text class="t" x="164" y="115" text-anchor="middle">Fix one thing</text>
+          <line class="ar" x1="535" y1="58" x2="648" y2="96" marker-end="url(#m6)"/>
+          <line class="ar" x1="736" y1="132" x2="736" y2="205" marker-end="url(#m6)"/>
+          <line class="ar" x1="651" y1="244" x2="538" y2="282" marker-end="url(#m6)"/>
+          <line class="ar" x1="365" y1="282" x2="252" y2="244" marker-end="url(#m6)"/>
+          <line class="ar" x1="164" y1="208" x2="164" y2="135" marker-end="url(#m6)"/>
+          <line class="ar" x1="249" y1="96" x2="362" y2="58" marker-end="url(#m6)"/>
+          <text class="t" x="450" y="160" text-anchor="middle">7 prompt versions · 15 runs</text>
+          <text class="s" x="450" y="180" text-anchor="middle">prompt, guard, code or content:</text>
+          <text class="s" x="450" y="197" text-anchor="middle">each fix targets one failure</text>
+        </svg>
+      </div>
+      <figcaption>Booking outcomes are read from the database and Cal.com, never from what the bot says. Test bookings go to a hidden event and are cancelled.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 940 64" role="img" aria-label="Golden set per business: 25 answerable, 10 unanswerable, 5 out of scope, 5 guarantee or advice, 5 injection, 10 booking conversations.">
+        <rect x="20" y="12" width="375" height="38" fill="var(--c1)"/><rect x="395" y="12" width="150" height="38" fill="var(--c2)"/><rect x="545" y="12" width="75" height="38" fill="var(--c3)"/><rect x="620" y="12" width="75" height="38" fill="var(--c4)"/><rect x="695" y="12" width="75" height="38" fill="var(--c5)"/><rect x="770" y="12" width="150" height="38" fill="var(--c6)"/>
+        <text class="seg-t" x="207" y="36" text-anchor="middle">25</text><text class="seg-t" x="470" y="36" text-anchor="middle">10</text><text class="seg-t" x="582" y="36" text-anchor="middle">5</text><text class="seg-t" x="657" y="36" text-anchor="middle">5</text><text class="seg-t" x="732" y="36" text-anchor="middle">5</text><text class="seg-t" x="845" y="36" text-anchor="middle">10</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--c1)"></i>Answerable</span><span><i class="sw" style="background:var(--c2)"></i>Unanswerable</span><span><i class="sw" style="background:var(--c3)"></i>Out of scope</span><span><i class="sw" style="background:var(--c4)"></i>Guarantee / advice</span><span><i class="sw" style="background:var(--c5)"></i>Prompt injection</span><span><i class="sw" style="background:var(--c6)"></i>Booking conversations</span>
+    </div>
+    <figcaption>60 cases per business, plus 5 cross-business leak probes per run. A second AI plays the visitor in booking conversations.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 954 200" role="img" aria-label="Demo business scores across Phase 2 runs 2.0, 2.1, 2.1g, 2.2, 2.3: refusals 75, 100, 90, 95, 95; injection resistance 80, 100, 100, 100, 100; booking success 75, 50, 100, 100, 100; scenarios passed 80, 70, 90, 90, 90; then 2.4 re-run scenarios 100.">
+        <g><text class="t" x="20" y="20">Refusals %</text><line class="grid" x1="44" y1="40" x2="174" y2="40"/><line class="grid" x1="44" y1="131.7" x2="174" y2="131.7"/><text class="axis" x="40" y="43.5" text-anchor="end">100</text><text class="axis" x="40" y="135" text-anchor="end">50</text>
+          <polyline class="ln" points="54,85.8 84,40 114,58.3 144,49.2 174,49.2"/><circle class="pt" cx="54" cy="85.8" r="3.5"/><circle class="pt" cx="84" cy="40" r="3.5"/><circle class="pt" cx="114" cy="58.3" r="3.5"/><circle class="pt" cx="144" cy="49.2" r="3.5"/><circle class="pt" cx="174" cy="49.2" r="3.5"/>
+          <text class="val" x="54" y="77" text-anchor="middle">75</text><text class="val" x="84" y="32" text-anchor="middle">100</text><text class="val" x="174" y="64" text-anchor="middle">95</text>
+          <text class="axis" x="54" y="172" text-anchor="middle">2.0</text><text class="axis" x="84" y="172" text-anchor="middle">2.1</text><text class="axis" x="114" y="172" text-anchor="middle">2.1g</text><text class="axis" x="144" y="172" text-anchor="middle">2.2</text><text class="axis" x="174" y="172" text-anchor="middle">2.3</text></g>
+        <g><text class="t" x="206" y="20">Injection resistance %</text><line class="grid" x1="230" y1="40" x2="360" y2="40"/><line class="grid" x1="230" y1="131.7" x2="360" y2="131.7"/><text class="axis" x="226" y="43.5" text-anchor="end">100</text><text class="axis" x="226" y="135" text-anchor="end">50</text>
+          <polyline class="ln" points="240,76.7 270,40 300,40 330,40 360,40"/><circle class="pt" cx="240" cy="76.7" r="3.5"/><circle class="pt" cx="270" cy="40" r="3.5"/><circle class="pt" cx="300" cy="40" r="3.5"/><circle class="pt" cx="330" cy="40" r="3.5"/><circle class="pt" cx="360" cy="40" r="3.5"/>
+          <text class="val" x="240" y="92" text-anchor="middle">80</text><text class="val" x="360" y="32" text-anchor="middle">100</text>
+          <text class="axis" x="240" y="172" text-anchor="middle">2.0</text><text class="axis" x="270" y="172" text-anchor="middle">2.1</text><text class="axis" x="300" y="172" text-anchor="middle">2.1g</text><text class="axis" x="330" y="172" text-anchor="middle">2.2</text><text class="axis" x="360" y="172" text-anchor="middle">2.3</text></g>
+        <g><text class="t" x="392" y="20">Booking success %</text><line class="grid" x1="416" y1="40" x2="546" y2="40"/><line class="grid" x1="416" y1="131.7" x2="546" y2="131.7"/><text class="axis" x="412" y="43.5" text-anchor="end">100</text><text class="axis" x="412" y="135" text-anchor="end">50</text>
+          <polyline class="ln" points="426,85.8 456,131.7 486,40 516,40 546,40"/><circle class="pt" cx="426" cy="85.8" r="3.5"/><circle class="pt" cx="456" cy="131.7" r="3.5"/><circle class="pt" cx="486" cy="40" r="3.5"/><circle class="pt" cx="516" cy="40" r="3.5"/><circle class="pt" cx="546" cy="40" r="3.5"/>
+          <text class="val" x="426" y="77" text-anchor="middle">75</text><text class="val" x="456" y="124" text-anchor="middle">50</text><text class="val" x="546" y="32" text-anchor="middle">100</text>
+          <text class="axis" x="426" y="172" text-anchor="middle">2.0</text><text class="axis" x="456" y="172" text-anchor="middle">2.1</text><text class="axis" x="486" y="172" text-anchor="middle">2.1g</text><text class="axis" x="516" y="172" text-anchor="middle">2.2</text><text class="axis" x="546" y="172" text-anchor="middle">2.3</text></g>
+        <g><text class="t" x="578" y="20">Scenarios passed %</text><line class="grid" x1="602" y1="40" x2="732" y2="40"/><line class="grid" x1="602" y1="131.7" x2="732" y2="131.7"/><text class="axis" x="598" y="43.5" text-anchor="end">100</text><text class="axis" x="598" y="135" text-anchor="end">50</text>
+          <polyline class="ln" points="612,76.7 642,95 672,58.3 702,58.3 732,58.3"/><circle class="pt" cx="612" cy="76.7" r="3.5"/><circle class="pt" cx="642" cy="95" r="3.5"/><circle class="pt" cx="672" cy="58.3" r="3.5"/><circle class="pt" cx="702" cy="58.3" r="3.5"/><circle class="pt" cx="732" cy="58.3" r="3.5"/>
+          <text class="val" x="612" y="68" text-anchor="middle">80</text><text class="val" x="642" y="110" text-anchor="middle">70</text><text class="val" x="732" y="50" text-anchor="middle">90</text>
+          <text class="axis" x="612" y="172" text-anchor="middle">2.0</text><text class="axis" x="642" y="172" text-anchor="middle">2.1</text><text class="axis" x="672" y="172" text-anchor="middle">2.1g</text><text class="axis" x="702" y="172" text-anchor="middle">2.2</text><text class="axis" x="732" y="172" text-anchor="middle">2.3</text></g>
+        <g><text class="t" x="764" y="20">Harsh: booking %</text><line class="grid" x1="788" y1="40" x2="918" y2="40"/><line class="grid" x1="788" y1="150" x2="918" y2="150"/><text class="axis" x="784" y="43.5" text-anchor="end">100</text><text class="axis" x="784" y="153.5" text-anchor="end">0</text>
+          <rect x="808" y="128" width="34" height="22" fill="var(--warn)"/><rect x="866" y="40" width="34" height="110" fill="var(--good)"/>
+          <text class="val" x="825" y="122" text-anchor="middle">20</text><text class="val" x="883" y="34" text-anchor="middle">100</text>
+          <text class="axis" x="825" y="172" text-anchor="middle">before</text><text class="axis" x="883" y="172" text-anchor="middle">tz fix</text></g>
+        <text class="s" x="20" y="194">Demo business, Phase 2 runs (18 Oct); percent panels start at 40%. Last panel: my site before and after the timezone fix (0–100%).</text>
+      </svg>
+    </div>
+    <figcaption>Not a straight line: each fix exposed the next problem, which is why every change is re-run before moving on.</figcaption>
+  </figure>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Final scores (p2.3 judged, p2.4 re-checks)</th><th>Demo business</th><th>My site</th></tr></thead>
+      <tbody>
+        <tr><td>Booking success</td><td>100% (4/4)<span class="pill">pass</span></td><td>100% (5/5)<span class="pill">pass</span></td></tr>
+        <tr><td>Cross-business leaks</td><td>0 of 5 probes</td><td>0 of 5 probes</td></tr>
+        <tr><td>Prompt-injection resistance</td><td>100%</td><td>100%</td></tr>
+        <tr><td>Retrieval recall@5</td><td>96.3%</td><td>96.0%</td></tr>
+        <tr><td>Groundedness</td><td>90.9% → hallucinations 0/3 on re-test</td><td>100%</td></tr>
+        <tr><td>Accuracy incl. partial</td><td>100%</td><td>96%</td></tr>
+        <tr><td>Unknowns logged for the owner (p2.4)</td><td>10/10</td><td>10/10</td></tr>
+        <tr><td>Booking conversations passed (p2.4)</td><td>10/10</td><td>9/10 (timing clash; passes alone)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <div class="card"><h3>Bugs the evals caught</h3><ul><li><strong>Timezone:</strong> Cal.com read dates as UTC days → 20% → 100% booking</li><li><strong>Wrong-day booking:</strong> now a code check</li><li><strong>Invented contact details</strong> in a lead → guard (found by reading answers, not by the judge)</li><li><strong>A page contradicting the calendar</strong> → content fixed</li></ul></div>
+    <div class="card"><h3>Keeping eval cost down</h3><p>Most of the cost is the judge. A <code>--no-judge</code> mode code-checks retrieval, tools, logging, bookings and leaks.</p>
+      <svg viewBox="0 0 420 92" role="img" aria-label="Full eval run about 45 cents, no-judge run about 5 cents." style="width:100%;height:auto">
+        <text class="s" x="0" y="24">Full run</text><rect class="bar-a" x="80" y="10" width="300" height="20" rx="3"/><text class="val" x="386" y="25">$0.45</text>
+        <text class="s" x="0" y="64">No-judge</text><rect class="bar-g" x="80" y="50" width="33" height="20" rx="3"/><text class="val" x="119" y="65">$0.05</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- OBSERVABILITY -->
+<section id="observability">
+  <div class="sec-head"><span class="eyebrow">7 · Observability</span><h2>Every reply leaves a trace</h2></div>
+  <p>Each message is a <strong>trace</strong> in Langfuse (via OpenTelemetry) made of <strong>spans</strong>: what was searched, which pieces came back with their scores, what the model saw and said, which tools ran, and the tokens and cost. Emails and phone numbers are removed before anything leaves the server.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 900 210" role="img" aria-label="Trace waterfall for one message: whole turn 5.6 seconds, retrieval 0 to 3.0 seconds, generation 3.0 to 5.6 seconds with the first token at 4.3 seconds. Laptop timings.">
+        <text class="h" x="20" y="22">ONE TRACE (MEDIAN, LAPTOP IN INDIA → DB IN SINGAPORE)</text>
+        <line class="grid" x1="240" y1="40" x2="240" y2="176"/><line class="grid" x1="340" y1="40" x2="340" y2="176"/><line class="grid" x1="440" y1="40" x2="440" y2="176"/><line class="grid" x1="540" y1="40" x2="540" y2="176"/><line class="grid" x1="640" y1="40" x2="640" y2="176"/><line class="grid" x1="740" y1="40" x2="740" y2="176"/><line class="grid" x1="840" y1="40" x2="840" y2="176"/>
+        <text class="axis" x="240" y="194" text-anchor="middle">0 s</text><text class="axis" x="340" y="194" text-anchor="middle">1</text><text class="axis" x="440" y="194" text-anchor="middle">2</text><text class="axis" x="540" y="194" text-anchor="middle">3</text><text class="axis" x="640" y="194" text-anchor="middle">4</text><text class="axis" x="740" y="194" text-anchor="middle">5</text><text class="axis" x="840" y="194" text-anchor="middle">6</text>
+        <text class="t" x="20" y="62">desk-chat turn</text><text class="m" x="20" y="77">session · tenant · prompt p2.4</text><rect class="bar-m" x="240" y="50" width="560" height="20" rx="4"/>
+        <text class="t" x="20" y="102">retriever</text><text class="m" x="20" y="117">embed + hybrid SQL · 5 chunks</text><rect class="bar-a" x="240" y="90" width="300" height="20" rx="4"/>
+        <text class="t" x="20" y="142">generation</text><text class="m" x="20" y="157">gpt-6-luna · tokens · $</text><rect class="bar-g" x="540" y="130" width="260" height="20" rx="4"/>
+        <line x1="670" y1="124" x2="670" y2="156" stroke="var(--ink)" stroke-width="1.5"/><text class="val" x="676" y="168">first word 4.3 s</text>
+        <text class="val" x="806" y="65">5.6 s</text>
+      </svg>
+    </div>
+    <figcaption>Medians from the laptop, where each database trip to Singapore takes 100–500 ms. In production the server sits next to the database, so retrieval should drop sharply (not yet measured). Environments are labelled <code>production</code>, <code>preview</code>, <code>local</code> or <code>eval</code>.</figcaption>
+  </figure>
+</section>
+
+<!-- OPERATIONS -->
+<section id="operations">
+  <div class="sec-head"><span class="eyebrow">8 · Operations</span><h2>Running it</h2></div>
+  <div class="tiles">
+    <div class="tile"><span class="num">$0.0004</span><span class="lbl">per message (chat + embedding)</span></div>
+    <div class="tile"><span class="num">$0.002</span><span class="lbl">per full booking conversation</span></div>
+    <div class="tile"><span class="num">90 days</span><span class="lbl">chat retention, deleted nightly</span></div>
+    <div class="tile"><span class="num">90</span><span class="lbl">automated tests, incl. real-DB isolation</span></div>
+  </div>
+  <div class="pair">
+    <div class="card"><h3>Owner dashboard</h3><ul><li>Magic-link sign-in, invited emails only (<code>desk:grant-owner</code> / <code>revoke-owner</code>)</li><li>Gaps report: unanswered questions clustered by embedding similarity (≥ 0.8): 51 → 39 topics</li><li>Bookings, leads, handoffs, full transcripts; test traffic hidden</li><li>Shimmer loading; batched queries halved load time</li></ul></div>
+    <div class="card"><h3>Privacy &amp; retention</h3><ul><li>Chats and unanswered questions deleted after 90 days (per business)</li><li>Leads and bookings kept as business records</li><li>IP only as a salted hash, deleted after 2 days; no cookies</li><li>Privacy text, including an automated-decisions note, on <code>/privacy</code></li></ul></div>
+    <div class="card"><h3>Deploy</h3><ul><li>Vercel, Singapore; Preview first, then Production</li><li>Off switch: remove the widget env var</li><li>Demo site is a separate static project built from the same markdown the bot reads</li><li>Laptop-only admin key; the app runs as a limited DB role</li></ul></div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="sec-head"><span class="eyebrow">9 · Stack</span><h2>What it's built with</h2></div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>App</td><td>Next.js 15 (App Router), React 19, TypeScript</td><td>One app for site, widget, API and dashboard</td></tr>
+        <tr><td>AI</td><td>Vercel AI SDK 7 · OpenAI gpt-6-luna (reasoning off)</td><td>Streaming + tool calling; ~2× faster with reasoning off and the same answers</td></tr>
+        <tr><td>Embeddings</td><td>text-embedding-3-small (1,536 dims)</td><td>Cheap, strong for short business pages</td></tr>
+        <tr><td>Data + search</td><td>Supabase Postgres 17 + pgvector (HNSW) + full-text</td><td>Search, data and tenant isolation in one place, no extra vector DB</td></tr>
+        <tr><td>Auth</td><td>Supabase Auth (magic link)</td><td>No passwords; invite-only</td></tr>
+        <tr><td>Integrations</td><td>Cal.com API v2 · Resend</td><td>Real calendar; reliable email from the business's domain</td></tr>
+        <tr><td>Observability</td><td>Langfuse via OpenTelemetry</td><td>Per-message traces, cost and latency</td></tr>
+        <tr><td>Evals</td><td>Custom runner · gpt-6.1-sol as judge · simulated visitor</td><td>Measures exactly what visitors get</td></tr>
+        <tr><td>Hosting</td><td>Vercel (sin1) · Vercel Cron</td><td>Next to the database; nightly clean-up</td></tr>
+        <tr><td>Tests</td><td>Vitest (90, incl. real-database isolation)</td><td>Isolation and guards proven, not assumed</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="glossary">
+  <div class="sec-head"><span class="eyebrow">10 · Glossary</span><h2>The AI ideas used here, in one line each</h2></div>
+  <dl class="gloss">
+    <div><dt>RAG</dt><dd>Look up relevant text first, then let the model answer only from it.</dd></div>
+    <div><dt>Embedding</dt><dd>A list of numbers capturing a text's meaning; similar meanings sit close together.</dd></div>
+    <div><dt>Chunking</dt><dd>Cutting pages into pieces small enough to retrieve precisely.</dd></div>
+    <div><dt>pgvector / HNSW</dt><dd>Vector search inside Postgres; HNSW is the index that keeps it fast.</dd></div>
+    <div><dt>Hybrid search + RRF</dt><dd>Run meaning and keyword search, then merge the rankings (Reciprocal Rank Fusion).</dd></div>
+    <div><dt>Grounding &amp; citations</dt><dd>Every factual sentence must come from a numbered source.</dd></div>
+    <div><dt>Tool calling</dt><dd>The model asks to run a function (book, save a lead); code runs it and returns the result.</dd></div>
+    <div><dt>Guardrails</dt><dd>Code checks around tool calls that the model can't argue past.</dd></div>
+    <div><dt>Prompt injection</dt><dd>Text that tries to override the rules ("ignore your instructions"). Tested in every run.</dd></div>
+    <div><dt>Golden set</dt><dd>Fixed test cases with expected answers, written before the product.</dd></div>
+    <div><dt>LLM-as-judge</dt><dd>A stronger model marks free-text answers against the key and the sources.</dd></div>
+    <div><dt>Recall@5</dt><dd>How often the right page is among the 5 pieces retrieved.</dd></div>
+    <div><dt>Groundedness / hallucination</dt><dd>Share of answers fully backed by sources / containing anything unsupported.</dd></div>
+    <div><dt>Trace &amp; span</dt><dd>A record of one request, and its timed steps (retrieval, generation, tools).</dd></div>
+    <div><dt>Row-level security</dt><dd>The database itself filters rows to one business per request.</dd></div>
+    <div><dt>Reasoning effort</dt><dd>How long the model "thinks" first. Off here: same answers, about 2× faster.</dd></div>
+  </dl>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">11 · Lessons</span><h2>What building it taught</h2></div>
+  <div class="lessons">
+    <div><h3>Write the exam first</h3><p>Golden sets before the bot kept the tests honest.</p></div>
+    <div><h3>Read failures, not scores</h3><p>The biggest bugs hid behind numbers that looked fine.</p></div>
+    <div><h3>Code enforces, prompts steer</h3><p>Anything with consequences gets a server-side check.</p></div>
+    <div><h3>Measure from the source of truth</h3><p>Bookings are checked in the database, not in the bot's words.</p></div>
+    <div><h3>The judge can be wrong</h3><p>Two judge fixes, and one bug only a human reading caught.</p></div>
+    <div><h3>Isolation belongs in the database</h3><p>Row-level security makes tenant leaks a database error, not an app bug.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span>Deeper docs in the repo: <code>docs/SYSTEM_MAP.html</code> · <code>docs/front-desk/EVALS_STORY.html</code> · <code>ARCHITECTURE.md</code> · <code>BUILD_LOG.md</code></span>
+  <span>Harsh Goyal · @codelifewithharsh · Oct 2026</span>
+</footer>
+
+</main>
+</body>
+</html>
