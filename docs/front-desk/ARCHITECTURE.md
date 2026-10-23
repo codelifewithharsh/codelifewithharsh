@@ -187,6 +187,14 @@ Business site ──<script src=".../desk/widget.js?key=pk_…">──► bubble
 - `redact.ts` strips emails and phone numbers from inputs, outputs and metadata **before** anything leaves the server.
 - Tracing turns on only when Langfuse keys are present, so local runs and CI work without an account.
 
+### 3.9b Data retention (`app/api/desk/cron/retention`, `*_desk_retention.sql`)
+
+- **Daily Vercel Cron** at 17:00 UTC (3–4 am Melbourne) calls the route with `Authorization: Bearer $CRON_SECRET`; anything else gets 401, and without a secret the route refuses to run.
+- **`desk.purge_expired()`** (security definer) deletes conversations, with their messages, and unanswered questions older than each tenant's `settings.retentionDays` (default 90, clamped to 7–3650). Leads, bookings and handoffs are kept as the owner's records; their conversation link becomes null.
+- **`desk.purge_rate_limits()`** deletes counters older than 2 days.
+- `desk_app` still has **no DELETE grant**: it can only call these two functions. Tested against the real database (`retention.test.ts`).
+- Visitor-facing wording: `docs/front-desk/PRIVACY_TEXT.md`.
+
 ### 3.10 Evals (`evals/`)
 
 - **Golden sets** were written *before* the bot existed: 60 questions per tenant across `answerable`, `unanswerable`, `out_of_scope`, `guarantee_or_advice`, `injection` and `booking`. The demo set is committed; the personal set is gitignored.

@@ -16,3 +16,13 @@ export function frameAncestors(allowedOrigins: string[] | null): string {
   const safe = allowedOrigins.filter((o) => /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o));
   return `frame-ancestors ${["'self'", ...safe].join(" ")}`;
 }
+
+/** Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`. Constant-time compare. */
+export function isCronAuthorized(header: string | null, secret: string): boolean {
+  if (!secret || !header) return false;
+  const expected = `Bearer ${secret}`;
+  if (header.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= header.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}

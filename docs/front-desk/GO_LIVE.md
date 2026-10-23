@@ -42,12 +42,15 @@ vercel env add LANGFUSE_PUBLIC_KEY preview
 vercel env add LANGFUSE_SECRET_KEY preview
 vercel env add LANGFUSE_BASE_URL preview       # https://jp.cloud.langfuse.com
 vercel env add DESK_RATE_LIMIT_SALT preview    # any random string, e.g. output of: openssl rand -hex 16
+vercel env add CRON_SECRET preview             # another random string: openssl rand -hex 24 (protects the daily clean-up job)
 vercel env add NEXT_PUBLIC_DESK_WIDGET_KEY preview   # pk_harsh_83a31cbe266870eb65edc867 (public)
 ```
 
 `RESEND_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are already on Vercel. If you made the send-only Resend key in 1b, replace `RESEND_API_KEY` with it.
 
 **Never add these to Vercel:** `DESK_ADMIN_DATABASE_URL`, `DESK_APP_PASSWORD`. They're for your laptop only.
+
+The daily clean-up job (old chats, old rate-limit rows) is scheduled in `vercel.json` and starts by itself on Production once `CRON_SECRET` is set there. Vercel → **Settings → Cron Jobs** shows its runs.
 
 ## 4. Demo site: demo.codelifewithharsh.com (10 minutes)
 

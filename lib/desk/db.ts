@@ -6,6 +6,7 @@
 // right thing the only easy thing.
 
 import postgres from "postgres";
+import { deskConfig } from "./config";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -50,6 +51,26 @@ export async function resolveTenant(siteKey: string, origin: string | null): Pro
     select desk.resolve_tenant(${siteKey}, ${origin}) as id
   `;
   return rows[0]?.id ?? null;
+}
+
+export type PurgeResult = {
+  tenants: { tenantSlug: string; retentionDays: number; conversationsDeleted: number; questionsDeleted: number }[];
+  rateLimitRowsDeleted: number;
+};
+
+/**
+ * Daily retention job (app/api/desk/cron/retention). desk_app can't delete
+ * anything itself; these security-definer functions remove only expired data
+ * (supabase/migrations/*_desk_retention.sql).
+ */
+export async function purgeExpired(defaultDays: number = deskConfig.retention.defaultDays): Promise<PurgeResult> {
+  const tenants = await sql()<PurgeResult["tenants"]>`
+    select tenant_slug as "tenantSlug", retention_days as "retentionDays",
+           conversations_deleted as "conversationsDeleted", questions_deleted as "questionsDeleted"
+    from desk.purge_expired(${defaultDays}::int)
+  `;
+  const [{ n }] = await sql()<{ n: number }[]>`select desk.purge_rate_limits() as n`;
+  return { tenants: [...tenants], rateLimitRowsDeleted: n };
 }
 
 export async function closeDeskDb(): Promise<void> {

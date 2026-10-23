@@ -85,10 +85,14 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **Lead guard:** `capture_lead` now only saves an email or phone that appears in the visitor's own messages (phones match on the last 8 digits); otherwise nothing is saved and the bot is told to ask. Backtested on all 37 leads: blocks exactly the 4 invented ones, allows the 33 real ones. 3 new tests.
 - **Known limit:** the safety net also logged one injection attempt (i02) as an unanswered question, because the refusal said "I don't have information". The only effect is a junk line in the gaps report.
 
+## Phase 4 (free part): retention and privacy (23 Oct)
+
+- **Retention job:** daily Vercel Cron → `/api/desk/cron/retention` → `desk.purge_expired()` deletes chats and unanswered questions past `retentionDays` (default 90); keeps leads, bookings and handoffs as the owner's records; clears rate-limit rows older than 2 days. Done with security-definer functions, so `desk_app` still can't delete anything itself. 6 tests on the real database; first run removed 7 stale rate-limit rows and no chats (oldest is 17 Oct).
+- **Privacy text** (`PRIVACY_TEXT.md`): what's collected (messages, details only if given, a random browser ID, no cookies, a hashed IP kept 2 days), providers and regions, retention, and an automated-decisions paragraph for the Australian rules starting 10 Dec 2026.
+
 ## Open items
 
 - **Phase 4:**
   - split the answer key ("must include" vs "nice to have") and re-run
-  - a `rate_limits` cleanup job
   - repeat-run evals before calling a score change real
   - measure latency in production

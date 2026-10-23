@@ -7,7 +7,7 @@ The repo also contains the **AI front desk**: a multi-tenant RAG chat assistant 
 
 Plain-English map of every folder and file: `docs/PROJECT_GUIDE.md` · end-to-end system diagrams: `docs/SYSTEM_MAP.html` (open in a browser).
 
-**Front desk project: follow docs/front-desk/PLAN.md.** Architecture: `docs/front-desk/ARCHITECTURE.md` · decisions: `docs/front-desk/BUILD_LOG.md` · evals story: `docs/front-desk/EVALS_STORY.html` (visual) / `.md` · deploy: `docs/front-desk/GO_LIVE.md`.
+**Front desk project: follow docs/front-desk/PLAN.md.** Architecture: `docs/front-desk/ARCHITECTURE.md` · decisions: `docs/front-desk/BUILD_LOG.md` · evals story: `docs/front-desk/EVALS_STORY.html` (visual) / `.md` · deploy: `docs/front-desk/GO_LIVE.md` · privacy wording: `docs/front-desk/PRIVACY_TEXT.md`.
 
 ## Tech Stack
 
@@ -74,6 +74,7 @@ Route groups don't change URLs: `app/(site)/services/page.tsx` serves `/services
 |---|---|
 | `POST /api/contact` | Validates, honeypot, logs to `public.contact_messages` (best effort), emails via Resend to `site_settings.email` |
 | `POST /api/desk/chat` | Front desk streaming chat (see below) |
+| `GET /api/desk/cron/retention` | Daily retention job (Vercel Cron, 17:00 UTC; `Authorization: Bearer $CRON_SECRET`): deletes chats and unanswered questions past `retentionDays` (default 90) and rate-limit rows older than 2 days |
 
 ### Front desk (`app/desk/`, no site chrome)
 
@@ -122,7 +123,7 @@ Header (`SiteHeader.tsx` → `Navbar.tsx`): links from `content/site.ts` `header
 ```
 lib/desk/        config · db (withTenant, RLS) · ingest · retrieval · agent (prompt, turn, tools, guards)
                  integrations (Cal.com, Resend) · observability (Langfuse, redaction) · auth · dashboard · origin · ratelimit
-supabase/migrations/   desk schema, desk_app role, RLS, match_chunks, phase 2/3 additions
+supabase/migrations/   desk schema, desk_app role, RLS, match_chunks, phase 2/3 additions, retention functions
 public/desk/widget.js  embeddable bubble (one script tag)
 middleware.ts          embed CSP + dashboard session (matcher: /desk/embed, /desk/dashboard, /desk/login)
 desk-data-example/demo-tutoring/   committed demo content · desk-data/harsh/ (gitignored)
@@ -163,6 +164,7 @@ evals/                 golden sets, runner, judge, simulated visitor, reports
 | `SUPABASE_SERVICE_ROLE_KEY` | `.env.local` + Vercel | Contact form logging; `desk:grant-owner` (laptop) |
 | `OPENAI_API_KEY`, `DESK_DATABASE_URL`, `CAL_API_KEY`, `DESK_FROM_EMAIL`, `LANGFUSE_*`, `DESK_RATE_LIMIT_SALT` | `.env.local` + Vercel | Front desk runtime |
 | `NEXT_PUBLIC_DESK_WIDGET_KEY` | `.env.local` + Vercel | Turns the chat bubble on (public site key) |
+| `CRON_SECRET` | `.env.local` + Vercel (different values) | Protects the retention cron route |
 | `DESK_ADMIN_DATABASE_URL`, `DESK_APP_PASSWORD` | `.env.local` only | Migrations, seed, ingest, tests |
 
 The full list with descriptions is in `.env.example` and PLAN.md §13.

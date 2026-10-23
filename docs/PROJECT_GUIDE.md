@@ -77,6 +77,7 @@ These are addresses the browser talks to without you seeing a page.
 |---|---|
 | `api/contact/route.ts` | Receives the contact form, filters out spam bots, saves the message and emails it to you |
 | `api/desk/chat/route.ts` | The front door for every chat message. It checks which business it's for and whether the visitor is sending too much, then hands over to the AI and streams the reply back word by word |
+| `api/desk/cron/retention/route.ts` | The daily clean-up. Vercel calls it every night with a secret password; it deletes chats older than 90 days and old spam-protection counters |
 
 ### Front desk pages: `app/desk/`
 These pages have no website header or footer.
@@ -186,7 +187,7 @@ Some details, like your phone, email, availability and Nourish install count, li
 | `langfuse.ts` | Sends a record of each message to Langfuse: what was searched, what the AI said, the time taken, the cost |
 | `redact.ts` | Hides emails and phone numbers in those records |
 
-**`__tests__/`:** automatic checks. For example, "business A can never read business B's data", "the chunker keeps headings", and "a booking without a clear yes is refused". There are 78 tests.
+**`__tests__/`:** automatic checks. For example, "business A can never read business B's data", "the chunker keeps headings", and "a booking without a clear yes is refused". There are 90 tests.
 
 ---
 
@@ -216,6 +217,7 @@ Some details, like your phone, email, availability and Nourish install count, li
 | `migrations/…desk_match_chunks.sql` | Phase 1: the search that combines meaning and keywords |
 | `migrations/…desk_phase2.sql` | Phase 2: extra columns for saved tool results, booking status, test-vs-real data |
 | `migrations/…desk_phase3.sql` | Phase 3: dashboard owners, looking up a business by its bubble key, and fingerprints for unanswered questions |
+| `migrations/…desk_retention.sql` | The clean-up: deletes chats and unanswered questions past each business's retention period (90 days by default), keeps enquiries and bookings, and clears old spam-protection counters |
 
 ---
 
@@ -267,6 +269,7 @@ You run these from your laptop. They're never part of the live website.
 | File | What it is |
 |---|---|
 | `PROJECT_GUIDE.md` | This file |
+| `front-desk/PRIVACY_TEXT.md` | Copy-paste privacy wording for any site running the chat: what's collected, where, for how long |
 | `SYSTEM_MAP.html` | The whole system as diagrams, end to end. Open it in a browser |
 | `front-desk/PLAN.md` | The original plan and the phases, plus what changed along the way |
 | `front-desk/ARCHITECTURE.md` | How the front desk works, with diagrams |
