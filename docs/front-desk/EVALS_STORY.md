@@ -170,6 +170,12 @@ If a check fails, nothing happens, and the bot is told why. Evals also count the
 
 All 25 test bookings were cancelled; Cal.com showed 0 upcoming.
 
+**Re-run on 23 Oct (prompt p2.4, ~US$0.12):**
+- **Unknowns logged:** 10/10 on both businesses.
+- **Demo:** booking conversations 10/10, handoffs 100%.
+- **Demo hallucinations:** 3/3 → 0/3, with the judge run on just those 3 items.
+- **Leaks:** 0.
+
 ---
 
 ## 8. What's still not perfect

@@ -172,7 +172,7 @@ Some details, like your phone, email, availability and Nourish install count, li
 | `tenant.ts` | Loads a business's own details: assistant name, booking label, opening hours |
 | `turn.ts` | Runs one round of conversation: load the chat so far, find info, ask the AI, save the reply |
 | `tools.ts` | The five actions the assistant can take: check free times, book a call, save an enquiry, hand over to the owner, and note a question it couldn't answer |
-| `guards.ts` | Safety checks written in code. For example, it won't book unless the visitor clearly said yes and the email and time were read back to them |
+| `guards.ts` | Safety checks written in code. For example, it won't save an enquiry with contact details the visitor never typed, and it won't book unless the visitor clearly said yes and the email and time were read back to them |
 
 **`integrations/`: talking to outside services**
 | File | What it does |
@@ -242,7 +242,7 @@ You run these from your laptop. They're never part of the live website.
 | File | What it does |
 |---|---|
 | `golden/*.jsonl` | The question bank for each business: normal questions, ones it should refuse, trick attempts and booking conversations, each with the expected answer |
-| `run.ts` | Runs the whole exam (`npm run eval`). **This costs money**, about US$0.45 per run |
+| `run.ts` | Runs the whole exam (`npm run eval`). **This costs money**, about US$0.45 per run, or about US$0.05 with `--no-judge` (skips the AI marker) |
 | `lib/judge.ts` | A stronger AI that marks each answer: correct? backed by the sources? made anything up? |
 | `lib/simulate.ts` | A second AI that plays a website visitor trying to book, to test full conversations |
 | `lib/crosstenant.ts` | Tries to make one business's bot reveal another business's info. It should always fail |

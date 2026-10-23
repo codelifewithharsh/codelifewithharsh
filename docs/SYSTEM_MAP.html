@@ -306,7 +306,7 @@ td:first-child { font-weight: 600; }
     <li>
       <span class="step-title">The AI writes the answer</span>
       <span class="where">chat engine → OpenAI gpt-6-luna</span>
-      <span class="step-body">The AI gets a rulebook, the five pieces and the recent chat. It may only use those pieces, must cite them, replies in English, and never promises outcomes. If the answer isn't there, it says so and notes the question for the owner.</span>
+      <span class="step-body">The AI gets a rulebook, the five pieces and the recent chat. It may only use those pieces, must cite them, replies in English, and never promises outcomes. If the answer isn't there, it says so and notes the question for the owner. If it forgets to note it, the code notes it anyway.</span>
     </li>
     <li>
       <span class="step-title">An action, if one is needed</span>
@@ -427,7 +427,7 @@ td:first-child { font-weight: 600; }
     </div>
     <figcaption>These checks exist because evals caught real mistakes, such as booking the wrong day. With them in place, booking success is 100% on both businesses in the latest evals. Test bookings go to a hidden demo event and are cancelled.</figcaption>
   </figure>
-  <p>The other tools follow the same pattern with lighter rules. <strong>Save an enquiry</strong> stores name, contact and need, then emails the owner. <strong>Hand over to the owner</strong> only fires for clear reasons (upset, complaint, asked for a human, owner-only decision, or two unanswered questions), once per chat. <strong>Note an unanswered question</strong> feeds the gaps report.</p>
+  <p>The other tools follow the same pattern with lighter rules. <strong>Save an enquiry</strong> stores name, contact and need, then emails the owner, but only with an email or phone the visitor actually typed. <strong>Hand over to the owner</strong> only fires for clear reasons (upset, complaint, asked for a human, owner-only decision, or two unanswered questions), once per chat, and the bot says it passed the question on without promising a reply. <strong>Note an unanswered question</strong> feeds the gaps report.</p>
 </section>
 
 <!-- 5. Isolation -->
@@ -523,7 +523,7 @@ td:first-child { font-weight: 600; }
         <li>About 50 test questions per business with expected answers, plus 10 booking conversations played by a second AI acting as a visitor.</li>
         <li>A stronger AI (gpt-6.1-sol) marks each answer: correct, backed by sources, nothing made up.</li>
         <li>Five attempts per run to make one business's bot leak another's data. All five have failed every time.</li>
-        <li>About US$0.45 per full run, so only run it when something changed.</li>
+        <li>About US$0.45 per full run, so only run it when something changed. A run without the marker AI costs about US$0.05 and still checks bookings, tools, logging and leaks.</li>
       </ul>
     </div>
   </div>
