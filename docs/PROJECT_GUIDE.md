@@ -271,6 +271,7 @@ You run these from your laptop. They're never part of the live website.
 | `front-desk/PLAN.md` | The original plan and the phases, plus what changed along the way |
 | `front-desk/ARCHITECTURE.md` | How the front desk works, with diagrams |
 | `front-desk/BUILD_LOG.md` | A one-page record of the decisions and results |
+| `front-desk/EVALS_STORY.md` | The evals story: what they are, how they ran, what they caught, the results |
 | `front-desk/GO_LIVE.md` | Your step-by-step checklist for putting the front desk live |
 
 ---
