@@ -61,6 +61,8 @@ You don't have to use the chat, and you don't have to give your contact details.
 
 ## 3. Filled in for codelifewithharsh.com
 
+Live on `/privacy` as section "AI chat assistant" (`app/(site)/privacy/page.tsx`). It shows only while the bubble is switched on (`NEXT_PUBLIC_DESK_WIDGET_KEY`). There, Cal.com's region reads "See Cal.com's privacy policy", and requests go through the Contact page.
+
 Same as section 2, with:
 - **[Business name]:** Harsh Goyal (codelifewithharsh)
 - **[email address]:** harshgoyal1415@gmail.com

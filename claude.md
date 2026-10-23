@@ -64,7 +64,7 @@ Route groups don't change URLs: `app/(site)/services/page.tsx` serves `/services
 | `/toolkit` | `(site)/toolkit/page.tsx` | Short "Free AI resources" page from `content/resources.ts` |
 | `/contact` | `(site)/contact/page.tsx` | Contact form |
 | `/resume` | `(site)/resume/route.ts` | Redirects to `site_settings.resume_url` (fallback `/Harsh_Goyal_Resume.pdf`) |
-| `/privacy`, `/terms`, `/refund-policy` | `(site)/…` | Legal pages |
+| `/privacy`, `/terms`, `/refund-policy` | `(site)/…` | Legal pages. `/privacy` adds an "AI chat assistant" section only when `NEXT_PUBLIC_DESK_WIDGET_KEY` is set |
 | `/nourish-privacy`, `/nourish-delete-account` | `(site)/…` | Nourish app pages (Play Store requirements) |
 | `/sitemap.xml`, `/robots.txt`, OG images | `app/sitemap.ts`, `app/robots.ts`, `*/opengraph-image.tsx` (`lib/og.tsx`) | |
 
