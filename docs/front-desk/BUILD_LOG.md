@@ -90,6 +90,11 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **Retention job:** daily Vercel Cron → `/api/desk/cron/retention` → `desk.purge_expired()` deletes chats and unanswered questions past `retentionDays` (default 90); keeps leads, bookings and handoffs as the owner's records; clears rate-limit rows older than 2 days. Done with security-definer functions, so `desk_app` still can't delete anything itself. 6 tests on the real database; first run removed 7 stale rate-limit rows and no chats (oldest is 17 Oct).
 - **Privacy text** (`PRIVACY_TEXT.md`): what's collected (messages, details only if given, a random browser ID, no cookies, a hashed IP kept 2 days), providers and regions, retention, and an automated-decisions paragraph for the Australian rules starting 10 Dec 2026.
 
+## Go-live (23 Oct)
+
+- **Live on www.codelifewithharsh.com:** 14 env vars on Preview and Production; the preview was checked by Harsh (bubble, privacy section, dashboard login, Langfuse `preview`), then `main` was fast-forwarded to `front-desk/phase-3` (23 commits, no conflicts). Live checks: pages 200, bubble script present, `/desk/chat` 404, dashboard redirects to login, cron 401 without the secret, chat API 403 from a foreign origin.
+- **Removed `http://localhost:3000`** from both tenants' allowed origins: the app's own origin is always allowed, so local testing doesn't need it. The demo keeps `localhost:4173` for testing the demo site locally.
+
 ## Open items
 
 - **Phase 4:**

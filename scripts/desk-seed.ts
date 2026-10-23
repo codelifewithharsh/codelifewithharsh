@@ -25,8 +25,9 @@ const tenants: TenantSeed[] = [
     allowedOrigins: [
       "https://www.codelifewithharsh.com",
       "https://codelifewithharsh.com",
-      "http://localhost:3000",
     ],
+    // No localhost: the app's own origin is always allowed (lib/desk/origin.ts),
+    // so local testing on :3000 works without listing it.
     settings: {
       assistantName: "Harsh's AI assistant",
       businessSummary:
@@ -48,7 +49,7 @@ const tenants: TenantSeed[] = [
     name: "Northgate Learning Studio (demo)",
     ownerEmail: "harshgoyal1415@gmail.com",
     calEventTypeId: 7522569, // "Free trial class (demo)", hidden
-    allowedOrigins: ["https://demo.codelifewithharsh.com", "http://localhost:3000", "http://localhost:4173"],
+    allowedOrigins: ["https://demo.codelifewithharsh.com", "http://localhost:4173"], // :4173 = demo-site served locally
     settings: {
       assistantName: "Northgate's AI assistant",
       businessSummary:
