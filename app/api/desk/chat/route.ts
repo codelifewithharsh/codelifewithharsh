@@ -62,7 +62,10 @@ export async function POST(req: Request) {
     );
   }
 
-  const environment = process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "development";
+  // Vercel sets VERCEL_ENV (production / preview / development). Anywhere else,
+  // even a local production build, is "local", so laptop tests never show up
+  // as production traffic in Langfuse.
+  const environment = process.env.VERCEL_ENV ?? "local";
   // Local testing can set DESK_EMAIL_MODE=capture to avoid real owner emails.
   const mailer = createMailer(process.env.DESK_EMAIL_MODE === "capture" ? "capture" : "send");
   // Flush traces after the response; serverless functions may freeze otherwise.

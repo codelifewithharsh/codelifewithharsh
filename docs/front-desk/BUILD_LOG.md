@@ -65,6 +65,7 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **Chat preloads on hover,** so it's usually ready by the time the visitor clicks.
 - **Dashboard queries go together,** with the fixed 30-day filter written into the query because parameters cost an extra round trip. From the laptop: **1.2–1.7 s → 0.6–0.8 s**, with identical results.
 - **Why it felt slow locally:** dev mode builds each page on first visit, and every database trip from India to Singapore takes 100–500 ms. Production runs next to the database.
+- **Langfuse environment label:** laptop chats were tagged `production` because `vercel env pull` had copied Vercel's system variables into `.env.local`. Commented those 16 lines out, and the chat route now falls back to `local` when not on Vercel.
 
 ## Open items
 
