@@ -26,7 +26,7 @@
     "z-index:2147483646;transition:transform .15s ease}" +
     ".btn:hover{transform:scale(1.06)}.btn:focus-visible{outline:3px solid #2997ff;outline-offset:3px}" +
     ".panel{position:fixed;right:20px;bottom:88px;width:380px;height:min(640px,calc(100vh - 110px));border-radius:16px;" +
-    "overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.35);background:#1d1d1f;z-index:2147483647;" +
+    "overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);box-sizing:border-box;background:#1d1d1f;z-index:2147483647;" +
     "opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}" +
     ".panel.open{opacity:1;transform:none;pointer-events:auto}" +
     "iframe{position:absolute;inset:0;border:0;width:100%;height:100%;display:block;background:#1d1d1f;opacity:0;transition:opacity .2s ease}" +
@@ -43,7 +43,11 @@
     ".sk::after{content:'';position:absolute;inset:0;transform:translateX(-100%);" +
     "background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);animation:sw 1.6s ease-in-out infinite}" +
     "@keyframes sw{to{transform:translateX(100%)}}" +
-    "@media (max-width:639px){.panel{inset:0;width:auto;height:auto;border-radius:0}.panel.open~.btn{display:none}}" +
+    // Phones: a floating card above the button (page stays visible behind it),
+    // clear of the home indicator; the keyboard handler below lifts it.
+    "@media (max-width:639px){.btn{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}" +
+    ".panel{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 24px));" +
+    "height:min(560px,calc(100vh - 120px));height:min(560px,calc(100dvh - 120px))}}" +
     "@media (prefers-reduced-motion:reduce){.btn,.panel,iframe,.ld{transition:none}.sk::after{display:none}}";
 
   function bone(w, h, extra) {
@@ -139,6 +143,25 @@
       panel.style.height = Math.max(320, Math.min(data.height, window.innerHeight - 110)) + "px";
     }
   });
+
+  // Phones: when the on-screen keyboard opens, the visual viewport shrinks but
+  // fixed elements don't move, so lift the card above the keyboard.
+  var vv = window.visualViewport;
+  function fitToKeyboard() {
+    if (!vv || window.innerWidth >= 640) return;
+    var keyboard = window.innerHeight - (vv.height + vv.offsetTop);
+    if (isOpen && keyboard > 80) {
+      panel.style.bottom = keyboard + 8 + "px";
+      panel.style.height = Math.max(240, Math.min(560, vv.height - 16)) + "px";
+    } else {
+      panel.style.bottom = "";
+      panel.style.height = "";
+    }
+  }
+  if (vv) {
+    vv.addEventListener("resize", fitToKeyboard);
+    vv.addEventListener("scroll", fitToKeyboard);
+  }
 
   function mount() { document.body.appendChild(root); }
   if (document.body) mount();

@@ -95,6 +95,10 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **Live on www.codelifewithharsh.com:** 14 env vars on Preview and Production; the preview was checked by Harsh (bubble, privacy section, dashboard login, Langfuse `preview`), then `main` was fast-forwarded to `front-desk/phase-3` (23 commits, no conflicts). Live checks: pages 200, bubble script present, `/desk/chat` 404, dashboard redirects to login, cron 401 without the secret, chat API 403 from a foreign origin.
 - **Removed `http://localhost:3000`** from both tenants' allowed origins: the app's own origin is always allowed, so local testing doesn't need it. The demo keeps `localhost:4173` for testing the demo site locally.
 
+## After go-live (23 Oct)
+
+- **Mobile chat is a floating card, not full-screen:** Harsh wanted the page visible behind it, like on desktop. Under 640 px the card sits above the button (12 px margins, up to 560 px tall, clear of the home indicator), and a `visualViewport` handler lifts it above the on-screen keyboard. Added a thin border so it stands out on dark sites. Widget 8.4 KB (6.0 KB minified).
+
 ## Open items
 
 - **Phase 4:**

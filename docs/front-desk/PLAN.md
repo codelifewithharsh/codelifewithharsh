@@ -218,7 +218,7 @@ Indexes: HNSW on `chunks.embedding` (cosine), GIN on `chunks.tsv`, and `tenant_i
   - "Hiring? Ask about my experience"
   - "Need a website or AI agent?"
   - "Academy sessions"
-- Must work on mobile (full-screen sheet under 640px). No auto-open.
+- Must work on mobile. No auto-open. (As built: a floating card on phones too, lifted above the keyboard; see §15.)
 
 ---
 
