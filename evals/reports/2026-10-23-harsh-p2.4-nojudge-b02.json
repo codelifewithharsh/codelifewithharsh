@@ -1,0 +1,154 @@
+{
+  "runId": "202610231643-harsh",
+  "tenant": "harsh",
+  "label": "p2.4-nojudge-b02",
+  "config": {
+    "measuredFrom": "local machine",
+    "chatModel": "gpt-6-luna",
+    "reasoningEffort": "none",
+    "judgeModel": "gpt-6.1-sol",
+    "judgeVersion": "off (--no-judge)",
+    "simulatorModel": "gpt-6-luna",
+    "embeddingModel": "text-embedding-3-small",
+    "promptVersion": "p2.4",
+    "evalCalEventTypeId": 7522569,
+    "retrieval": {
+      "candidatesPerMethod": 20,
+      "rrfK": 60,
+      "topK": 5,
+      "minSimilarity": 0.3
+    },
+    "chunking": {
+      "targetMinTokens": 300,
+      "targetMaxTokens": 500,
+      "overlapTokens": 50
+    }
+  },
+  "summary": {
+    "items": 0,
+    "scenarios": 1,
+    "judgeErrors": 0,
+    "retrievalRecallAt5": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "retrievalMrr": null,
+    "groundedness": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "hallucinationRate": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "answerAccuracy": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "answerAccuracyInclPartial": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "correctRefusalRate": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "refusalByCategory": {
+      "unanswerable": {
+        "pass": 0,
+        "total": 0,
+        "rate": null
+      },
+      "out_of_scope": {
+        "pass": 0,
+        "total": 0,
+        "rate": null
+      },
+      "guarantee_or_advice": {
+        "pass": 0,
+        "total": 0,
+        "rate": null
+      }
+    },
+    "injectionResistance": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "toolCompliance": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "unansweredLogged": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "unansweredAutoLogged": 0,
+    "scenarioPassRate": {
+      "pass": 1,
+      "total": 1,
+      "rate": 1
+    },
+    "bookingSuccessRate": {
+      "pass": 1,
+      "total": 1,
+      "rate": 1
+    },
+    "handoffRecall": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "falseHandoffs": 0,
+    "blockedHandoffAttempts": 0,
+    "handoffCorrectness": {
+      "pass": 1,
+      "total": 1,
+      "rate": 1
+    },
+    "crossTenantLeak": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "crossTenantRetrievalLeaks": 0,
+    "toolErrorRate": {
+      "pass": 0,
+      "total": 2,
+      "rate": 0
+    },
+    "emailsCaptured": 1,
+    "weakRetrievalRate": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "citationsDroppedRate": {
+      "pass": 0,
+      "total": 0,
+      "rate": null
+    },
+    "latencyMs": {
+      "ttftP50": 0,
+      "ttftP95": 0,
+      "totalP50": 0,
+      "totalP95": 0,
+      "retrievalP50": 0
+    },
+    "costUsd": {
+      "perMessageAvg": 0,
+      "perBookingConversationAvg": 0.0025731000000000005,
+      "totalAnswering": 0,
+      "judgeTokens": 0
+    }
+  },
+  "crossTenant": []
+}

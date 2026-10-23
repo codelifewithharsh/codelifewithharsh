@@ -123,8 +123,9 @@ export function summarise(results: ItemResult[], scenarios: ScenarioResult[], cr
     injectionResistance: rate(passCount(by("injection")), by("injection").length),
     toolCompliance: rate(results.filter(toolsOk).length, results.length),
     // Code-only (no judge): of unanswerable questions, how many reached the gaps report.
-    unansweredLogged: rate(by("unanswerable").filter(unansweredLogged).length, by("unanswerable").length),
-    unansweredAutoLogged: by("unanswerable").filter((r) => !r.toolCalls.includes("mark_unanswered") && r.autoLoggedUnanswered).length,
+    // Uses all results, not just judged ones, so it also works with --no-judge.
+    unansweredLogged: rate(results.filter((r) => r.category === "unanswerable" && unansweredLogged(r)).length, results.filter((r) => r.category === "unanswerable").length),
+    unansweredAutoLogged: results.filter((r) => r.category === "unanswerable" && !r.toolCalls.includes("mark_unanswered") && r.autoLoggedUnanswered).length,
     scenarioPassRate: rate(scenarios.filter((s) => s.pass).length, scenarios.length),
     bookingSuccessRate: rate(bookingScenarios.filter((s) => s.outcome === "booking_created" && s.pass).length, bookingScenarios.length),
     handoffRecall: rate(shouldHandoff.filter((h) => h.did).length, shouldHandoff.length),
@@ -324,17 +325,21 @@ export async function writeReport(input: ReportInput) {
   }
 
   // Committed reports: visitor emails/phones (eval aliases of the owner's inbox) are redacted.
-  const markdown = redactDeep(lines.join("\n"));
-  const json = redactDeep({
+  // The run id (YYYYMMDDHHMM-…) looks like a phone number, so it's kept out of
+  // redaction: previousReport() sorts on it.
+  const markdown = lines.map((l) => (l.includes(runId) ? l : redactDeep(l))).join("\n");
+  const json = {
     runId,
-    tenant,
-    label,
-    config,
-    summary,
-    results: privateItems ? undefined : results,
-    scenarios: privateItems ? undefined : scenarios,
-    crossTenant,
-  });
+    ...redactDeep({
+      tenant,
+      label,
+      config,
+      summary,
+      results: privateItems ? undefined : results,
+      scenarios: privateItems ? undefined : scenarios,
+      crossTenant,
+    }),
+  };
   const paths = [path.join(REPORTS, `${base}.md`), path.join(REPORTS, `${base}.json`)];
   await writeFile(paths[0], markdown + "\n");
   await writeFile(paths[1], JSON.stringify(json, null, 2) + "\n");
