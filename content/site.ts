@@ -101,7 +101,21 @@ export const about = {
 export const skills = [
   {
     title: "AI & LLM",
-    items: ["OpenAI APIs (GPT-4o-mini, vision)", "Claude", "Prompt engineering", "RAG", "Embeddings", "Pinecone", "Agents", "n8n", "Vapi (voice agents)"],
+    items: [
+      "RAG (hybrid search)",
+      "LLM evals (LLM-as-judge)",
+      "Tool calling & guardrails",
+      "Vercel AI SDK",
+      "OpenAI APIs",
+      "Claude",
+      "Prompt engineering",
+      "Embeddings",
+      "pgvector",
+      "Pinecone",
+      "Agents",
+      "n8n",
+      "Vapi (voice agents)",
+    ],
   },
   {
     title: "AI dev tools",
@@ -117,11 +131,11 @@ export const skills = [
   },
   {
     title: "Backend & data",
-    items: ["Supabase", "Postgres", "Edge Functions", "Serverless", "Firebase", "PostHog", "Vercel", "Git"],
+    items: ["Supabase", "Postgres", "Row-level security", "Edge Functions", "Serverless", "Vercel", "Firebase", "PostHog", "Git"],
   },
   {
     title: "Ways of working",
-    items: ["Agile sprints", "Unit & integration testing", "Technical docs", "Bitrise CI"],
+    items: ["Eval-driven development", "LLM observability (Langfuse)", "Agile sprints", "Unit & integration testing", "Technical docs", "Bitrise CI"],
   },
 ];
 
