@@ -67,6 +67,12 @@ One line per decision: **what we chose, and why** (with the number if there is o
 - **Why it felt slow locally:** dev mode builds each page on first visit, and every database trip from India to Singapore takes 100–500 ms. Production runs next to the database.
 - **Langfuse environment label:** laptop chats were tagged `production` because `vercel env pull` had copied Vercel's system variables into `.env.local`. Commented those 16 lines out, and the chat route now falls back to `local` when not on Vercel.
 
+## Decisions (23 Oct)
+
+- **b07:** taking a parent's details when they ask for an exception is correct; the golden case now expects `lead_captured` (Harsh's call).
+- **Answer key:** split expected answers into "must include" vs "nice to have" facts. Queued for the next paid eval, because it needs a judge change and a run to verify.
+- **Money questions** (refunds, scholarships, tax) reaching the owner as handoffs: accepted.
+
 ## Open items
 
 - **For you:**
