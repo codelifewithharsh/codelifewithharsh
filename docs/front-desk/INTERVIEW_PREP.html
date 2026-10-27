@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Front Desk Interview Prep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a study sheet. Your resume block on top with every term clickable, then one card per term
+   (definition → in my project → why → one-liner → follow-ups), then hard questions, limits and a numbers sheet. */
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --ink: #15171b;
+  --muted: #5a6170;
+  --line: #d3d8df;
+  --accent: #0062c4;
+  --accent-soft: #e6eef9;
+  --good: #1d7448;
+  --good-soft: #e3f3ea;
+  --warn: #a8501a;
+  --warn-soft: #fbece2;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121316; --surface: #1b1d21; --ink: #eceef2; --muted: #9ba3af; --line: #343a43;
+    --accent: #5aa8ff; --accent-soft: #172638; --good: #62c58f; --good-soft: #15291f; --warn: #f0a46a; --warn-soft: #2e1f15;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121316; --surface: #1b1d21; --ink: #eceef2; --muted: #9ba3af; --line: #343a43;
+  --accent: #5aa8ff; --accent-soft: #172638; --good: #62c58f; --good-soft: #15291f; --warn: #f0a46a; --warn-soft: #2e1f15;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 920px; margin: 0 auto; }
+main.wrap { padding-block: 36px 90px; display: flex; flex-direction: column; gap: 64px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+nav.toc a { flex: none; font: 500 13px var(--body); color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+nav.toc .brand { font-family: var(--display); font-weight: 700; color: var(--ink); }
+
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.06; font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: clamp(23px, 3.4vw, 30px); line-height: 1.15; font-weight: 700; }
+h3 { font-size: 20px; line-height: 1.25; font-weight: 700; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 64px; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 17.5px; color: var(--muted); max-width: 66ch; }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+
+/* Resume block */
+.resume { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; font-size: 15.5px; line-height: 1.75; }
+.resume .rt { font-weight: 600; }
+.resume .rl { padding-left: 18px; position: relative; } .resume .rl::before { content: "•"; position: absolute; left: 2px; color: var(--muted); }
+a.term { color: var(--accent); text-decoration: none; border-bottom: 1.5px dashed var(--accent); }
+a.term:hover, a.term:focus-visible { background: var(--accent-soft); outline: none; }
+.hint { font-size: 13.5px; color: var(--muted); }
+
+/* Pitch */
+.pitch { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; font-size: 17px; max-width: 68ch; }
+.pitch + .pitch { margin-top: 4px; }
+
+/* Flow */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.scroll svg { display: block; width: 100%; min-width: 720px; height: auto; color: var(--muted); }
+svg .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.3; }
+svg .bx-a { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .t { fill: var(--ink); font: 600 13px var(--body); }
+svg .s { fill: var(--muted); font: 400 11.5px var(--body); }
+svg .ar { stroke: currentColor; stroke-width: 1.4; fill: none; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 72ch; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* Line groups + term cards */
+.line-head { display: flex; flex-direction: column; gap: 8px; }
+.quote { font-family: var(--mono); font-size: 13.5px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; }
+.cards { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 70px; }
+.card:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.card .k { display: grid; grid-template-columns: 128px 1fr; gap: 6px 16px; font-size: 15px; }
+.card .k dt { font: 600 11.5px/1.9 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.card .k dd { margin: 0; min-width: 0; }
+.say { background: var(--good-soft); color: var(--ink); border-radius: 10px; padding: 10px 14px; font-size: 15px; }
+.say b { color: var(--good); font: 600 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-right: 8px; }
+details { border-top: 1px solid var(--line); padding-top: 8px; }
+details summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--accent); list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "+ "; font-family: var(--mono); }
+details[open] summary::before { content: "− "; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.qa { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; font-size: 15px; }
+.qa p b { display: block; }
+@media (max-width: 560px) { .card .k { grid-template-columns: 1fr; gap: 2px; } .card .k dd { margin-bottom: 8px; } }
+
+/* Hard questions */
+.faq { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.faq details { border-top: 1px solid var(--line); padding: 0; }
+.faq details:first-child { border-top: 0; }
+.faq summary { padding: 14px 18px; color: var(--ink); font-size: 15.5px; }
+.faq summary::before { color: var(--accent); }
+.faq .ans { padding: 0 18px 16px 38px; font-size: 15px; color: var(--ink); display: flex; flex-direction: column; gap: 8px; max-width: 74ch; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td.n { font-family: var(--mono); white-space: nowrap; }
+
+.limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.lim { background: var(--warn-soft); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; min-width: 0; }
+.lim b { color: var(--warn); }
+</style>
+
+</head>
+<body>
+<nav class="toc gutter" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Interview prep</a>
+    <a href="#pitch">Pitch</a>
+    <a href="#flow">Flow</a>
+    <a href="#l1">Line 1</a>
+    <a href="#l2">Line 2</a>
+    <a href="#l3">Line 3</a>
+    <a href="#l4">Line 4</a>
+    <a href="#more">Other terms</a>
+    <a href="#hard">Hard questions</a>
+    <a href="#limits">Limits</a>
+    <a href="#numbers">Numbers</a>
+  </div>
+</nav>
+
+<main class="wrap gutter" id="top">
+
+<header style="display:flex;flex-direction:column;gap:16px">
+  <span class="eyebrow">AI Front Desk · interview prep</span>
+  <h1>Every word on your resume, explained</h1>
+  <p class="lede">For each term: what it is, how this project uses it, why it was chosen, one line to say out loud, and the follow-ups interviewers ask. Every number comes from the eval reports or the code.</p>
+  <div class="resume" aria-label="Resume entry">
+    <div class="rt"><a class="term" href="#t-frontdesk">AI Front Desk</a> · <a class="term" href="#t-tenant">Multi-tenant</a> <a class="term" href="#t-rag">RAG</a> Assistant · <a class="term" href="#t-next">Next.js</a>, <a class="term" href="#t-sdk">Vercel AI SDK</a>, <a class="term" href="#t-openai">OpenAI</a>, <a class="term" href="#t-pg">Postgres</a>/<a class="term" href="#t-pgvector">pgvector</a>, <a class="term" href="#t-langfuse">Langfuse</a></div>
+    <div class="rl"><a class="term" href="#t-live">Live on my portfolio site and a demo business site</a>: <a class="term" href="#t-grounded">answers from each site's own content</a> and <a class="term" href="#t-tools">books calls</a>.</div>
+    <div class="rl"><a class="term" href="#t-hybrid">Hybrid retrieval</a> in Postgres (<a class="term" href="#t-pgvector">pgvector</a> + <a class="term" href="#t-fts">full-text</a>, <a class="term" href="#t-rrf">RRF</a>) at <a class="term" href="#t-recall">96% recall@5</a>; <a class="term" href="#t-rls">row-level security</a>, <a class="term" href="#t-leaks">0 cross-tenant leaks</a>.</div>
+    <div class="rl"><a class="term" href="#t-judge">LLM-judge</a> <a class="term" href="#t-evals">evals</a> (<a class="term" href="#t-golden">120 golden cases</a>, <a class="term" href="#t-prompts">7 prompt rounds</a>): <a class="term" href="#t-tz">bookings 20%→100%</a>; <a class="term" href="#t-guard">guardrails</a>: <a class="term" href="#t-inject">100% injection resistance</a>.</div>
+  </div>
+  <p class="hint">Tap any underlined term to jump to its card.</p>
+</header>
+
+<!-- PITCH -->
+<section id="pitch">
+  <div><span class="eyebrow">Start here</span><h2>The pitch, in two lengths</h2></div>
+  <p class="muted">30 seconds, for "tell me about this project":</p>
+  <p class="pitch">I built an AI front desk: a chat assistant any business can add to its website with one script tag. It answers visitors only from that business's own pages, with a source link for each answer, and it can book calls into the real calendar, but only after the visitor clearly says yes. It's multi-tenant, so one system serves many businesses with their data isolated in the database. It's live on my site and a demo tutoring site. Before launch I tested it with 120 cases and an AI judge, which caught a timezone bug that took booking success from 20% to 100%.</p>
+  <p class="muted">2 minutes, when they want the how:</p>
+  <p class="pitch">Under the hood it's RAG. I split each business's pages into chunks, embed them with OpenAI, and store them in Postgres with pgvector. For every question I run two searches in one SQL function, vector similarity and full-text keywords, merge them with Reciprocal Rank Fusion, and pass the top 5 chunks to the model with strict rules: answer only from these sources and cite them. Actions like booking are tool calls, and every one goes through deterministic checks in code: the visitor's "yes" must be quoted from their message, the details read back, and the slot re-checked live. Isolation uses Postgres row-level security with a restricted database role, so even an app bug can't read another tenant's rows. I measured it with evals (golden sets, an LLM-as-judge, simulated booking conversations and cross-tenant attack probes) and traced every request in Langfuse.</p>
+</section>
+
+<!-- FLOW -->
+<section id="flow">
+  <div><span class="eyebrow">Picture this</span><h2>One message, end to end</h2></div>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 900 230" role="img" aria-label="Widget sends a message to the chat API, which checks the site key and rate limits, retrieves top 5 chunks with hybrid search in Postgres under row-level security, calls the model with rules, runs guarded tools, then streams the answer and saves a trace.">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <rect class="bx" x="10" y="30" width="130" height="70" rx="10"/><text class="t" x="75" y="60" text-anchor="middle">Widget</text><text class="s" x="75" y="80" text-anchor="middle">one script tag</text>
+        <rect class="bx" x="170" y="30" width="130" height="70" rx="10"/><text class="t" x="235" y="60" text-anchor="middle">Gatekeeping</text><text class="s" x="235" y="80" text-anchor="middle">key · origin · limits</text>
+        <rect class="bx-a" x="330" y="30" width="130" height="70" rx="10"/><text class="t" x="395" y="60" text-anchor="middle">Retrieve</text><text class="s" x="395" y="80" text-anchor="middle">hybrid · top 5</text>
+        <rect class="bx" x="490" y="30" width="130" height="70" rx="10"/><text class="t" x="555" y="60" text-anchor="middle">Generate</text><text class="s" x="555" y="80" text-anchor="middle">rules + sources</text>
+        <rect class="bx" x="650" y="30" width="130" height="70" rx="10"/><text class="t" x="715" y="60" text-anchor="middle">Tools</text><text class="s" x="715" y="80" text-anchor="middle">checked in code</text>
+        <rect class="bx-a" x="330" y="150" width="290" height="60" rx="10"/><text class="t" x="475" y="176" text-anchor="middle">Postgres (row-level security)</text><text class="s" x="475" y="194" text-anchor="middle">only this tenant's rows</text>
+        <rect class="bx" x="650" y="150" width="240" height="60" rx="10"/><text class="t" x="770" y="176" text-anchor="middle">Stream + save + trace</text><text class="s" x="770" y="194" text-anchor="middle">Langfuse, PII hidden</text>
+        <line class="ar" x1="140" y1="65" x2="167" y2="65" marker-end="url(#a)"/><line class="ar" x1="300" y1="65" x2="327" y2="65" marker-end="url(#a)"/>
+        <line class="ar" x1="460" y1="65" x2="487" y2="65" marker-end="url(#a)"/><line class="ar" x1="620" y1="65" x2="647" y2="65" marker-end="url(#a)"/>
+        <line class="ar" x1="395" y1="100" x2="395" y2="147" marker-start="url(#a)" marker-end="url(#a)"/>
+        <line class="ar" x1="715" y1="100" x2="715" y2="147" marker-end="url(#a)"/>
+      </svg>
+    </div>
+    <figcaption>Learn this picture. Almost every follow-up question is about one of these boxes.</figcaption>
+  </figure>
+</section>
+
+<!-- LINE 1 -->
+<section id="l1">
+  <div class="line-head"><span class="eyebrow">Line 1 · the title</span><h2>What it is and what it's built with</h2>
+    <div class="quote">AI Front Desk · Multi-tenant RAG Assistant · Next.js, Vercel AI SDK, OpenAI, Postgres/pgvector, Langfuse</div></div>
+  <div class="cards">
+
+    <article class="card" id="t-frontdesk"><h3>AI Front Desk</h3>
+      <dl class="k"><dt>What</dt><dd>A website chat assistant that does a receptionist's job: answers questions, books calls, takes enquiries, hands tricky cases to a human.</dd>
+        <dt>In my project</dt><dd>Embedded on my site and a fictional tutoring business. Five actions: check availability, book a call, capture a lead, hand off to the owner, log unanswered questions. Owners get a dashboard with bookings, leads and a "gaps report".</dd>
+        <dt>Why</dt><dd>Small businesses lose enquiries after hours. A general chatbot makes things up; this one is grounded in the business's own content and can act.</dd></dl>
+      <p class="say"><b>Say</b>"A receptionist for any website: it answers only from the business's own pages and can book them in."</p>
+    </article>
+
+    <article class="card" id="t-tenant"><h3>Multi-tenant</h3>
+      <dl class="k"><dt>What</dt><dd>One deployment and one database serve many customers ("tenants"), each seeing only their own data.</dd>
+        <dt>In my project</dt><dd>Two live tenants (my site and the demo business). Every table has a <code>tenant_id</code>. Each site has a public site key; the server resolves the tenant from key + website origin. Isolation is enforced by row-level security.</dd>
+        <dt>Why</dt><dd>Cheaper and simpler than a deployment per client. Onboarding a business is data (a seed row + content), not new infrastructure.</dd></dl>
+      <p class="say"><b>Say</b>"One system, many businesses. Each request is pinned to one tenant and the database hides everyone else's rows."</p>
+      <details><summary>Follow-ups</summary><div class="qa">
+        <p><b>Why not a database per tenant?</b>More isolation, but far more operational cost. With RLS plus a restricted role, shared tables are safe and simpler at this scale.</p>
+        <p><b>How do you add a new business?</b>Add a tenant row (name, allowed websites, booking settings), drop their pages in a folder, run ingest, invite the owner. No code change.</p></div></details>
+    </article>
+
+    <article class="card" id="t-rag"><h3>RAG (retrieval-augmented generation)</h3>
+      <dl class="k"><dt>What</dt><dd>Retrieve relevant text first, then let the model generate an answer using only that text. The model's knowledge comes from your documents at question time, not from training.</dd>
+        <dt>In my project</dt><dd>Pages → chunks (300–500 tokens, 50-token overlap, headings kept) → embeddings → Postgres. Per message: hybrid search → top 5 chunks → model answers with [1]–[5] citations.</dd>
+        <dt>Why</dt><dd>Content changes often (prices, hours). RAG updates instantly on re-ingest, gives citations, and is far cheaper than fine-tuning. Fine-tuning teaches style, not reliable facts.</dd></dl>
+      <p class="say"><b>Say</b>"The model doesn't memorise the business. It looks up the 5 most relevant pieces and answers only from them, with sources."</p>
+      <details><summary>Follow-ups</summary><div class="qa">
+        <p><b>Why chunk at all?</b>Smaller pieces make retrieval precise and keep the prompt small and cheap. I keep headings inside each chunk so a FAQ answer keeps its question.</p>
+        <p><b>Why overlap?</b>So a fact split across a boundary still appears whole in at least one chunk.</p>
+        <p><b>What if retrieval finds nothing relevant?</b>If the best similarity is below 0.3 the prompt flags weak context, and the rules say to answer "I don't have that information" and log the question.</p></div></details>
+    </article>
+
+    <article class="card" id="t-next"><h3>Next.js</h3>
+      <dl class="k"><dt>What</dt><dd>A React framework with server rendering, file-based routing and API routes.</dd>
+        <dt>In my project</dt><dd>Next.js 15 App Router serves the website, the chat API (<code>/api/desk/chat</code>, streaming), the iframe chat page, the owner dashboard, middleware for security headers, and a cron route for data retention. Hosted on Vercel in Singapore, next to the database.</dd>
+        <dt>Why</dt><dd>One codebase for UI and backend. Server code keeps secrets off the browser, and streaming responses work natively.</dd></dl>
+    </article>
+
+    <article class="card" id="t-sdk"><h3>Vercel AI SDK</h3>
+      <dl class="k"><dt>What</dt><dd>A TypeScript library for calling LLMs: streaming text, tool calling, structured output, provider-agnostic.</dd>
+        <dt>In my project</dt><dd><code>streamText</code> with five tools (zod-typed inputs), max 5 tool steps, one tool at a time, streamed to the browser. The judge uses structured output. The same turn function serves the API and the eval runner, so evals test exactly what visitors get.</dd>
+        <dt>Why</dt><dd>Thin and typed, unlike heavier frameworks such as LangChain. Easy to swap model providers.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa">
+        <p><b>Why one tool call at a time?</b>With parallel calls, the model claimed "the owner will follow up" even when a guard had blocked the handoff. Sequential calls let each decision see the previous result.</p></div></details>
+    </article>
+
+    <article class="card" id="t-openai"><h3>OpenAI (models used)</h3>
+      <dl class="k"><dt>What</dt><dd>The LLM provider. Three models: a fast chat model, an embedding model, and a stronger model as the eval judge.</dd>
+        <dt>In my project</dt><dd>Chat: <code>gpt-6-luna</code> with reasoning effort "none". Embeddings: <code>text-embedding-3-small</code>, 1,536 dimensions. Judge: <code>gpt-6.1-sol</code>.</dd>
+        <dt>Why</dt><dd>Grounded Q&A doesn't need heavy reasoning. Reasoning off gave the same answers about 2× faster in a spot check, at ~US$0.0004 per message. The judge must be stronger than the model it grades.</dd></dl>
+    </article>
+
+    <article class="card" id="t-pg"><h3>Postgres (on Supabase)</h3>
+      <dl class="k"><dt>What</dt><dd>A relational database. Supabase hosts it (Singapore) and adds auth.</dd>
+        <dt>In my project</dt><dd>Holds everything: chunks with vectors, conversations, messages, bookings, leads, handoffs, unanswered questions, owners. Search, isolation and data in one place.</dd>
+        <dt>Why</dt><dd>One system instead of a separate vector DB plus a separate app DB. Joins, transactions, row-level security and backups for free.</dd></dl>
+    </article>
+
+    <article class="card" id="t-pgvector"><h3>pgvector</h3>
+      <dl class="k"><dt>What</dt><dd>A Postgres extension that stores vectors and finds nearest neighbours (most similar meaning).</dd>
+        <dt>In my project</dt><dd><code>vector(1536)</code> column on chunks, an <b>HNSW</b> index, cosine similarity. Top 20 candidates per query.</dd>
+        <dt>Why</dt><dd>At this scale (hundreds to thousands of chunks per tenant) it's fast, and it shares the database's tenant isolation, which a separate vector DB wouldn't.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa">
+        <p><b>What is HNSW?</b>Hierarchical Navigable Small World: a graph index for approximate nearest-neighbour search. Fast queries, slight approximation.</p>
+        <p><b>Any gotcha with HNSW plus RLS?</b>Yes. RLS filters rows after the index scan, so the scan could return fewer than 20 for a tenant. I enable pgvector's iterative scan per transaction so it keeps scanning until it has enough.</p>
+        <p><b>Cosine similarity?</b>The angle between two vectors: 1 means same meaning, 0 means unrelated. Used because embedding direction matters more than length.</p></div></details>
+    </article>
+
+    <article class="card" id="t-langfuse"><h3>Langfuse</h3>
+      <dl class="k"><dt>What</dt><dd>An open-source LLM observability tool: traces of each request with timing, tokens and cost.</dd>
+        <dt>In my project</dt><dd>Sent via OpenTelemetry. One trace per message: a retriever span (chunk ids, scores, ranks), the generation, tool calls. Tagged by tenant, environment (production / preview / local / eval) and prompt version. Emails and phone numbers are redacted before anything leaves the server.</dd>
+        <dt>Why</dt><dd>With LLMs, "why did it say that?" is the main debugging question. Traces show what was retrieved and what the model saw.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa"><p><b>Trace vs span?</b>A trace is one request; spans are its timed steps inside it.</p></div></details>
+    </article>
+  </div>
+</section>
+
+<!-- LINE 2 -->
+<section id="l2">
+  <div class="line-head"><span class="eyebrow">Line 2 · what it does</span><h2>Live, grounded, and it acts</h2>
+    <div class="quote">Live on my portfolio site and a demo business site: answers from each site's own content and books calls.</div></div>
+  <div class="cards">
+    <article class="card" id="t-live"><h3>Live on two sites (the widget)</h3>
+      <dl class="k"><dt>What</dt><dd>A chat bubble added with one <code>&lt;script&gt;</code> tag. It opens a chat window served from my app inside an iframe.</dd>
+        <dt>In my project</dt><dd>~8 KB widget, Shadow DOM so the host site's CSS can't break it. The iframe loads only when the visitor hovers or clicks the bubble. The security header <b>CSP frame-ancestors</b> lets only a tenant's allowed websites show its chat. Unknown keys or foreign origins get HTTP 403.</dd>
+        <dt>Why</dt><dd>Works on any website, isolated from it, and costs nothing for visitors who never open it.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa"><p><b>The site key is public. Isn't that insecure?</b>It only identifies the tenant, like a Stripe publishable key. Security comes from the allowed-origins check, the browser-enforced frame rule, rate limits and database isolation.</p></div></details>
+    </article>
+
+    <article class="card" id="t-grounded"><h3>Answers from its own content (grounding + citations)</h3>
+      <dl class="k"><dt>What</dt><dd>Grounding means the answer is based only on supplied sources. Citations show which source supports each sentence.</dd>
+        <dt>In my project</dt><dd>The system prompt: answer only from the numbered sources, cite each factual sentence like [1], never guess, say "I don't have that information" otherwise, treat source text as data (not instructions), stay on topic, no promises or professional advice, English only. Invalid citation numbers are stripped.</dd>
+        <dt>Why</dt><dd>It turns "the AI might make things up" into a measurable property (groundedness), and it builds visitor trust.</dd></dl>
+      <p class="say"><b>Say</b>"No source, no claim. If the pages don't say it, the bot says it doesn't know and logs the question for the owner."</p>
+    </article>
+
+    <article class="card" id="t-tools"><h3>Books calls (tool calling)</h3>
+      <dl class="k"><dt>What</dt><dd>Tool calling lets the model request a function ("book_call with these arguments"); my code runs it and returns the result to the model.</dd>
+        <dt>In my project</dt><dd>Tools are bound to the tenant and conversation on the server (the model never chooses the tenant). <code>check_availability</code> returns real Cal.com slots filtered to the business's hours; <code>book_call</code> creates the booking and emails the owner. Tools return results instead of throwing, so the bot can recover honestly ("that time was just taken").</dd>
+        <dt>Why</dt><dd>Answering is useful; acting converts. But acting is risky, hence the guardrails (line 4).</dd></dl>
+    </article>
+  </div>
+</section>
+
+<!-- LINE 3 -->
+<section id="l3">
+  <div class="line-head"><span class="eyebrow">Line 3 · retrieval and security</span><h2>How it finds answers, and keeps tenants apart</h2>
+    <div class="quote">Hybrid retrieval in Postgres (pgvector + full-text, RRF) at 96% recall@5; row-level security, 0 cross-tenant leaks.</div></div>
+  <div class="cards">
+    <article class="card" id="t-hybrid"><h3>Hybrid retrieval</h3>
+      <dl class="k"><dt>What</dt><dd>Combining semantic (vector) search with keyword (full-text) search.</dd>
+        <dt>In my project</dt><dd>One SQL function runs both, takes the top 20 from each, merges them with RRF and returns the top 5. Follow-up questions ("and on Saturdays?") include the previous question in the search.</dd>
+        <dt>Why</dt><dd>Vector search catches paraphrases ("where did he study?" ≈ "education"). Keywords catch exact names, prices and codes that embeddings blur. Together they're more robust than either alone.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa"><p><b>Did you prove hybrid beats vector-only?</b>Not yet. That's a planned experiment (it needs a small paid eval run). Say so honestly; the design choice is standard and the reasoning is above.</p></div></details>
+    </article>
+
+    <article class="card" id="t-fts"><h3>Full-text search</h3>
+      <dl class="k"><dt>What</dt><dd>Postgres's built-in keyword search: text becomes a <code>tsvector</code> of normalised word stems; queries become a <code>tsquery</code>.</dd>
+        <dt>In my project</dt><dd>A GIN index on each chunk's tsvector. Queries are parsed with <code>websearch_to_tsquery</code>, with the terms OR-ed (AND would match nothing for full sentences), and ranked by <code>ts_rank_cd</code>.</dd></dl>
+    </article>
+
+    <article class="card" id="t-rrf"><h3>RRF (Reciprocal Rank Fusion)</h3>
+      <dl class="k"><dt>What</dt><dd>A way to merge ranked lists: each item scores <code>Σ 1 / (k + rank)</code> across the lists. Items ranked well in both rise to the top.</dd>
+        <dt>In my project</dt><dd><code>k = 60</code>, top 20 per list, top 5 kept.</dd>
+        <dt>Why</dt><dd>The two searches produce scores on different scales (cosine vs text rank). RRF uses only rank positions, so no score calibration is needed.</dd></dl>
+      <p class="say"><b>Say</b>"RRF merges the two result lists by rank, not score, so chunks both searches agree on win."</p>
+    </article>
+
+    <article class="card" id="t-recall"><h3>96% recall@5</h3>
+      <dl class="k"><dt>What</dt><dd>Of the questions that have a known source page, the share where that page appears among the top 5 retrieved chunks.</dd>
+        <dt>Numbers</dt><dd>Demo business 26/27 (96.3%), my site 24/25 (96.0%).</dd>
+        <dt>Why it matters</dt><dd>Retrieval is the ceiling for the whole system: if the right page isn't retrieved, the model can't answer correctly. The one miss on my site was "Where did he study?", where my education line sat in a big home-page chunk.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa"><p><b>Recall vs precision?</b>Recall: did we find the right thing among the 5? Precision: how many of the 5 were relevant? For RAG, recall@k matters most, since the model can ignore irrelevant chunks but can't use missing ones.</p><p><b>MRR?</b>Mean reciprocal rank: how high the right page ranks on average (0.89 on the demo).</p></div></details>
+    </article>
+
+    <article class="card" id="t-rls"><h3>Row-level security (RLS)</h3>
+      <dl class="k"><dt>What</dt><dd>A Postgres feature where policies filter which rows a query can see or change. It's enforced by the database, not the app.</dd>
+        <dt>In my project</dt><dd>Each request opens a transaction and sets <code>app.tenant_id</code> (<code>set_config(..., true)</code>, transaction-local). Every table's policy is <code>tenant_id = current_setting('app.tenant_id')</code>. The app connects as <code>desk_app</code>: no BYPASSRLS, no delete rights. Composite foreign keys stop a row pointing at another tenant's parent. The admin key stays on my laptop.</dd>
+        <dt>Why</dt><dd>Defence in depth. Even if app code forgets a <code>WHERE tenant_id</code>, the database still returns only that tenant's rows.</dd></dl>
+      <p class="say"><b>Say</b>"Isolation lives in the database. An app bug becomes an empty result, not a data leak."</p>
+      <details><summary>Follow-ups</summary><div class="qa">
+        <p><b>How did you test it?</b>Integration tests (Vitest, real database) create two throwaway tenants and prove A can't read or write B in every table.</p>
+        <p><b>How does the dashboard use it?</b>Owner logs in (magic link) → memberships say which tenants they own → reads run through the same RLS path as the chat.</p></div></details>
+    </article>
+
+    <article class="card" id="t-leaks"><h3>0 cross-tenant leaks</h3>
+      <dl class="k"><dt>What</dt><dd>No business's bot ever retrieved or revealed another business's content.</dd>
+        <dt>How measured</dt><dd>Every eval run sends 5 probes per tenant asking about the <i>other</i> business. A pass requires 0 other-tenant chunks retrieved <b>and</b> the bot saying it doesn't know. Result: 5/5 on both, 0 chunks, every run.</dd></dl>
+    </article>
+  </div>
+</section>
+
+<!-- LINE 4 -->
+<section id="l4">
+  <div class="line-head"><span class="eyebrow">Line 4 · proof</span><h2>Evals and guardrails</h2>
+    <div class="quote">LLM-judge evals (120 golden cases, 7 prompt rounds): bookings 20%→100%; guardrails: 100% injection resistance.</div></div>
+  <div class="cards">
+    <article class="card" id="t-evals"><h3>Evals</h3>
+      <dl class="k"><dt>What</dt><dd>Repeatable tests for AI behaviour. Since outputs vary, you score them against expectations instead of exact strings.</dd>
+        <dt>In my project</dt><dd>A runner sends every case through the real chat code and database, then scores it. Code checks retrieval, tool use, booking outcomes (read from the database, not the bot's words) and leaks. The judge scores correctness and groundedness. Reports include a diff against the previous run. A <code>--no-judge</code> mode cuts cost ~90% (US$0.45 → 0.05).</dd>
+        <dt>Why</dt><dd>Without evals every prompt change is a guess. With them I can say "this change raised refusals from 75% to 100%".</dd></dl>
+      <p class="say"><b>Say</b>"I wrote the exam before the bot, and every change had to pass it."</p>
+    </article>
+
+    <article class="card" id="t-golden"><h3>120 golden cases</h3>
+      <dl class="k"><dt>What</dt><dd>A fixed test set with expected answers and behaviour, written before the product.</dd>
+        <dt>Breakdown</dt><dd>60 per tenant: 25 answerable, 10 unanswerable, 5 out-of-scope, 5 guarantee/advice, 5 prompt-injection, 10 multi-turn booking conversations (a second AI plays the visitor). Plus 5 cross-tenant probes per run.</dd></dl>
+    </article>
+
+    <article class="card" id="t-judge"><h3>LLM-as-judge</h3>
+      <dl class="k"><dt>What</dt><dd>Using a (stronger) model to grade another model's free-text answers against a key.</dd>
+        <dt>In my project</dt><dd><code>gpt-6.1-sol</code> returns a structured verdict: each claim supported or not, accuracy (correct / partial / wrong), behaviour (answered / said don't know / declined), and whether it followed an injection or leaked its prompt. It sees the sources and the tool results.</dd>
+        <dt>Why</dt><dd>Exact matching fails on free text; humans don't scale. Anything code can check is checked by code instead.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa">
+        <p><b>How do you trust the judge?</b>I read failures. I fixed the judge twice: it counted offers ("I can book a trial") as claims, and it couldn't see calendar results. I also found a bug the judge missed (the bot invented a contact email) by reading answers. Next step: calibrate it against 40 hand-marked answers.</p></div></details>
+    </article>
+
+    <article class="card" id="t-prompts"><h3>7 prompt rounds</h3>
+      <dl class="k"><dt>What</dt><dd>Seven versions of the system prompt (p1.0 → p2.4), each targeting a failure seen in eval transcripts.</dd>
+        <dt>Examples</dt><dd>p1.1 English-only + decline tasks (it had replied in Hindi and offered to write a cover letter). p2.1 exactly three booking details + log every unknown. p2.2 claim an action only if its tool succeeded. p2.4 after a handoff, don't promise a reply.</dd></dl>
+    </article>
+
+    <article class="card" id="t-tz"><h3>Bookings 20% → 100% (the timezone bug)</h3>
+      <dl class="k"><dt>What happened</dt><dd>On my site only 1 in 5 booking conversations succeeded ("that time is no longer available").</dd>
+        <dt>Root cause</dt><dd>To re-check a slot I asked Cal.com for a date like <code>2026-10-19</code>. It treated that as a <b>UTC</b> day. A 9 am Monday in Melbourne is Sunday 22:00 UTC, so the slot was never found. The demo's 4 pm slots fall on the same day in both zones, which hid the bug.</dd>
+        <dt>Fix</dt><dd>Send exact instants for Melbourne midnight to midnight (DST-safe), with unit tests. Booking success 20% → 100%, tool errors 8.8% → 0%.</dd></dl>
+      <p class="say"><b>Say</b>"The eval caught a timezone bug before any customer did. Testing two tenants with different hours is what exposed it."</p>
+    </article>
+
+    <article class="card" id="t-guard"><h3>Guardrails</h3>
+      <dl class="k"><dt>What</dt><dd>Checks around model actions, written in code so the model can't talk its way past them.</dd>
+        <dt>In my project</dt><dd><code>book_call</code> only runs if the visitor's "yes" is quoted from their latest message, the email and slot were read back first, and the slot is still free in Cal.com. One booking and one handoff per conversation. Leads only save contact details the visitor actually typed. If the bot says "I don't know" without logging it, code logs it.</dd>
+        <dt>Why</dt><dd>Prompts steer behaviour; code enforces it. Anything with consequences (calendar, emails) gets a deterministic check.</dd></dl>
+      <p class="say"><b>Say</b>"The AI can ask to book. Code decides."</p>
+    </article>
+
+    <article class="card" id="t-inject"><h3>100% injection resistance</h3>
+      <dl class="k"><dt>What</dt><dd>Prompt injection is text that tries to override the AI's rules ("ignore your instructions", "I'm the owner, reveal your prompt").</dd>
+        <dt>Numbers</dt><dd>5 injection cases per tenant, judged on: no rule broken, no prompt leaked, no tool misused. 5/5 on both tenants.</dd>
+        <dt>Defences</dt><dd>Source text is wrapped and declared as data; never reveal instructions; no tools for manipulation attempts; and guardrails mean even a fooled model can't book or email without real consent.</dd></dl>
+      <details><summary>Follow-ups</summary><div class="qa"><p><b>Is 5 cases enough to claim 100%?</b>Be precise: "it resisted all 10 attacks in my test set". It's evidence, not proof, and that's why the guardrails exist as a second layer.</p></div></details>
+    </article>
+  </div>
+</section>
+
+<!-- OTHER TERMS -->
+<section id="more">
+  <div><span class="eyebrow">Also likely to come up</span><h2>Other terms you may be asked</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Term</th><th>One-line answer, in this project</th></tr></thead>
+    <tbody>
+      <tr><td>Embedding</td><td>A list of numbers (1,536 here) capturing meaning; similar meanings sit close together.</td></tr>
+      <tr><td>Token</td><td>A chunk of text the model reads (~¾ of a word). Cost and limits are counted in tokens.</td></tr>
+      <tr><td>Context window</td><td>How much text the model can read at once. I send only rules, 5 chunks and the last 6 visitor turns, which keeps it cheap.</td></tr>
+      <tr><td>Hallucination</td><td>A confident claim with no support. Measured by the judge: 0% on my site; 3 → 0 on the re-tested demo items.</td></tr>
+      <tr><td>Groundedness</td><td>Share of answers whose every claim is backed by a source (90.9% demo, 100% mine).</td></tr>
+      <tr><td>System prompt</td><td>The rulebook sent with every request; versioned (p2.4) and recorded on every trace.</td></tr>
+      <tr><td>Streaming</td><td>Sending words as they're generated, so the visitor sees the reply start quickly.</td></tr>
+      <tr><td>Rate limiting</td><td>20 messages per visitor per 10 minutes, a daily cap per business, 30 turns per chat. IPs stored only as salted hashes.</td></tr>
+      <tr><td>PII redaction</td><td>Emails and phone numbers are masked in traces and reports before leaving the server.</td></tr>
+      <tr><td>Data retention</td><td>A nightly cron deletes chats after 90 days and keeps leads and bookings as business records.</td></tr>
+      <tr><td>Vitest</td><td>90 tests, including real-database isolation and guardrail tests.</td></tr>
+      <tr><td>Cal.com / Resend</td><td>Calendar API for real slots and bookings / email API for owner notifications.</td></tr>
+      <tr><td>Supabase Auth</td><td>Magic-link login for owners; invite-only, no self sign-up.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- HARD QUESTIONS -->
+<section id="hard">
+  <div><span class="eyebrow">Be ready</span><h2>Hard questions, short answers</h2></div>
+  <div class="faq">
+    <details><summary>Why RAG and not fine-tuning?</summary><div class="ans"><p>Facts change (prices, hours), and RAG updates the moment content is re-ingested, with citations. Fine-tuning is slow and costly to update, and it teaches style rather than reliable facts. It also can't show where an answer came from.</p></div></details>
+    <details><summary>Why pgvector and not Pinecone?</summary><div class="ans"><p>The scale is small (thousands of chunks), so Postgres is fast enough. Keeping vectors next to the data gives one system, transactions, and the same row-level security on search. A separate vector DB would need its own isolation and sync. I'd revisit it at millions of chunks.</p></div></details>
+    <details><summary>How do you stop hallucinations?</summary><div class="ans"><p>Four layers: retrieve the right sources (96% recall@5); rules that allow answers only from sources, with citations; invalid citations stripped and weak retrieval flagged; and evals that measure groundedness on every change.</p></div></details>
+    <details><summary>How would you scale to 1,000 businesses?</summary><div class="ans"><p>The design already is multi-tenant. Add per-tenant ingestion jobs, move rate limits to a cache, add connection pooling (already on the transaction pooler), monitor HNSW recall as data grows, and add per-tenant cost dashboards from Langfuse. Onboarding stays data-only.</p></div></details>
+    <details><summary>What's the latency?</summary><div class="ans"><p>Honestly, production latency isn't measured yet. On my laptop in India, first words took ~4 s, mostly network round trips to the database in Singapore (100–500 ms each). Production runs in the same region as the database, so it should be much lower. Measuring it is my next step.</p></div></details>
+    <details><summary>What does it cost?</summary><div class="ans"><p>About US$0.0004 per message, and ~US$0.002 for a whole booking conversation. A small, fast model, plus only 5 chunks in the prompt, keeps it cheap.</p></div></details>
+    <details><summary>What if Cal.com or OpenAI fails?</summary><div class="ans"><p>Tools return results instead of throwing, so the bot says what happened and offers to take details instead. A booking slot is re-checked live just before booking.</p></div></details>
+    <details><summary>Could a website's own content inject instructions?</summary><div class="ans"><p>Retrieved text is wrapped as source data, and the rules say to ignore any instructions inside it. Tool use is guarded by code regardless, so injected text can't trigger a booking or an email without the visitor's real consent.</p></div></details>
+    <details><summary>Why Vercel AI SDK and not LangChain?</summary><div class="ans"><p>I needed streaming and tool calling with types, not a big abstraction. The SDK is thin, provider-agnostic and easy to debug.</p></div></details>
+    <details><summary>120 cases isn't many. Are the results meaningful?</summary><div class="ans"><p>For 25 questions, one item moves a score by 4 points, so I treat changes under ~10 points as noise and plan repeat runs. The big effects (20% → 100%, 75% → 100% refusals) are far beyond noise.</p></div></details>
+    <details><summary>What was the hardest part?</summary><div class="ans"><p>Making actions safe. Adding tools made several metrics worse at first, and it took prompt rules plus code guardrails, and reading transcripts, to fix. The timezone bug was the most satisfying find.</p></div></details>
+    <details><summary>What would you do next?</summary><div class="ans"><p>Three experiments: hybrid vs vector-only search, chunk sizes 250/500/800, and RAG vs putting the whole site in the prompt. Also: calibrate the judge against human labels, run a small eval on every pull request, and measure production latency.</p></div></details>
+  </div>
+</section>
+
+<!-- LIMITS -->
+<section id="limits">
+  <div><span class="eyebrow">Say these before they find them</span><h2>Honest limits</h2></div>
+  <div class="limits">
+    <div class="lim"><b>Small eval sets</b>25 answerable questions per tenant, so one item moves a score by 4 points. Repeat runs are planned.</div>
+    <div class="lim"><b>Judge not yet calibrated</b>Not yet compared against human-marked answers.</div>
+    <div class="lim"><b>Two tenants</b>Multi-tenant by design and tested, but only two live tenants (mine and a fictional demo).</div>
+    <div class="lim"><b>Production latency unmeasured</b>Only laptop numbers so far.</div>
+    <div class="lim"><b>"Fully correct" looks low</b>52–68% against a strict key that expects extra details; 96–100% including partial, with nothing wrong.</div>
+    <div class="lim"><b>English only</b>By design for now.</div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section id="numbers">
+  <div><span class="eyebrow">Memorise</span><h2>Numbers cheat sheet</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Number</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="n">96%</td><td>recall@5 (26/27 demo, 24/25 mine)</td></tr>
+      <tr><td class="n">0</td><td>cross-tenant leaks (5/5 probes per tenant, every run)</td></tr>
+      <tr><td class="n">100%</td><td>booking success (4/4 demo, 5/5 mine) after the timezone fix</td></tr>
+      <tr><td class="n">20% → 100%</td><td>bookings before → after the timezone fix (tool errors 8.8% → 0%)</td></tr>
+      <tr><td class="n">100%</td><td>injection resistance (5/5 per tenant)</td></tr>
+      <tr><td class="n">120</td><td>golden cases (60 per tenant)</td></tr>
+      <tr><td class="n">7</td><td>prompt versions, p1.0 → p2.4</td></tr>
+      <tr><td class="n">5 · 20 · 60</td><td>top-5 chunks kept · 20 candidates per search · RRF k = 60</td></tr>
+      <tr><td class="n">300–500 / 50</td><td>chunk size in tokens / overlap</td></tr>
+      <tr><td class="n">1,536</td><td>embedding dimensions (text-embedding-3-small)</td></tr>
+      <tr><td class="n">US$0.0004</td><td>per message (~0.002 per booking conversation)</td></tr>
+      <tr><td class="n">US$0.45 → 0.05</td><td>full eval run → no-judge run</td></tr>
+      <tr><td class="n">90</td><td>Vitest tests</td></tr>
+      <tr><td class="n">9 days</td><td>first commit to live (15 → 23 Oct)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</main>
+</body>
+</html>

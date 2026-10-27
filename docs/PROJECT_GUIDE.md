@@ -269,6 +269,7 @@ You run these from your laptop. They're never part of the live website.
 | File | What it is |
 |---|---|
 | `PROJECT_GUIDE.md` | This file |
+| `front-desk/INTERVIEW_PREP.html` | Interview prep: every resume term explained (what, how, why), hard questions, limits, numbers |
 | `front-desk/RESUME_KIT.md` | Resume bullets, skills and LinkedIn entries, with the evidence for every number |
 | `front-desk/FUTURE.md` | Work on hold because it costs OpenAI money, with costs and commands |
 | `front-desk/REEL_BRIEF.md` | Brief for writing the 90-second Instagram reel: facts, screens to record, structure |
