@@ -98,7 +98,7 @@ Likely new work (to confirm in the plan):
 | Shop tools: `show_products` (cards from the catalogue in settings, so prices, images and links are always real), `share_link` (only links from settings; once per conversation unless asked), `mark_unanswered` | `lib/desk/agent/tools.ts` (`buildShopTools`) |
 | Optional chat theme (colours, Manrope/Prata, avatar, greeting) + product cards + link buttons | `lib/desk/agent/tenant.ts` (`theme`, `links`, `catalog`), `app/desk/_components/ChatPanel.tsx`, `app/desk/embed/page.tsx` |
 | Widget options: `data-icon` (mascot), `data-name`, `data-teaser` (pop-up line), `data-color`, `data-panel`, `data-border` | `public/desk/widget.js` |
-| Look-alike homepage: concept-demo bar, announcement bar, hero, essentials, CBM, singles grid, banner, combos grid, story, footer, `noindex` + `robots.txt` | `scripts/build-islandbeauty-site.ts` → `islandbeauty-site/` |
+| Look-alike homepage following the real one section by section (announcement bar, overlay header, hero + essentials on one beach photo, Dual Barrier Matrix, "More Than Skincare" banner, skin-story stamps, singles rail, marquee, founder story, video thumbnails, statement, combos rail, ISLAND Visa, blog notes, water footer), a floating "Concept demo" pill bottom-left, `noindex` + `robots.txt` | `scripts/build-islandbeauty-site.ts` → `islandbeauty-site/` (artwork in `assets/` + `manifest.json`) |
 
 Harsh's and Northgate's front desks are unchanged: same prompt (`p2.4`), same tools, same widget and chat look (checked visually; 64 desk tests pass).
 
@@ -125,3 +125,8 @@ Harsh's and Northgate's front desks are unchanged: same prompt (`p2.4`), same to
 - `share_link` is limited to once per conversation in code, not just in the prompt: the model offered the tribe link twice in a row.
 - Ingest: 27 documents, 110 chunks, about US$0.001. Manual chat tests cost about US$0.01 in total.
 - Found on their site (useful for the pitch): the FAQ says `support@islandbeauty.com`, but the policies say `care@islandbeauty.in`. The homepage grid shows "10% off" prices that aren't in the page HTML (added by JavaScript), so Isla quotes the product-page prices.
+- Homepage v2 (Harsh: "not looking like the official one"): rebuilt to the real page's 14 sections, with sizes measured at 1440px (title Manrope 170px, Prata 54px headings, 80px gutters). Card badges, subtitles and ratings are copied from their homepage (`MERCH` in the build script).
+- The hero bottle was stretched: global `img { max-width: 100% }` without `height: auto` kept the 1049px height attribute. Fixed with `height: auto` and the real 713×1069 size.
+- The demo notice moved from a top bar to a floating pill bottom-left (Isla is bottom-right). It shows the full text on desktop and collapses to "Concept demo" (tap to expand) on phones.
+- Artwork: photos saved as JPEG; transparent art and the CBM animation as WebP (13.7 MB GIF → 2.2 MB). 4 MB in total.
+- The cards show product-page prices (₹749 etc.). Their homepage shows "10% off" singles prices added by JavaScript, which Isla can't see, so the page and Isla stay consistent.

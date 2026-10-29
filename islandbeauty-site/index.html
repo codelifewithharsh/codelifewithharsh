@@ -10,229 +10,436 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/beach.jpg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="demo-bar">
-    Concept demo by <a href="https://www.codelifewithharsh.com" target="_blank" rel="noopener">Harsh Goyal</a> · not affiliated with ISLAND Beauty ·
-    <a href="https://www.islandbeauty.in" target="_blank" rel="noopener">Shop the real store ↗</a>
-  </div>
-  <div class="announce" aria-label="Store highlights">
-    <div class="announce-track">
-      <span>Co-founded &amp; formulated by Korean skincare expert Jinsoon Lee</span><span>Free Shipping · COD Available · 7-Day Easy Returns</span><span>Free ISLAND pouch on orders above ₹1,999</span><span>Co-founded &amp; formulated by Korean skincare expert Jinsoon Lee</span><span>Free Shipping · COD Available · 7-Day Easy Returns</span><span>Free ISLAND pouch on orders above ₹1,999</span>
+  <div class="top">
+    <div class="announce" aria-label="Store highlights">
+      <div class="announce-track"><span>Co-founded &amp; formulated by Korean skincare expert Jinsoon Lee</span><span>Free Shipping · COD Available · 7-Day Easy Returns</span><span>Free ISLAND pouch on orders above ₹1,999</span><span>Co-founded &amp; formulated by Korean skincare expert Jinsoon Lee</span><span>Free Shipping · COD Available · 7-Day Easy Returns</span><span>Free ISLAND pouch on orders above ₹1,999</span><span>Co-founded &amp; formulated by Korean skincare expert Jinsoon Lee</span><span>Free Shipping · COD Available · 7-Day Easy Returns</span><span>Free ISLAND pouch on orders above ₹1,999</span><span>Co-founded &amp; formulated by Korean skincare expert Jinsoon Lee</span><span>Free Shipping · COD Available · 7-Day Easy Returns</span><span>Free ISLAND pouch on orders above ₹1,999</span></div>
     </div>
+    <header class="header">
+      <a class="header-shop" href="https://www.islandbeauty.in/collections/shop-all" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Shop All</span></a>
+      <a class="logo" href="/" aria-label="ISLAND Beauty home"><img src="assets/logo.webp" alt="ISLAND Beauty" width="136" height="50"></a>
+      <div class="header-icons">
+        <a href="https://www.islandbeauty.in/account" target="_blank" rel="noopener" aria-label="Account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12.5-4.3M19 15v6M16 18h6"/></svg></a>
+        <a href="https://www.islandbeauty.in/search" target="_blank" rel="noopener" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <a href="https://www.islandbeauty.in/cart" target="_blank" rel="noopener" class="cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Cart</span></a>
+      </div>
+    </header>
   </div>
-
-  <header class="header">
-    <a class="header-shop" href="https://www.islandbeauty.in/collections/all" target="_blank" rel="noopener"><span class="burger" aria-hidden="true"></span>Shop All</a>
-    <nav class="header-nav" aria-label="Main"><a href="https://www.islandbeauty.in/collections/singles" target="_blank" rel="noopener">Singles</a><a href="https://www.islandbeauty.in/collections/combos" target="_blank" rel="noopener">Combos</a><a href="https://www.islandbeauty.in/pages/ingredients" target="_blank" rel="noopener">Ingredients</a><a href="https://www.islandbeauty.in/pages/our-story" target="_blank" rel="noopener">About Us</a><a href="https://www.islandbeauty.in/pages/faq" target="_blank" rel="noopener">FAQ's</a></nav>
-    <a class="logo" href="/" aria-label="ISLAND Beauty home"><img src="assets/logo.png" alt="ISLAND" width="136" height="50"></a>
-    <div class="header-icons">
-      <a href="https://www.islandbeauty.in/search" target="_blank" rel="noopener" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-      <a href="https://www.islandbeauty.in/account" target="_blank" rel="noopener" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
-      <a href="https://www.islandbeauty.in/cart" target="_blank" rel="noopener" class="cart"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart</a>
-    </div>
-  </header>
 
   <main>
-    <section class="hero">
-      <h1 class="hero-title">BARRIER FIRST</h1>
-      <img class="hero-bottle" src="assets/hero-toner.png" alt="Purity in a Drop toner" width="700" height="1049">
-      <p class="hero-left">Korean-inspired formulas, adapted for Indian skin.</p>
-      <p class="hero-right">Deep hydration. Strengthened barrier. Everyday calm.</p>
-      <a class="pill hero-cta" href="#essentials">Explore the Ritual <span class="pill-arrow">↗</span></a>
-    </section>
+    <div class="beach">
+      <section class="hero">
+        <img class="hero-bottle" src="assets/hero-toner.webp" alt="Purity in a Drop Toner &amp; Essence" width="713" height="1069" fetchpriority="high">
+        <h1 class="hero-title">Barrier First</h1>
+        <div class="hero-sides">
+          <p class="glow">Korean-inspired formulas, adapted for Indian skin.</p>
+          <p class="glow glow-right">Deep hydration. Strengthened barrier. Everyday calm.</p>
+        </div>
+        <a class="pill hero-cta" href="#essentials" ><span class="pill-label">Explore the Ritual</span><span class="pill-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+      </section>
 
-    <section class="essentials" id="essentials">
-      <p class="eyebrow">Discover the ritual</p>
-      <h2 class="serif">Your ISLAND Essentials</h2>
-      <div class="ess-row">
-        <a class="ess" href="https://www.islandbeauty.in/products/clean-in-a-melt-hydrating-cleanser" target="_blank" rel="noopener">
-          <img src="assets/mockup-cleanser.png" alt="Clean in a Melt" loading="lazy">
-          <span class="ess-name serif">Clean in a Melt</span><span class="ess-sub">The Barrier Cleanse</span></a>
-        <a class="ess" href="https://www.islandbeauty.in/products/purity-in-a-drop-toner-essence" target="_blank" rel="noopener">
-          <img src="assets/mockup-toner.png" alt="Purity in a Drop" loading="lazy">
-          <span class="ess-name serif">Purity in a Drop</span><span class="ess-sub">The Barrier Reset</span></a>
-        <a class="ess" href="https://www.islandbeauty.in/products/dew-drop-hydrating-glow-serum" target="_blank" rel="noopener">
-          <img src="assets/mockup-serum.png" alt="Dew Drop" loading="lazy">
-          <span class="ess-name serif">Dew Drop</span><span class="ess-sub">The Barrier Repair</span></a>
-        <a class="ess" href="https://www.islandbeauty.in/products/morning-dew-barrier-defence-moisturiser" target="_blank" rel="noopener">
-          <img src="assets/mockup-moisturiser.png" alt="Morning Dew" loading="lazy">
-          <span class="ess-name serif">Morning Dew</span><span class="ess-sub">The Barrier Defense</span></a>
-        <a class="ess" href="https://www.islandbeauty.in/products/melt-on-hydrating-lip-repair-balm" target="_blank" rel="noopener">
-          <img src="assets/mockup-lipbalm.png" alt="Melt On" loading="lazy">
-          <span class="ess-name serif">Melt On</span><span class="ess-sub">Barrier-first lip treatment</span></a>
-      </div>
-    </section>
+      <section class="essentials" id="essentials">
+        <p class="eyebrow">Discover the ritual</p>
+      <h2 class="h2">Your ISLAND Essentials</h2>
+        <div class="ess-row">
+          <a class="ess" href="https://www.islandbeauty.in/products/clean-in-a-melt-hydrating-cleanser" target="_blank" rel="noopener">
+            <span class="ess-img"><img src="assets/mockup-cleanser.webp" alt="Clean in a Melt" loading="lazy"></span>
+            <span class="ess-name">Clean in a Melt</span><span class="ess-sub">The Barrier Cleanse</span></a>
+          <a class="ess" href="https://www.islandbeauty.in/products/purity-in-a-drop-toner-essence" target="_blank" rel="noopener">
+            <span class="ess-img"><img src="assets/mockup-toner.webp" alt="Purity in a Drop" loading="lazy"></span>
+            <span class="ess-name">Purity in a Drop</span><span class="ess-sub">The Barrier Reset</span></a>
+          <a class="ess" href="https://www.islandbeauty.in/products/dew-drop-hydrating-glow-serum" target="_blank" rel="noopener">
+            <span class="ess-img"><img src="assets/mockup-serum.webp" alt="Dew Drop" loading="lazy"></span>
+            <span class="ess-name">Dew Drop</span><span class="ess-sub">The Barrier Repair</span></a>
+          <a class="ess" href="https://www.islandbeauty.in/products/morning-dew-barrier-defence-moisturiser" target="_blank" rel="noopener">
+            <span class="ess-img"><img src="assets/mockup-moisturiser.webp" alt="Morning Dew" loading="lazy"></span>
+            <span class="ess-name">Morning Dew</span><span class="ess-sub">The Barrier Defense</span></a>
+          <a class="ess" href="https://www.islandbeauty.in/products/melt-on-hydrating-lip-repair-balm" target="_blank" rel="noopener">
+            <span class="ess-img"><img src="assets/mockup-lipbalm.webp" alt="Melt On" loading="lazy"></span>
+            <span class="ess-name">Melt On</span><span class="ess-sub">Barrier-first lip treatment</span></a>
+        </div>
+      </section>
+    </div>
 
     <section class="cbm">
       <p class="eyebrow">Core Barrier Matrix™</p>
-      <h2 class="serif">Dual Barrier Matrix</h2>
-      <p class="lead">Powered by Ceramide Lipid Layer (CBM-A) to rebuild and deeply hydrate and Ectoin Stress Shield (CBM-B) to protect against environmental stressors.</p>
-      <div class="cbm-grid">
-        <div class="cbm-card"><span class="cbm-badge">CBM A</span><h3 class="serif">Repair</h3><p>Repairs your skin barrier and brings it back to its healthiest state.</p></div>
-        <div class="cbm-card"><span class="cbm-badge">CBM B</span><h3 class="serif">Defend</h3><p>Locks in hydration and protects your skin from everyday damage.</p></div>
+      <h2 class="h2">Dual Barrier Matrix</h2>
+      <p class="lead">Powered by Ceramide Lipid Layer (CBM-A) to rebuild and deeply hydrate and Ectoin Stress Shield (CBM-B) to protect against environmental sensors.</p>
+      <div class="cbm-visual">
+        <div class="cbm-label"><h3>CBM A - Repair</h3><p>Repairs your skin barrier and brings it back to its healthiest state.</p></div>
+        <img src="assets/cbm.webp" alt="Core Barrier Matrix: the skin barrier, repaired and defended" loading="lazy" width="700" height="368">
+        <div class="cbm-label"><h3>CBM B - Defend</h3><p>Locks in hydration and protects your skin from everyday damage.</p></div>
       </div>
-      <a class="pill" href="https://www.islandbeauty.in/pages/ingredients" target="_blank" rel="noopener">Learn More <span class="pill-arrow">↗</span></a>
+      <a class="pill " href="https://www.islandbeauty.in/pages/ingredients" target="_blank" rel="noopener"><span class="pill-label">Learn More</span><span class="pill-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
     </section>
 
-    <section class="shop" id="shop">
+    <section class="quiz">
+      <picture>
+        <source media="(max-width: 749px)" srcset="assets/ritual-banner-mobile.jpg">
+        <img src="assets/ritual-banner.jpg" alt="" loading="lazy">
+      </picture>
+      <div class="quiz-copy">
+        <h2 class="h2 left">More Than Skincare.<br>Barrier Care.</h2>
+        <p>Meet the CBM powered essentials for stronger, healthier skin every day.</p>
+        <a class="pill " href="https://www.islandbeauty.in/collections/shop-all" target="_blank" rel="noopener"><span class="pill-label">Shop All</span><span class="pill-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+      </div>
+    </section>
+
+    <section class="stories">
+      <p class="eyebrow">Real skin stories</p>
+      <h2 class="h2">Fits Into Real Skin Routines</h2>
+      <div class="stamps">
+        <figure class="stamp perf">
+          <span class="stamp-photo"><img src="assets/story-umang.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>I have combination skin, so finding the right hydration is always tricky. Dew Drop gives me moisture where I need it without making my T-zone feel greasy.</blockquote>
+          <figcaption><b>Umang</b><span>Dew Drop Serum</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf tilt-r">
+          <span class="stamp-photo"><img src="assets/story-shreya.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>I love how soft and fresh my face feels after using this. It gives hydration without making my skin feel heavy or coated.</blockquote>
+          <figcaption><b>Shreya</b><span>Purity in a drop toner and essence</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf">
+          <span class="stamp-photo"><img src="assets/story-ishita.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>I didn't realise how damaged my barrier was until I started using this. My skin feels softer, less tight, and way more balanced now.</blockquote>
+          <figcaption><b>Ishita</b><span>Clean in a Melt</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf tilt-r">
+          <span class="stamp-photo"><img src="assets/story-priya.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>The texture is everything. It melts onto my lips and leaves them feeling comfortable with the prettiest healthy-looking finish.</blockquote>
+          <figcaption><b>Priya</b><span>Melt on</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf">
+          <span class="stamp-photo"><img src="assets/story-radhika.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>My skin feels pumper and smoother after using this. The hydration is just amazing.</blockquote>
+          <figcaption><b>Radhika</b><span>Morning Dew</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf tilt-r" aria-hidden="true">
+          <span class="stamp-photo"><img src="assets/story-umang.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>I have combination skin, so finding the right hydration is always tricky. Dew Drop gives me moisture where I need it without making my T-zone feel greasy.</blockquote>
+          <figcaption><b>Umang</b><span>Dew Drop Serum</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf" aria-hidden="true">
+          <span class="stamp-photo"><img src="assets/story-shreya.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>I love how soft and fresh my face feels after using this. It gives hydration without making my skin feel heavy or coated.</blockquote>
+          <figcaption><b>Shreya</b><span>Purity in a drop toner and essence</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf tilt-r" aria-hidden="true">
+          <span class="stamp-photo"><img src="assets/story-ishita.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>I didn't realise how damaged my barrier was until I started using this. My skin feels softer, less tight, and way more balanced now.</blockquote>
+          <figcaption><b>Ishita</b><span>Clean in a Melt</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf" aria-hidden="true">
+          <span class="stamp-photo"><img src="assets/story-priya.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>The texture is everything. It melts onto my lips and leaves them feeling comfortable with the prettiest healthy-looking finish.</blockquote>
+          <figcaption><b>Priya</b><span>Melt on</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+        <figure class="stamp perf tilt-r" aria-hidden="true">
+          <span class="stamp-photo"><img src="assets/story-radhika.jpg" alt="" loading="lazy"><img class="stamp-shell" src="assets/stamp-shell.webp" alt="" loading="lazy"></span>
+          <blockquote><span class="q">“</span>My skin feels pumper and smoother after using this. The hydration is just amazing.</blockquote>
+          <figcaption><b>Radhika</b><span>Morning Dew</span><span class="stars" aria-label="5 stars">★★★★★</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="collection singles">
       <p class="eyebrow">The barrier ritual</p>
-      <h2 class="serif">Built For Skin In Its Element</h2>
-      <div class="grid">
-        <a class="card" href="https://www.islandbeauty.in/products/purity-in-a-drop-toner-essence" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/purity-in-a-drop-toner-essence.jpg" alt="Purity in a Drop Toner &amp; Essence" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">A Korean rice water toner for clogged, textured skin.</span>
-            <span class="card-name">Purity in a Drop Toner &amp; Essence</span>
-            <span class="card-price"><b>₹1,199</b></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/clean-in-a-melt-hydrating-cleanser" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/clean-in-a-melt-hydrating-cleanser.jpg" alt="Clean in a Melt Cleanser" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">A sorbet cleanser that melts away the day.</span>
-            <span class="card-name">Clean in a Melt Cleanser</span>
-            <span class="card-price"><b>₹899</b></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/morning-dew-barrier-defence-moisturiser" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/morning-dew-barrier-defence-moisturiser.jpg" alt="Morning Dew Barrier Moisturiser" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">A lightweight barrier moisturiser made for Indian weather.</span>
-            <span class="card-name">Morning Dew Barrier Moisturiser</span>
-            <span class="card-price"><b>₹1,499</b></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/dew-drop-hydrating-glow-serum" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/dew-drop-hydrating-glow-serum.jpg" alt="Dew Drop Glow Serum" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">A 50% Korean rice water serum for dull, uneven skin.</span>
-            <span class="card-name">Dew Drop Glow Serum</span>
-            <span class="card-price"><b>₹1,699</b></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
+      <h2 class="h2">Built For Skin In Its Element</h2>
+      <div class="rail">
         <a class="card" href="https://www.islandbeauty.in/products/melt-on-hydrating-lip-repair-balm" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/melt-on-hydrating-lip-repair-balm.jpg" alt="Melt On Lip Repair Balm" loading="lazy" width="600" height="750"></span>
+          <span class="card-media">
+            <img src="images/melt-on-hydrating-lip-repair-balm.jpg" alt="Melt On Lip Repair Balm" loading="lazy" width="600" height="750">
+            <span class="badge badge-pick">founder's pick</span>
+            <span class="rating">★ 4.93</span>
+          </span>
           <span class="card-body">
-            <span class="card-tag">Korean lip care made for Indian lips.</span>
+            <span class="card-sub">For lips that keep getting dry</span>
             <span class="card-name">Melt On Lip Repair Balm</span>
             <span class="card-price"><b>₹749</b></span>
+            <span class="card-add" aria-hidden="true">+</span>
           </span>
-          <span class="card-add" aria-hidden="true">+</span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/clean-in-a-melt-hydrating-cleanser" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/clean-in-a-melt-hydrating-cleanser.jpg" alt="Clean in a Melt Cleanser" loading="lazy" width="600" height="750">
+            <span class="badge badge-new">new</span>
+            <span class="rating">★ 4.92</span>
+          </span>
+          <span class="card-body">
+            <span class="card-sub">The Barrier Cleanse</span>
+            <span class="card-name">Clean in a Melt Cleanser</span>
+            <span class="card-price"><b>₹899</b></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/purity-in-a-drop-toner-essence" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/purity-in-a-drop-toner-essence.jpg" alt="Purity in a Drop Toner &amp; Essence" loading="lazy" width="600" height="750">
+            <span class="badge badge-new">new</span>
+            <span class="rating">★ 4.92</span>
+          </span>
+          <span class="card-body">
+            <span class="card-sub">Toner Essence</span>
+            <span class="card-name">Purity in a Drop Toner &amp; Essence</span>
+            <span class="card-price"><b>₹1,199</b></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/dew-drop-hydrating-glow-serum" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/dew-drop-hydrating-glow-serum.jpg" alt="Dew Drop Glow Serum" loading="lazy" width="600" height="750">
+            <span class="badge badge-new">new</span>
+            <span class="rating">★ 4.86</span>
+          </span>
+          <span class="card-body">
+            <span class="card-sub">The Barrier Repair</span>
+            <span class="card-name">Dew Drop Glow Serum</span>
+            <span class="card-price"><b>₹1,699</b></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/morning-dew-barrier-defence-moisturiser" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/morning-dew-barrier-defence-moisturiser.jpg" alt="Morning Dew Barrier Moisturiser" loading="lazy" width="600" height="750">
+            <span class="badge badge-new">new</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub">The Barrier Defence</span>
+            <span class="card-name">Morning Dew Barrier Moisturiser</span>
+            <span class="card-price"><b>₹1,499</b></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
         </a>
       </div>
     </section>
 
-    <section class="banner">
-      <img src="assets/ritual-banner.jpg" alt="" loading="lazy">
-      <div class="banner-copy">
-        <h2 class="serif">Skincare that protects before it perfects.</h2>
-        <p>Because healthy skin starts with a strong barrier.</p>
-        <a class="pill" href="https://www.islandbeauty.in/collections/all" target="_blank" rel="noopener">Shop Now <span class="pill-arrow">↗</span></a>
-      </div>
-    </section>
-
-    <section class="shop">
-      <p class="eyebrow">The barrier duos</p>
-      <h2 class="serif">Made To Work Better Together</h2>
-      <div class="grid">
-        <a class="card" href="https://www.islandbeauty.in/products/yusuru-set" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/yusuru-set.jpg" alt="Yusuru Set" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">Want one routine that actually fixes your skin? Clear pores with Purity in a Drop, repair with Dew Drop's niacinamide and rice water, then lock it all in with Morning Dew. The full barrier-first ritual, in three easy steps.</span>
-            <span class="card-name">Yusuru Set</span>
-            <span class="card-price"><b>₹3,298</b> <s>₹4,397</s> <em>25% off</em></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/the-repair-defend-duo" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/the-repair-defend-duo.jpg" alt="The Repair &amp; Defend Duo" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">Redness, dullness and dry patches keep coming back? Dew Drop repairs your skin barrier with niacinamide, rice water and ceramides, and Morning Dew's ectoin shields it from heat, AC and pollution, so the glow lasts.</span>
-            <span class="card-name">The Repair &amp; Defend Duo</span>
-            <span class="card-price"><b>₹2,558</b> <s>₹3,198</s> <em>20% off</em></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/the-clean-defend-duo-1" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/the-clean-defend-duo-1.jpg" alt="The Clean &amp; Defend Duo" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">The two steps your skin needs every single day. Clean in a Melt removes makeup, SPF and oil without stripping, and Morning Dew hydrates and protects, so skin feels clean and comfortable, never tight or greasy.</span>
-            <span class="card-name">The Clean &amp; Defend Duo</span>
-            <span class="card-price"><b>₹1,918</b> <s>₹2,398</s> <em>20% off</em></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/the-defense-duo-1" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/the-defense-duo-1.jpg" alt="The Defense Duo" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">Indian heat, AC and pollution dry out your skin and your lips. Morning Dew keeps your face hydrated and protected all day, and Melt On repairs dry, chapped lips instead of just coating them. Barrier care from face to lips.</span>
-            <span class="card-name">The Defense Duo</span>
-            <span class="card-price"><b>₹1,798</b> <s>₹2,248</s> <em>20% off</em></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/everyday-essentials" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/everyday-essentials.jpg" alt="Everyday Essentials" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">Short on time but want skin that looks cared for? Cleanse without stripping, moisturise without heaviness, and keep lips soft all day. Three barrier-first essentials that make a complete routine in under two minutes.</span>
-            <span class="card-name">Everyday Essentials</span>
-            <span class="card-price"><b>₹2,360</b> <s>₹3,147</s> <em>25% off</em></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/the-prep-duo-1" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/the-prep-duo-1.jpg" alt="The Prep Duo" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">Clogged pores and rough texture start with how you cleanse. Clean in a Melt removes makeup and SPF, then Purity in a Drop clears dead skin and buildup, so everything you apply after absorbs better.</span>
-            <span class="card-name">The Prep Duo</span>
-            <span class="card-price"><b>₹1,678</b> <s>₹2,098</s> <em>20% off</em></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-        <a class="card" href="https://www.islandbeauty.in/products/the-melt-duo" target="_blank" rel="noopener">
-          <span class="card-img"><img src="images/the-melt-duo.jpg" alt="The Melt Duo" loading="lazy" width="600" height="750"></span>
-          <span class="card-body">
-            <span class="card-tag">Our two melt-on favourites in one set. A sorbet cleanser that melts away makeup, SPF and the day's dirt, and a lip balm that melts in to repair dry, chapped lips. Soft skin, soft lips, zero effort.</span>
-            <span class="card-name">The Melt Duo</span>
-            <span class="card-price"><b>₹1,318</b> <s>₹1,648</s> <em>20% off</em></span>
-          </span>
-          <span class="card-add" aria-hidden="true">+</span>
-        </a>
-      </div>
-    </section>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track"><span>Everyday rituals that work<img src="assets/shell-icon.webp" alt=""></span><span>Repair that feels weightless<img src="assets/shell-icon.webp" alt=""></span><span>Skincare that stays gentle<img src="assets/shell-icon.webp" alt=""></span><span>Daily defence for your barrier<img src="assets/shell-icon.webp" alt=""></span><span>Everyday rituals that work<img src="assets/shell-icon.webp" alt=""></span><span>Repair that feels weightless<img src="assets/shell-icon.webp" alt=""></span><span>Skincare that stays gentle<img src="assets/shell-icon.webp" alt=""></span><span>Daily defence for your barrier<img src="assets/shell-icon.webp" alt=""></span><span>Everyday rituals that work<img src="assets/shell-icon.webp" alt=""></span><span>Repair that feels weightless<img src="assets/shell-icon.webp" alt=""></span><span>Skincare that stays gentle<img src="assets/shell-icon.webp" alt=""></span><span>Daily defence for your barrier<img src="assets/shell-icon.webp" alt=""></span><span>Everyday rituals that work<img src="assets/shell-icon.webp" alt=""></span><span>Repair that feels weightless<img src="assets/shell-icon.webp" alt=""></span><span>Skincare that stays gentle<img src="assets/shell-icon.webp" alt=""></span><span>Daily defence for your barrier<img src="assets/shell-icon.webp" alt=""></span></div>
+    </div>
 
     <section class="story">
-      <div class="story-card">
-        <p class="eyebrow">Our story</p>
-        <blockquote class="serif">My mother taught me that skin doesn't need fixing. It needs care, patience, and time. That belief became ISLAND Beauty.</blockquote>
-        <p class="story-by serif">- Jinsoon<br>Founder of ISLAND</p>
-        <a class="pill" href="https://www.islandbeauty.in/pages/our-story" target="_blank" rel="noopener">Read our story <span class="pill-arrow">↗</span></a>
+      <img class="founder" src="assets/founder.webp" alt="Jinsoon, founder of ISLAND" loading="lazy">
+      <div class="story-card perf">
+        <p class="eyebrow left">Our story</p>
+        <blockquote>My mother taught me that skin doesn’t need fixing. It needs care, patience, and time. That belief became ISLAND Beauty.</blockquote>
+        <p class="story-by">- Jinsoon<br>Founder of ISLAND</p>
+        <a class="pill " href="https://www.islandbeauty.in/pages/our-story" target="_blank" rel="noopener"><span class="pill-label">Learn More</span><span class="pill-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
       </div>
+    </section>
+
+    <section class="videos">
+      <p class="eyebrow">Textures, rituals, results</p>
+      <h2 class="h2">Worn Daily &amp; Loved</h2>
+      <div class="video-rail">
+        <a class="video" href="https://www.islandbeauty.in/" target="_blank" rel="noopener" aria-label="Watch on islandbeauty.in"><img src="assets/video-1.jpg" alt="" loading="lazy"><span class="video-sound"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></span><span class="video-go"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+        <a class="video" href="https://www.islandbeauty.in/" target="_blank" rel="noopener" aria-label="Watch on islandbeauty.in"><img src="assets/video-2.jpg" alt="" loading="lazy"><span class="video-sound"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></span><span class="video-go"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+        <a class="video" href="https://www.islandbeauty.in/" target="_blank" rel="noopener" aria-label="Watch on islandbeauty.in"><img src="assets/video-3.jpg" alt="" loading="lazy"><span class="video-sound"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></span><span class="video-go"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+        <a class="video" href="https://www.islandbeauty.in/" target="_blank" rel="noopener" aria-label="Watch on islandbeauty.in"><img src="assets/video-4.jpg" alt="" loading="lazy"><span class="video-sound"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></span><span class="video-go"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+        <a class="video" href="https://www.islandbeauty.in/" target="_blank" rel="noopener" aria-label="Watch on islandbeauty.in"><img src="assets/video-5.jpg" alt="" loading="lazy"><span class="video-sound"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></span><span class="video-go"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+      </div>
+    </section>
+
+    <section class="statement">
+      <h2 class="h2">Skincare that<br>protects before it perfects.</h2>
+      <p>Because healthy skin starts with a strong barrier.</p>
+      <a class="pill " href="https://www.islandbeauty.in/collections/shop-all" target="_blank" rel="noopener"><span class="pill-label">Shop Now</span><span class="pill-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+    </section>
+
+    <section class="collection combos">
+      <p class="eyebrow">The barrier duo</p>
+      <h2 class="h2">Made To Work Better Together</h2>
+      <div class="rail">
+        <a class="card" href="https://www.islandbeauty.in/products/yusuru-set" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/yusuru-set.jpg" alt="Yusuru Set" loading="lazy" width="600" height="750">
+            <span class="badge badge-pick">founder's pick</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub">Barrier Recovery</span>
+            <span class="card-name">Yusuru Set</span>
+            <span class="card-price"><b>₹3,298</b><s>₹4,397</s><em>25% off + freebie</em></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/the-repair-defend-duo" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/the-repair-defend-duo.jpg" alt="The Repair &amp; Defend Duo" loading="lazy" width="600" height="750">
+            <span class="badge badge-value">best value</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub">Strengthening Duo</span>
+            <span class="card-name">The Repair &amp; Defend Duo</span>
+            <span class="card-price"><b>₹2,558</b><s>₹3,198</s><em>20% off</em></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/the-clean-defend-duo-1" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/the-clean-defend-duo-1.jpg" alt="The Clean &amp; Defend Duo" loading="lazy" width="600" height="750">
+            <span class="badge badge-value">best value</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub"></span>
+            <span class="card-name">The Clean &amp; Defend Duo</span>
+            <span class="card-price"><b>₹1,918</b><s>₹2,398</s><em>20% off</em></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/the-defense-duo-1" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/the-defense-duo-1.jpg" alt="The Defense Duo" loading="lazy" width="600" height="750">
+            <span class="badge badge-value">best value</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub">Protective Duo</span>
+            <span class="card-name">The Defense Duo</span>
+            <span class="card-price"><b>₹1,798</b><s>₹2,248</s><em>20% off</em></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/everyday-essentials" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/everyday-essentials.jpg" alt="Everyday Essentials" loading="lazy" width="600" height="750">
+            <span class="badge badge-value">best value</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub">Daily Renewal</span>
+            <span class="card-name">Everyday Essentials</span>
+            <span class="card-price"><b>₹2,360</b><s>₹3,147</s><em>25% off + freebie</em></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/the-prep-duo-1" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/the-prep-duo-1.jpg" alt="The Prep Duo" loading="lazy" width="600" height="750">
+            <span class="badge badge-value">best value</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub">Rejuvenating Duo</span>
+            <span class="card-name">The Prep Duo</span>
+            <span class="card-price"><b>₹1,678</b><s>₹2,098</s><em>20% off</em></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+        <a class="card" href="https://www.islandbeauty.in/products/the-melt-duo" target="_blank" rel="noopener">
+          <span class="card-media">
+            <img src="images/the-melt-duo.jpg" alt="The Melt Duo" loading="lazy" width="600" height="750">
+            <span class="badge badge-value">best value</span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-sub">Nourishing Duo</span>
+            <span class="card-name">The Melt Duo</span>
+            <span class="card-price"><b>₹1,318</b><s>₹1,648</s><em>20% off</em></span>
+            <span class="card-add" aria-hidden="true">+</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="visa">
+      <div class="visa-copy">
+        <h2 class="h2 left visa-title">The ISLAND<br>Visa</h2>
+        <p>Earn Island Coins with every purchase and unlock exclusive rewards, early access, member-only offers, and barrier-first skincare perks.</p>
+        <a class="pill " href="https://www.islandbeauty.in/pages/rewards" target="_blank" rel="noopener"><span class="pill-label">Join the Island Now</span><span class="pill-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+      </div>
+      <img class="visa-card" src="assets/visa-card.webp" alt="ISLAND arrival visa card" loading="lazy">
+    </section>
+
+    <section class="notes">
+      <p class="eyebrow">Everything that your skin wants to know</p>
+      <h2 class="h2">Notes From The Island</h2>
+      <div class="notes-grid">
+        <a class="note" href="https://www.islandbeauty.in/blogs/news/five-skincare-habits-quietly-wearing-down-your-barrier" target="_blank" rel="noopener">
+          <span class="note-img"><img src="assets/blog-1.jpg" alt="" loading="lazy"></span>
+          <span class="note-body"><span class="note-date">Aug 25, 2026</span><span class="note-title">Five Skincare Habits Quietly Wearing Down Your Barrier</span></span>
+        </a>
+        <a class="note" href="https://www.islandbeauty.in/blogs/news/korean-wisdom-indian-skin-what-k-beauty-gets-right-and-what-it-misses-for-us" target="_blank" rel="noopener">
+          <span class="note-img"><img src="assets/blog-2.jpg" alt="" loading="lazy"></span>
+          <span class="note-body"><span class="note-date">Aug 25, 2026</span><span class="note-title">Korean Wisdom, Indian Skin: What K-Beauty Gets Right and What It Misses for Us</span></span>
+        </a>
+        <a class="note" href="https://www.islandbeauty.in/blogs/news/rice-water-vs-everything-else-why-your-skin-loves-this-og-ingredient" target="_blank" rel="noopener">
+          <span class="note-img"><img src="assets/blog-3.jpg" alt="" loading="lazy"></span>
+          <span class="note-body"><span class="note-date">Aug 24, 2026</span><span class="note-title">Rice Water vs. Everything Else: Why Your Skin Loves This OG Ingredient</span></span>
+        </a>
+      </div>
+      <a class="view-all" href="https://www.islandbeauty.in/blogs/news" target="_blank" rel="noopener">View All</a>
     </section>
   </main>
 
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <img src="assets/logo.png" alt="ISLAND" width="136" height="50" class="footer-logo">
-        <p class="serif footer-join">Join The Ritual</p>
-        <p>Barrier-first skincare insights, product drops, and thoughtful rituals delivered occasionally.</p>
-        <button type="button" class="pill footer-isla" data-open-isla>Ask Isla 🐚 <span class="pill-arrow">↗</span></button>
+        <img src="assets/logo.webp" alt="ISLAND Beauty" width="136" height="50" class="footer-logo">
+        <p class="footer-join">Join The Ritual</p>
+        <p class="footer-text">Barrier-first skincare insights, product drops, and thoughtful rituals delivered occasionally.</p>
+        <a class="footer-email" href="https://www.islandbeauty.in/#footer" target="_blank" rel="noopener"><span>Email address</span><span aria-hidden="true">›</span></a>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/profile.php?id=61571837045190" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M15 8h-1.5A2.5 2.5 0 0 0 11 10.5V21M9 13h5"/></svg></a>
+          <a href="https://www.instagram.com/islandbeauty.in/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
+        </div>
       </div>
-      <div><h4>Shop</h4><a href="https://www.islandbeauty.in/products/clean-in-a-melt-hydrating-cleanser" target="_blank" rel="noopener">Clean in a Melt</a><a href="https://www.islandbeauty.in/products/purity-in-a-drop-toner-essence" target="_blank" rel="noopener">Purity in a Drop</a><a href="https://www.islandbeauty.in/products/dew-drop-hydrating-glow-serum" target="_blank" rel="noopener">Dew Drop</a><a href="https://www.islandbeauty.in/products/morning-dew-barrier-defence-moisturiser" target="_blank" rel="noopener">Morning Dew</a><a href="https://www.islandbeauty.in/products/melt-on-hydrating-lip-repair-balm" target="_blank" rel="noopener">Melt On</a><a href="https://www.islandbeauty.in/collections/combos" target="_blank" rel="noopener">Combos</a><a href="https://www.islandbeauty.in/collections/all" target="_blank" rel="noopener">Shop all</a></div>
-      <div><h4>ISLAND</h4><a href="https://www.islandbeauty.in/pages/our-story" target="_blank" rel="noopener">About ISLAND</a><a href="https://www.islandbeauty.in/pages/ingredients" target="_blank" rel="noopener">Ingredients Glossary</a><a href="https://www.islandbeauty.in/blogs/news" target="_blank" rel="noopener">Blog</a><a href="https://www.islandbeauty.in/pages/faq" target="_blank" rel="noopener">FAQ</a></div>
-      <div><h4>Policy</h4><a href="https://www.islandbeauty.in/policies/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://www.islandbeauty.in/policies/shipping-policy" target="_blank" rel="noopener">Shipping Policy</a><a href="https://www.islandbeauty.in/policies/refund-policy" target="_blank" rel="noopener">Refund Policy</a><a href="https://www.islandbeauty.in/policies/terms-of-service" target="_blank" rel="noopener">Terms of Service</a></div>
+      <nav class="footer-col"><h4>Shop</h4>
+        <a href="https://www.islandbeauty.in/products/clean-in-a-melt-hydrating-cleanser" target="_blank" rel="noopener">Clean in a melt</a>
+        <a href="https://www.islandbeauty.in/products/purity-in-a-drop-toner-essence" target="_blank" rel="noopener">Purity in a drop</a>
+        <a href="https://www.islandbeauty.in/products/morning-dew-barrier-defence-moisturiser" target="_blank" rel="noopener">Morning Dew Moisturiser</a>
+        <a href="https://www.islandbeauty.in/products/dew-drop-hydrating-glow-serum" target="_blank" rel="noopener">Dew Drop Serum</a>
+        <a href="https://www.islandbeauty.in/products/melt-on-hydrating-lip-repair-balm" target="_blank" rel="noopener">Melt On Lips</a>
+        <a href="https://www.islandbeauty.in/collections/combos" target="_blank" rel="noopener">Combos</a>
+        <a href="https://www.islandbeauty.in/collections/shop-all" target="_blank" rel="noopener">Shop all</a>
+      </nav>
+      <nav class="footer-col"><h4>ISLAND</h4>
+        <a href="https://www.islandbeauty.in/pages/our-story" target="_blank" rel="noopener">About ISLAND</a>
+        <a href="https://www.islandbeauty.in/pages/rewards" target="_blank" rel="noopener">The ISLAND Visa</a>
+        <a href="https://www.islandbeauty.in/pages/ingredients" target="_blank" rel="noopener">Ingredients Glossary</a>
+        <a href="https://www.islandbeauty.in/blogs/news" target="_blank" rel="noopener">Blog</a>
+      </nav>
+      <nav class="footer-col"><h4>Policy</h4>
+        <a href="https://www.islandbeauty.in/policies/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://www.islandbeauty.in/policies/shipping-policy" target="_blank" rel="noopener">Shipping Policy</a>
+        <a href="https://www.islandbeauty.in/policies/refund-policy" target="_blank" rel="noopener">Refund Policy</a>
+        <a href="https://www.islandbeauty.in/policies/terms-of-service" target="_blank" rel="noopener">Terms of Service</a>
+      </nav>
     </div>
-    <p class="footer-demo">Concept demo built by <a href="https://www.codelifewithharsh.com" target="_blank" rel="noopener">Harsh Goyal</a> to show an AI shopping assistant. Not affiliated with or endorsed by ISLAND Beauty. Product names, images and prices belong to ISLAND Beauty; buy on <a href="https://www.islandbeauty.in" target="_blank" rel="noopener">islandbeauty.in</a>.</p>
+    <p class="footer-bottom">© 2026 Islandbeauty</p>
   </footer>
 
+  <aside class="demo-note" data-demo-note>
+    <button type="button" class="demo-toggle" aria-expanded="false" aria-controls="demo-text">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>Concept demo</span>
+    </button>
+    <p id="demo-text" class="demo-text">
+      Concept demo by <a href="https://www.codelifewithharsh.com" target="_blank" rel="noopener">Harsh Goyal</a> · not affiliated with ISLAND Beauty ·
+      <a href="https://www.islandbeauty.in" target="_blank" rel="noopener">Shop the real store ↗</a>
+    </p>
+  </aside>
+
   <script>
+    // Header turns to frosted glass once the page scrolls.
+    var topBar = document.querySelector(".top");
+    function onScroll() { topBar.classList.toggle("scrolled", window.scrollY > 40); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // Demo notice: full text on wide screens, tap to expand on phones.
+    var note = document.querySelector("[data-demo-note]");
+    var toggle = note.querySelector(".demo-toggle");
+    toggle.addEventListener("click", function () {
+      var open = note.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
     // Isla, the AI shopping assistant (front desk widget). Local preview uses the local app.
     (function () {
       var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -247,13 +454,6 @@
       s.dataset.panel = "#eef6fb";
       s.dataset.border = "#cfe3ef";
       document.body.appendChild(s);
-      document.querySelectorAll("[data-open-isla]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var w = document.querySelector("[data-desk-widget]");
-          var btn = w && w.shadowRoot && w.shadowRoot.querySelector(".btn");
-          if (btn && btn.getAttribute("aria-expanded") !== "true") btn.click();
-        });
-      });
     })();
   </script>
 </body>

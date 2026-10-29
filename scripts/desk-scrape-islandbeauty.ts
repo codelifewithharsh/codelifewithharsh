@@ -9,7 +9,7 @@
 //  - islandbeauty-site/images/, public/desk/islandbeauty/   product images
 // Re-runnable: overwrites its own output.
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -23,17 +23,42 @@ const UA = "Mozilla/5.0 (compatible; codelifewithharsh-demo/1.0)";
 const PAGES = ["faq", "ingredients", "our-story", "rewards"];
 const POLICIES = ["shipping-policy", "refund-policy", "privacy-policy", "terms-of-service"];
 const SKIP_PRODUCTS = new Set(["gift-wrapping"]);
-// Homepage artwork for the look-alike demo site: [file on islandbeauty.in, local name, width].
+// Homepage artwork for the look-alike demo site: [path under /cdn/shop/, key, width].
+// Saved as islandbeauty-site/assets/<key>.jpg, or .png when the image has
+// transparency; islandbeauty-site/assets/manifest.json maps key → file.
 const SITE_ASSETS: [string, string, number][] = [
-  ["Island-logo-blue-gradient_1_d764f77a-a57a-453b-993b-9fecce964222.png", "logo.png", 400],
-  ["Frame_2147227601_1.png", "beach.jpg", 1800],
-  ["Untitled_design_1_1.png", "hero-toner.png", 700],
-  ["Desktop_4.png", "ritual-banner.jpg", 1800],
-  ["Cleanser-mockup_2.png", "mockup-cleanser.png", 400],
-  ["Toner-mockup_2.png", "mockup-toner.png", 400],
-  ["Serum-mockup_2.png", "mockup-serum.png", 400],
-  ["Moisturiser-mockup_1.png", "mockup-moisturiser.png", 400],
-  ["Lipbalm-mockup_2.png", "mockup-lipbalm.png", 400],
+  ["files/Island-logo-blue-gradient_1_d764f77a-a57a-453b-993b-9fecce964222.png", "logo", 400],
+  ["files/Frame_2147227601_1.png", "beach", 2000],
+  ["files/Untitled_design_1_1.png", "hero-toner", 920],
+  ["files/Cleanser-mockup_2.png", "mockup-cleanser", 400],
+  ["files/Toner-mockup_2.png", "mockup-toner", 400],
+  ["files/Serum-mockup_2.png", "mockup-serum", 400],
+  ["files/Moisturiser-mockup_1.png", "mockup-moisturiser", 400],
+  ["files/Lipbalm-mockup_2.png", "mockup-lipbalm", 400],
+  ["files/CBM_gif_Final.gif", "cbm", 700],
+  ["files/Desktop_4.png", "ritual-banner", 2000],
+  ["files/Quiz-banner-mobile1_1.png", "ritual-banner-mobile", 900],
+  ["files/Desktop_b42d0316-09b6-49a8-b965-e7efafd57009.png", "stories-bg", 2000],
+  ["files/Screenshot_2026-10-10-13-02-03-39_92460851df6f172a4592fca41cc2d2e6.jpg", "story-umang", 500],
+  ["files/IMG-0310.jpg", "story-shreya", 500],
+  ["files/Ishita_Arora.png", "story-ishita", 500],
+  ["files/Priya_Jagyasi.png", "story-priya", 500],
+  ["files/IMG_1592.jpg", "story-radhika", 500],
+  ["files/download_2_a74726ef-0915-4046-b872-73651c809244.png", "stamp-shell", 120],
+  ["files/Key_Feature_Image.png", "shell-icon", 80],
+  ["files/Comparison_Section_Image.png", "story-bg", 2000],
+  ["files/Jinsoon-homepage.png", "founder", 1100],
+  ["files/preview_images/87763a69bfcc44beae716cb18e09bd9f.thumbnail.0000000000.jpg", "video-1", 600],
+  ["files/preview_images/dff4bea26e474297b7638838822a8ca0.thumbnail.0000000000.jpg", "video-2", 600],
+  ["files/preview_images/822a7ac18e2b4dd896556645e7889268.thumbnail.0000000000.jpg", "video-3", 600],
+  ["files/preview_images/39b57cff045849d4a029c2471fb52bf3.thumbnail.0000000000.jpg", "video-4", 600],
+  ["files/preview_images/e35a537dd10e4266ae826b729393e371.thumbnail.0000000000.jpg", "video-5", 600],
+  ["files/Desktop_8160356d-5548-4cc3-891a-25aac8156c52.png", "statement-bg", 2000],
+  ["files/Desktop_2b9ab90f-ac31-4109-9fdc-cc6e513399e8.png", "visa-bg", 2000],
+  ["files/ISLAND-Visa-desktop_3.png", "visa-card", 1100],
+  ["articles/Blog_images_3.png", "blog-1", 900],
+  ["articles/Blog_images_2.png", "blog-2", 900],
+  ["articles/rice-flakes-rice-noodles-rice-bread-rice-top-view-2.jpg", "blog-3", 900],
 ];
 
 type ShopifyProduct = {
@@ -264,16 +289,35 @@ async function scrapeHome() {
   console.log(`home     ${announce.length} highlight lines`);
 }
 
+// Full-bleed photos whose PNG alpha channel is unused.
+const OPAQUE = new Set(["beach"]);
+
 async function downloadSiteAssets() {
   const dir = path.join(SITE, "assets");
+  await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
-  for (const [file, name, width] of SITE_ASSETS) {
-    const res = await get(`${ORIGIN}/cdn/shop/files/${file}?width=${width}`);
-    const buf = Buffer.from(await res.arrayBuffer());
-    // Shopify serves PNG sources as PNG whatever `format` says; photos are far smaller as JPEG.
-    const out = name.endsWith(".jpg") ? await sharp(buf).flatten({ background: "#ffffff" }).jpeg({ quality: 72, progressive: true }).toBuffer() : buf;
-    await writeFile(path.join(dir, name), out);
+  const manifest: Record<string, string> = {};
+  for (const [src, key, width] of SITE_ASSETS) {
+    const buf = Buffer.from(await (await get(`${ORIGIN}/cdn/shop/${src}?width=${width}`)).arrayBuffer());
+    // Shopify serves PNG/GIF sources as-is whatever `format` says, so convert here:
+    // photos → JPEG, transparent artwork and the animated GIF → WebP.
+    let file: string;
+    if (src.endsWith(".gif")) {
+      file = `${key}.webp`;
+      await writeFile(path.join(dir, file), await sharp(buf, { animated: true }).webp({ quality: 70, effort: 5 }).toBuffer());
+    } else {
+      const img = sharp(buf);
+      const { hasAlpha } = await img.metadata();
+      const opaque = OPAQUE.has(key) || !hasAlpha || (await img.stats()).isOpaque;
+      file = opaque ? `${key}.jpg` : `${key}.webp`;
+      const out = opaque
+        ? await img.flatten({ background: "#ffffff" }).jpeg({ quality: 76, progressive: true }).toBuffer()
+        : await img.webp({ quality: 82, alphaQuality: 90 }).toBuffer();
+      await writeFile(path.join(dir, file), out);
+    }
+    manifest[key] = file;
   }
+  await writeFile(path.join(dir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   console.log(`assets   ${SITE_ASSETS.length} files`);
 }
 
