@@ -3,6 +3,7 @@
 // an existing tenant's `site_key` so embedded widgets don't break.
 
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type postgres from "postgres";
 import { adminDb } from "./lib/admin-db";
 
@@ -15,6 +16,12 @@ type TenantSeed = {
   calEventTypeId: number | null;
   settings: Record<string, unknown>;
 };
+
+// Island Beauty concept demo: products scraped by `npm run desk:scrape-islandbeauty`.
+// Card images are served by this app from public/desk/islandbeauty/.
+const islandCatalog = (
+  JSON.parse(readFileSync("islandbeauty-site/catalog.json", "utf8")) as { image: string }[]
+).map((p) => ({ ...p, image: `/desk/islandbeauty/${p.image}` }));
 
 const tenants: TenantSeed[] = [
   {
@@ -61,6 +68,54 @@ const tenants: TenantSeed[] = [
       starters: ["How much are classes?", "Book a free trial class", "What subjects do you teach?"],
       noOutcomePromises: ["test scores", "ATAR", "selective-school offers", "NAPLAN bands"],
       noAdviceTopics: ["medical", "legal", "financial", "immigration"],
+      dailyMessageCap: 300,
+      retentionDays: 90,
+    },
+  },
+  {
+    slug: "islandbeauty",
+    name: "ISLAND Beauty (concept demo)",
+    ownerEmail: "harshgoyal1415@gmail.com",
+    calEventTypeId: null,
+    allowedOrigins: ["https://islandbeauty.codelifewithharsh.com", "http://localhost:4174"], // :4174 = islandbeauty-site served locally
+    settings: {
+      mode: "shop",
+      assistantName: "Isla",
+      businessSummary:
+        "ISLAND Beauty is a barrier-first skincare brand for Indian skin, with Korean-inspired formulas adapted for Indian skin. It sells skincare singles and combo sets online at islandbeauty.in.",
+      persona:
+        "Personality: you're Isla 🐚, ISLAND's cute, warm and bubbly skin buddy. Sound like a friendly big sister who knows skincare: upbeat, encouraging, never pushy or salesy. Use at most one or two emojis per reply, from 🐚 💧 ✨ 🌊 🫧.",
+      starters: ["Help me pick a product ✨", "Build my barrier routine", "Any offers right now?"],
+      links: {
+        community: {
+          label: "Join the ISLAND tribe on WhatsApp",
+          url: "https://chat.whatsapp.com/DyYcVRDyLjE4uCGiZtDanm",
+          when: "the ISLAND tribe, ISLAND's WhatsApp community. Offer it when it fits naturally: after you've recommended products, or when the visitor asks about offers, new launches, skincare tips, routines or the community.",
+        },
+        collab: {
+          label: "Collaborate with ISLAND",
+          url: "https://docs.google.com/forms/d/e/1FAIpQLSem6TNltA5Fm02ytQRMSGRFdT8By58YkVHdF0Z2Tosz7FcJEA/viewform",
+          when: "the collaboration form. Share it when someone asks about influencer, creator, brand, affiliate or business collaborations or partnerships with ISLAND.",
+        },
+      },
+      catalog: islandCatalog,
+      theme: {
+        background: "#eef6fb",
+        surface: "#ffffff",
+        text: "#003550",
+        muted: "#5e7f93",
+        accent: "#003550",
+        accentText: "#ffffff",
+        border: "#cfe3ef",
+        fontFamily: "Manrope, system-ui, sans-serif",
+        headingFamily: "Prata, Georgia, serif",
+        fontHref: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Prata&display=swap",
+        avatar: "/desk/islandbeauty/isla.svg",
+        greeting:
+          "Hi, I'm Isla 🐚 your ISLAND skin buddy! Tell me your skin type or what's bothering your skin, and I'll help you find your barrier-first ritual ✨",
+        subtitle: "Your ISLAND skin buddy · AI assistant",
+      },
+      noAdviceTopics: ["medical"],
       dailyMessageCap: 300,
       retentionDays: 90,
     },

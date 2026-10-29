@@ -15,7 +15,7 @@ import { citedSources, numberSources, type Source } from "../retrieval/citations
 import { buildRetrievalQuery } from "../retrieval/query";
 import { retrieve, type RetrievalResult } from "../retrieval/search";
 import { shouldAutoLogUnanswered } from "./guards";
-import { buildInstructions, PROMPT_VERSION } from "./prompt";
+import { buildInstructions, buildShopInstructions, promptVersionFor } from "./prompt";
 import type { DeskTenant } from "./tenant";
 import { buildTools, logUnansweredQuestion } from "./tools";
 
@@ -45,8 +45,11 @@ export async function prepareTurn(tenant: DeskTenant, transcript: ChatTurn[]): P
     retrieval,
     sources,
     sourcesBlock: promptBlock,
-    instructions: buildInstructions(tenant, { sourcesBlock: promptBlock, weak: retrieval.weak }),
-    promptVersion: PROMPT_VERSION,
+    instructions: (tenant.settings.mode === "shop" ? buildShopInstructions : buildInstructions)(tenant, {
+      sourcesBlock: promptBlock,
+      weak: retrieval.weak,
+    }),
+    promptVersion: promptVersionFor(tenant),
   };
 }
 

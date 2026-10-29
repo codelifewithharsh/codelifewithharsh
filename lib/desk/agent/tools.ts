@@ -88,7 +88,74 @@ async function notifyOwner(deps: ToolDeps, kind: "booking" | "lead" | "handoff",
   }
 }
 
+export const showProductsInput = z.object({
+  handles: z.array(z.string()).min(1).max(4).describe("Product handles from the list in your instructions, best match first"),
+});
+
+export const shareLinkInput = z.object({
+  kind: z.string().describe("Which link to show, from the list in your instructions"),
+});
+
+/**
+ * Shop mode (settings.mode === "shop"): product cards, link buttons and the
+ * gaps log. Cards and links come from tenant settings, never from the model,
+ * so every price, image and URL shown is real.
+ */
+function buildShopTools(deps: ToolDeps) {
+  const { tenant, conversationId, source } = deps;
+  const catalog = tenant.settings.catalog ?? [];
+  const links = tenant.settings.links ?? {};
+  return {
+    show_products: tool({
+      description: "Show product cards (name, price, image, buy button) for the products you're recommending or talking about.",
+      inputSchema: showProductsInput,
+      execute: async ({ handles }) => {
+        const products = [...new Set(handles)].flatMap((h) => catalog.filter((p) => p.handle === h));
+        const unknown = handles.filter((h) => !catalog.some((p) => p.handle === h));
+        return {
+          shown: products.length,
+          products,
+          ...(unknown.length ? { unknownHandles: unknown, note: "Use only handles from your instructions." } : {}),
+        };
+      },
+    }),
+
+    share_link: tool({
+      description: `Show a link button. Kinds: ${Object.keys(links).join(", ") || "none"}.`,
+      inputSchema: shareLinkInput,
+      execute: async ({ kind }) => {
+        const link = links[kind];
+        if (!link) return { shown: false, reason: `Unknown link kind. Use one of: ${Object.keys(links).join(", ")}.` };
+        // Once per conversation, unless the visitor asks for a link again.
+        const asked = /\b(link|join|whatsapp|community|tribe|form|collab\w*)\b/i.test(deps.latestVisitorMessage);
+        if (!asked) {
+          const [{ n }] = await withTenant(tenant.id, (tx) => tx<{ n: number }[]>`
+            select count(*)::int as n from desk.messages
+            where conversation_id = ${conversationId} and role = 'tool' and content like ${`%share_link: {"shown":true,"kind":${JSON.stringify(kind)}%`}
+          `);
+          if (n > 0) return { shown: false, reason: "Already shown in this conversation. Don't mention it again unless the visitor asks." };
+        }
+        return { shown: true, kind, label: link.label, url: link.url };
+      },
+    }),
+
+    mark_unanswered: tool({
+      description: "Log an on-topic question the sources couldn't answer, so the owner can add it to their content. Call it every time you say you don't have that information.",
+      inputSchema: markUnansweredInput,
+      execute: async ({ question }) => {
+        await logUnansweredQuestion(tenant.id, conversationId, question, source);
+        return { logged: true };
+      },
+    }),
+  };
+}
+
 export function buildTools(deps: ToolDeps) {
+  if (deps.tenant.settings.mode === "shop") return buildShopTools(deps);
+  return buildFrontDeskTools(deps);
+}
+
+function buildFrontDeskTools(deps: ToolDeps) {
   const { tenant, conversationId, source } = deps;
   const eventTypeId = deps.calEventTypeIdOverride ?? tenant.calEventTypeId;
   const length = tenant.settings.bookingLengthMinutes ?? 30;

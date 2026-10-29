@@ -1,0 +1,122 @@
+[
+  {
+    "handle": "purity-in-a-drop-toner-essence",
+    "name": "Purity in a Drop Toner & Essence",
+    "tagline": "A Korean rice water toner for clogged, textured skin.",
+    "kind": "single",
+    "price": 1199,
+    "compareAt": null,
+    "url": "https://www.islandbeauty.in/products/purity-in-a-drop-toner-essence",
+    "image": "purity-in-a-drop-toner-essence.jpg"
+  },
+  {
+    "handle": "clean-in-a-melt-hydrating-cleanser",
+    "name": "Clean in a Melt Cleanser",
+    "tagline": "A sorbet cleanser that melts away the day.",
+    "kind": "single",
+    "price": 899,
+    "compareAt": null,
+    "url": "https://www.islandbeauty.in/products/clean-in-a-melt-hydrating-cleanser",
+    "image": "clean-in-a-melt-hydrating-cleanser.jpg"
+  },
+  {
+    "handle": "morning-dew-barrier-defence-moisturiser",
+    "name": "Morning Dew Barrier Moisturiser",
+    "tagline": "A lightweight barrier moisturiser made for Indian weather.",
+    "kind": "single",
+    "price": 1499,
+    "compareAt": null,
+    "url": "https://www.islandbeauty.in/products/morning-dew-barrier-defence-moisturiser",
+    "image": "morning-dew-barrier-defence-moisturiser.jpg"
+  },
+  {
+    "handle": "dew-drop-hydrating-glow-serum",
+    "name": "Dew Drop Glow Serum",
+    "tagline": "A 50% Korean rice water serum for dull, uneven skin.",
+    "kind": "single",
+    "price": 1699,
+    "compareAt": null,
+    "url": "https://www.islandbeauty.in/products/dew-drop-hydrating-glow-serum",
+    "image": "dew-drop-hydrating-glow-serum.jpg"
+  },
+  {
+    "handle": "melt-on-hydrating-lip-repair-balm",
+    "name": "Melt On Lip Repair Balm",
+    "tagline": "Korean lip care made for Indian lips.",
+    "kind": "single",
+    "price": 749,
+    "compareAt": null,
+    "url": "https://www.islandbeauty.in/products/melt-on-hydrating-lip-repair-balm",
+    "image": "melt-on-hydrating-lip-repair-balm.jpg"
+  },
+  {
+    "handle": "yusuru-set",
+    "name": "Yusuru Set",
+    "tagline": "Want one routine that actually fixes your skin? Clear pores with Purity in a Drop, repair with Dew Drop's niacinamide and rice water, then lock it all in with Morning Dew. The full barrier-first ritual, in three easy steps.",
+    "kind": "combo",
+    "price": 3297.75,
+    "compareAt": 4397,
+    "url": "https://www.islandbeauty.in/products/yusuru-set",
+    "image": "yusuru-set.jpg"
+  },
+  {
+    "handle": "the-repair-defend-duo",
+    "name": "The Repair & Defend Duo",
+    "tagline": "Redness, dullness and dry patches keep coming back? Dew Drop repairs your skin barrier with niacinamide, rice water and ceramides, and Morning Dew's ectoin shields it from heat, AC and pollution, so the glow lasts.",
+    "kind": "combo",
+    "price": 2558.4,
+    "compareAt": 3198,
+    "url": "https://www.islandbeauty.in/products/the-repair-defend-duo",
+    "image": "the-repair-defend-duo.jpg"
+  },
+  {
+    "handle": "the-clean-defend-duo-1",
+    "name": "The Clean & Defend Duo",
+    "tagline": "The two steps your skin needs every single day. Clean in a Melt removes makeup, SPF and oil without stripping, and Morning Dew hydrates and protects, so skin feels clean and comfortable, never tight or greasy.",
+    "kind": "combo",
+    "price": 1918.4,
+    "compareAt": 2398,
+    "url": "https://www.islandbeauty.in/products/the-clean-defend-duo-1",
+    "image": "the-clean-defend-duo-1.jpg"
+  },
+  {
+    "handle": "the-defense-duo-1",
+    "name": "The Defense Duo",
+    "tagline": "Indian heat, AC and pollution dry out your skin and your lips. Morning Dew keeps your face hydrated and protected all day, and Melt On repairs dry, chapped lips instead of just coating them. Barrier care from face to lips.",
+    "kind": "combo",
+    "price": 1798.4,
+    "compareAt": 2248,
+    "url": "https://www.islandbeauty.in/products/the-defense-duo-1",
+    "image": "the-defense-duo-1.jpg"
+  },
+  {
+    "handle": "everyday-essentials",
+    "name": "Everyday Essentials",
+    "tagline": "Short on time but want skin that looks cared for? Cleanse without stripping, moisturise without heaviness, and keep lips soft all day. Three barrier-first essentials that make a complete routine in under two minutes.",
+    "kind": "combo",
+    "price": 2360.25,
+    "compareAt": 3147,
+    "url": "https://www.islandbeauty.in/products/everyday-essentials",
+    "image": "everyday-essentials.jpg"
+  },
+  {
+    "handle": "the-prep-duo-1",
+    "name": "The Prep Duo",
+    "tagline": "Clogged pores and rough texture start with how you cleanse. Clean in a Melt removes makeup and SPF, then Purity in a Drop clears dead skin and buildup, so everything you apply after absorbs better.",
+    "kind": "combo",
+    "price": 1678.4,
+    "compareAt": 2098,
+    "url": "https://www.islandbeauty.in/products/the-prep-duo-1",
+    "image": "the-prep-duo-1.jpg"
+  },
+  {
+    "handle": "the-melt-duo",
+    "name": "The Melt Duo",
+    "tagline": "Our two melt-on favourites in one set. A sorbet cleanser that melts away makeup, SPF and the day's dirt, and a lip balm that melts in to repair dry, chapped lips. Soft skin, soft lips, zero effort.",
+    "kind": "combo",
+    "price": 1318.4,
+    "compareAt": 1648,
+    "url": "https://www.islandbeauty.in/products/the-melt-duo",
+    "image": "the-melt-duo.jpg"
+  }
+]

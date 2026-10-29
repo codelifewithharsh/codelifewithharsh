@@ -2,6 +2,11 @@
  *  <script src="https://www.codelifewithharsh.com/desk/widget.js?key=SITE_KEY" async></script>
  * Adds a chat bubble (bottom-right). The chat itself runs in an iframe on the
  * desk's own origin; postMessage is used only for open/close/resize.
+ * Optional look (all data-* attributes on the script tag):
+ *  data-icon     image URL for the bubble (a mascot), instead of the chat icon
+ *  data-name     assistant name, used in labels ("Chat with Isla")
+ *  data-teaser   short message that pops up beside the bubble after a few seconds
+ *  data-color    bubble background · data-panel  panel background · data-border  panel border
  */
 (function () {
   "use strict";
@@ -18,6 +23,9 @@
   if (!key) return;
   var host = src.origin;
   window.__deskWidget = true;
+  var ds = script.dataset || {};
+  var label = ds.name ? "Chat with " + ds.name : "Chat with our AI assistant";
+  var safeColor = function (c) { return c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : null; };
 
   var css =
     ":host{all:initial}" +
@@ -50,6 +58,25 @@
     "height:min(560px,calc(100vh - 120px));height:min(560px,calc(100dvh - 120px))}}" +
     "@media (prefers-reduced-motion:reduce){.btn,.panel,iframe,.ld{transition:none}.sk::after{display:none}}";
 
+  // Optional look from data-* attributes (defaults above stay as they are).
+  if (safeColor(ds.color)) css += ".btn{background:" + ds.color + "}";
+  if (safeColor(ds.panel)) css += ".panel,iframe{background:" + ds.panel + "}.ld-m{background:rgba(0,53,80,.06)}.sk{background:rgba(0,53,80,.08)}";
+  if (safeColor(ds.border)) css += ".panel{border-color:" + ds.border + "}.ld-h,.ld-f{border-color:" + ds.border + "}";
+  if (ds.icon) {
+    css +=
+      ".btn{width:64px;height:64px;padding:0;background:transparent;box-shadow:0 10px 28px rgba(0,53,80,.35);animation:bob 3.2s ease-in-out infinite}" +
+      ".btn img{width:100%;height:100%;border-radius:50%;display:block}" +
+      ".btn.open{background:" + (safeColor(ds.color) || "#003550") + ";animation:none}" +
+      "@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}" +
+      ".tz{position:fixed;right:96px;bottom:30px;max-width:230px;background:#fff;color:#003550;font:500 14px/1.4 Manrope,system-ui,sans-serif;" +
+      "padding:12px 30px 12px 14px;border-radius:16px 16px 4px 16px;box-shadow:0 10px 30px rgba(0,53,80,.22);z-index:2147483646;cursor:pointer;" +
+      "opacity:0;transform:translateY(8px) scale(.96);transition:opacity .25s ease,transform .25s ease;pointer-events:none}" +
+      ".tz.show{opacity:1;transform:none;pointer-events:auto}" +
+      ".tz-x{position:absolute;top:4px;right:6px;border:0;background:none;color:#5e7f93;font-size:16px;cursor:pointer;padding:2px 6px}" +
+      "@media (max-width:639px){.tz{right:88px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}}" +
+      "@media (prefers-reduced-motion:reduce){.btn{animation:none}.tz{transition:none}}";
+  }
+
   function bone(w, h, extra) {
     return '<div class="sk" style="width:' + w + ";height:" + h + "px" + (extra || "") + '"></div>';
   }
@@ -62,8 +89,9 @@
     '<div class="ld-f">' + bone("100%", 38, ";border-radius:12px;flex:1") + bone("64px", 38, ";border-radius:12px") + "</div>" +
     "</div>";
 
-  var chatIcon =
-    '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  var chatIcon = ds.icon
+    ? '<img alt="" src="' + String(ds.icon).replace(/"/g, "&quot;") + '">'
+    : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
   var closeIcon =
     '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
@@ -76,7 +104,7 @@
   var panel = document.createElement("div");
   panel.className = "panel";
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "Chat with our AI assistant");
+  panel.setAttribute("aria-label", label);
   panel.setAttribute("aria-hidden", "true");
   panel.setAttribute("aria-busy", "true");
   panel.innerHTML = loaderHtml;
@@ -84,7 +112,7 @@
   var btn = document.createElement("button");
   btn.className = "btn";
   btn.type = "button";
-  btn.setAttribute("aria-label", "Open chat");
+  btn.setAttribute("aria-label", ds.name ? "Open chat with " + ds.name : "Open chat");
   btn.setAttribute("aria-expanded", "false");
   btn.innerHTML = chatIcon;
 
@@ -92,13 +120,43 @@
   shadow.appendChild(panel);
   shadow.appendChild(btn);
 
+  // Teaser bubble beside a mascot icon: once per browser session, after a pause.
+  var teaser = null;
+  if (ds.icon && ds.teaser) {
+    var seen = false;
+    try { seen = sessionStorage.getItem("desk-teaser") === "1"; } catch (e) {}
+    if (!seen) {
+      teaser = document.createElement("div");
+      teaser.className = "tz";
+      teaser.setAttribute("role", "button");
+      teaser.setAttribute("tabindex", "0");
+      teaser.textContent = ds.teaser;
+      var x = document.createElement("button");
+      x.className = "tz-x";
+      x.type = "button";
+      x.setAttribute("aria-label", "Dismiss");
+      x.textContent = "×";
+      teaser.appendChild(x);
+      shadow.appendChild(teaser);
+      x.addEventListener("click", function (e) { e.stopPropagation(); hideTeaser(); });
+      teaser.addEventListener("click", function () { setOpen(true); });
+      teaser.addEventListener("pointerenter", ensureFrame, { once: true });
+      setTimeout(function () { if (teaser && !isOpen) teaser.classList.add("show"); }, 3500);
+    }
+  }
+  function hideTeaser() {
+    if (!teaser) return;
+    teaser.classList.remove("show");
+    try { sessionStorage.setItem("desk-teaser", "1"); } catch (e) {}
+  }
+
   var iframe = null;
   var isOpen = false;
 
   function ensureFrame() {
     if (iframe) return;
     iframe = document.createElement("iframe");
-    iframe.title = "Chat with our AI assistant";
+    iframe.title = label;
     iframe.src = host + "/desk/embed?key=" + encodeURIComponent(key);
     iframe.setAttribute("allow", "clipboard-write");
     iframe.addEventListener("load", function () {
@@ -116,6 +174,8 @@
     btn.setAttribute("aria-expanded", open ? "true" : "false");
     btn.setAttribute("aria-label", open ? "Close chat" : "Open chat");
     btn.innerHTML = open ? closeIcon : chatIcon;
+    btn.classList.toggle("open", open);
+    if (open) hideTeaser();
     if (open) {
       setTimeout(function () {
         try { iframe.focus(); } catch (e) {}

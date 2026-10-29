@@ -17,10 +17,53 @@ const settingsSchema = z
     noAdviceTopics: z.array(z.string()).optional(),
     dailyMessageCap: z.number().optional(),
     retentionDays: z.number().optional(),
+    /** "shop" = product assistant: no booking, leads or handoffs; product cards and link buttons instead. */
+    mode: z.enum(["front-desk", "shop"]).optional(),
+    /** Shop mode: one-line personality for the prompt. */
+    persona: z.string().optional(),
+    /** Shop mode: the only links the assistant may share (as buttons), by kind. */
+    links: z.record(z.string(), z.object({ label: z.string(), url: z.url(), when: z.string() })).optional(),
+    /** Shop mode: products the assistant may show as cards. `image` is a path on this app (public/). */
+    catalog: z
+      .array(
+        z.object({
+          handle: z.string(),
+          name: z.string(),
+          tagline: z.string(),
+          kind: z.enum(["single", "combo"]),
+          price: z.number(),
+          compareAt: z.number().nullable(),
+          url: z.url(),
+          image: z.string(),
+        })
+      )
+      .optional(),
+    /** Chat look. Omit for the default dark theme. */
+    theme: z
+      .object({
+        background: z.string(),
+        surface: z.string(),
+        text: z.string(),
+        muted: z.string(),
+        accent: z.string(),
+        accentText: z.string(),
+        border: z.string(),
+        fontFamily: z.string(),
+        headingFamily: z.string().optional(),
+        /** Google Fonts stylesheet for the families above. */
+        fontHref: z.string().optional(),
+        /** Avatar shown in the header and next to replies (path on this app). */
+        avatar: z.string().optional(),
+        greeting: z.string().optional(),
+        subtitle: z.string().optional(),
+      })
+      .optional(),
   })
   .loose();
 
 export type TenantSettings = z.infer<typeof settingsSchema>;
+export type CatalogProduct = NonNullable<TenantSettings["catalog"]>[number];
+export type ChatTheme = NonNullable<TenantSettings["theme"]>;
 
 export type DeskTenant = {
   id: string;

@@ -26,13 +26,19 @@ export default async function DeskEmbedPage({ searchParams }: { searchParams: Pr
   const tenant = await loadTenant(site.id);
   const assistantName = tenant.settings.assistantName ?? `${tenant.name}'s AI assistant`;
 
+  const theme = tenant.settings.theme;
+
   return (
-    <ChatPanel
-      variant="embed"
-      siteKey={key}
-      title={tenant.name.replace(/\s*\(demo\)$/i, "")}
-      assistantName={assistantName}
-      starters={tenant.settings.starters ?? []}
-    />
+    <>
+      {theme?.fontHref && <link rel="stylesheet" href={theme.fontHref} precedence="default" />}
+      <ChatPanel
+        variant="embed"
+        siteKey={key}
+        title={tenant.name.replace(/\s*\(demo\)$/i, "")}
+        assistantName={assistantName}
+        starters={tenant.settings.starters ?? []}
+        theme={theme}
+      />
+    </>
   );
 }

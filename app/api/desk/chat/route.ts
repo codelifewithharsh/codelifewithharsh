@@ -7,7 +7,7 @@
 import { createUIMessageStream, createUIMessageStreamResponse, toUIMessageStream } from "ai";
 import { after } from "next/server";
 import { z } from "zod";
-import { PROMPT_VERSION } from "@/lib/desk/agent/prompt";
+import { promptVersionFor } from "@/lib/desk/agent/prompt";
 import { loadTenant } from "@/lib/desk/agent/tenant";
 import { ConversationError, startTurn, TurnLimitError } from "@/lib/desk/agent/turn";
 import { deskConfig } from "@/lib/desk/config";
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
   after(flushTracing);
 
   // Everything inside runs in one trace: retrieval, generation, tool calls.
-  return withDeskTrace({ conversationId, tenant: tenant.slug, environment, promptVersion: PROMPT_VERSION }, async () => {
+  return withDeskTrace({ conversationId, tenant: tenant.slug, environment, promptVersion: promptVersionFor(tenant) }, async () => {
     let turn: Awaited<ReturnType<typeof startTurn>>;
     try {
       turn = await startTurn({ tenant, conversationId, visitorId, userText: message, source: "chat", mailer, environment });
