@@ -17,6 +17,10 @@ const settingsSchema = z
     noAdviceTopics: z.array(z.string()).optional(),
     dailyMessageCap: z.number().optional(),
     retentionDays: z.number().optional(),
+    /** IANA timezone for dates on the dashboard. Defaults to deskConfig.timezone. */
+    timezone: z.string().optional(),
+    /** Read-only dashboard at /desk/showcase?key=<site key>, no sign-in (demo tenants only). */
+    showcaseDashboard: z.boolean().optional(),
     /** "shop" = product assistant: no booking, leads or handoffs; product cards and link buttons instead. */
     mode: z.enum(["front-desk", "shop"]).optional(),
     /** Shop mode: one-line personality for the prompt. */

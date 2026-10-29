@@ -199,6 +199,11 @@ section { position: relative; }
 .footer-col a:hover { text-decoration: underline; }
 .footer-bottom { max-width: 1280px; margin: 120px auto 0; font-size: 14px; }
 
+/* Floating "owner dashboard" button, stacked above the demo notice */
+.dash-btn { position: fixed; left: 20px; bottom: 74px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px;
+  background: #fff; color: var(--navy); font: 600 14px var(--sans); box-shadow: 0 10px 30px rgba(0, 53, 80, .25); transition: transform .2s, box-shadow .2s; }
+.dash-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 53, 80, .32); }
+
 /* Floating demo notice (bottom-left; Isla's bubble is bottom-right) */
 .demo-note { position: fixed; left: 20px; bottom: 20px; z-index: 60; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 120px);
   padding: 6px; border-radius: 999px; background: rgba(0, 53, 80, .88); color: #e8f3fa; font-size: 13px; box-shadow: 0 10px 30px rgba(0, 53, 80, .3); backdrop-filter: blur(10px); }
@@ -227,6 +232,8 @@ section { position: relative; }
   .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
+  .dash-btn { left: 16px; bottom: 70px; padding: 10px 14px; font-size: 13px; }
+  .demo-note { left: 16px; }
   .demo-note:not(.open) .demo-text { display: none; }
   .demo-note.open { border-radius: 18px; flex-direction: column; align-items: flex-start; }
   .demo-note.open .demo-text { padding: 4px 8px 6px; }

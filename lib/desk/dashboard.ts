@@ -140,13 +140,95 @@ export async function loadConversation(tenantId: string, conversationId: string)
       tx<{ id: string; startedAt: Date; visitorId: string }[]>`
         select id, started_at as "startedAt", visitor_id as "visitorId" from desk.conversations where id = ${conversationId}
       `,
-      tx<{ role: string; content: string; sources: { n: number; url: string; title: string }[]; createdAt: Date }[]>`
-        select role, content, sources, created_at as "createdAt"
+      tx<{ role: string; content: string; sources: { n: number; url: string; title: string }[]; createdAt: Date; toolResults: ToolResult[] | null }[]>`
+        select role, content, sources, created_at as "createdAt",
+          case when role = 'tool' then (
+            select jsonb_agg(jsonb_build_object('toolName', p->>'toolName', 'value', p->'output'->'value'))
+            from jsonb_array_elements(case when jsonb_typeof(model_message->'content') = 'array' then model_message->'content' else '[]'::jsonb end) p
+            where p->>'type' = 'tool-result'
+          ) end as "toolResults"
         from desk.messages where conversation_id = ${conversationId}
         order by created_at, id
       `,
     ]);
     if (!conv) return null;
-    return { conversation: conv, messages: messages.filter((m) => m.content.trim()) };
+    const rows = messages.map(({ toolResults, ...m }) => {
+      if (m.role !== "tool" || !toolResults?.length) return m;
+      // Shop tools and gap logging read better as a sentence than as their JSON output.
+      const described = toolResults.map(describeShopTool);
+      return described.every(Boolean) ? { ...m, content: described.join("\n") } : m;
+    });
+    return { conversation: conv, messages: rows.filter((m) => m.content.trim()) };
   });
+}
+
+type ToolResult = { toolName: string; value: unknown };
+type ShownProduct = { handle: string; name: string; price: number; url: string };
+
+const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+
+/** One line for a tool result that reads better as a sentence (shop tools, mark_unanswered); null for the rest. */
+export function describeShopTool({ toolName, value }: ToolResult): string | null {
+  const v = (value ?? {}) as { products?: ShownProduct[]; shown?: boolean | number; label?: string };
+  if (toolName === "show_products") {
+    const items = (v.products ?? []).map((p) => `${p.name} (${inr(p.price)})`);
+    return items.length ? `Showed product cards: ${items.join(", ")}` : "Tried to show products (none matched)";
+  }
+  if (toolName === "share_link") return v.shown ? `Shared button: ${v.label}` : "Link not shown again (already shared)";
+  if (toolName === "mark_unanswered") return "Logged as an unanswered question (gaps report)";
+  return null;
+}
+
+export type ShopInsights = {
+  /** Product cards shown, all conversations together. */
+  productsShown: number;
+  topProducts: { handle: string; name: string; url: string; count: number }[];
+  linkShares: { label: string; count: number }[];
+  /** Per conversation: "products", plus the label of each link shared. */
+  conversationTags: Record<string, string[]>;
+};
+
+/** Shop mode: what the assistant showed and shared, read from its saved tool results. */
+export async function loadShopInsights(tenantId: string, opts: { includeEval?: boolean } = {}): Promise<ShopInsights> {
+  const ev = !!opts.includeEval;
+  const rows = await withTenant(tenantId, (tx) => {
+    const since = tx.unsafe(`now() - interval '${DAY_RANGE} days'`);
+    const visitorOk = ev ? tx`true` : tx`c.visitor_id not like 'eval:%'`;
+    return tx<{ conversationId: string; toolName: string; value: { products?: ShownProduct[]; shown?: boolean; label?: string } }[]>`
+      select m.conversation_id as "conversationId", p->>'toolName' as "toolName", p->'output'->'value' as value
+      from desk.messages m
+      join desk.conversations c on c.id = m.conversation_id
+      cross join lateral jsonb_array_elements(
+        case when jsonb_typeof(m.model_message->'content') = 'array' then m.model_message->'content' else '[]'::jsonb end
+      ) p
+      where m.role = 'tool' and m.created_at > ${since} and ${visitorOk}
+        and p->>'type' = 'tool-result' and p->>'toolName' in ('show_products', 'share_link')
+    `;
+  });
+
+  const products = new Map<string, ShopInsights["topProducts"][number]>();
+  const links = new Map<string, number>();
+  const tags: Record<string, Set<string>> = {};
+  let productsShown = 0;
+  for (const r of rows) {
+    const t = (tags[r.conversationId] ??= new Set());
+    if (r.toolName === "show_products") {
+      for (const p of r.value?.products ?? []) {
+        productsShown++;
+        const e = products.get(p.handle) ?? { handle: p.handle, name: p.name, url: p.url, count: 0 };
+        e.count++;
+        products.set(p.handle, e);
+      }
+      if (r.value?.products?.length) t.add("products");
+    } else if (r.value?.shown && r.value.label) {
+      links.set(r.value.label, (links.get(r.value.label) ?? 0) + 1);
+      t.add(r.value.label);
+    }
+  }
+  return {
+    productsShown,
+    topProducts: [...products.values()].sort((a, b) => b.count - a.count),
+    linkShares: [...links].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count),
+    conversationTags: Object.fromEntries(Object.entries(tags).map(([k, v]) => [k, [...v]])),
+  };
 }

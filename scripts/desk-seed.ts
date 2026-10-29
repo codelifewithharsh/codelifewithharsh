@@ -80,6 +80,9 @@ const tenants: TenantSeed[] = [
     allowedOrigins: ["https://islandbeauty.codelifewithharsh.com", "http://localhost:4174"], // :4174 = islandbeauty-site served locally
     settings: {
       mode: "shop",
+      // Pitch demo: read-only dashboard at /desk/showcase?key=<site key>, no sign-in.
+      showcaseDashboard: true,
+      timezone: "Asia/Kolkata",
       assistantName: "Isla",
       businessSummary:
         "ISLAND Beauty is a barrier-first skincare brand for Indian skin, with Korean-inspired formulas adapted for Indian skin. It sells skincare singles and combo sets online at islandbeauty.in.",
@@ -113,7 +116,8 @@ const tenants: TenantSeed[] = [
         avatar: "/desk/islandbeauty/isla.svg",
         greeting:
           "Hi, I'm Isla 🐚 your ISLAND skin buddy! Tell me your skin type or what's bothering your skin, and I'll help you find your barrier-first ritual ✨",
-        subtitle: "Your ISLAND skin buddy · AI assistant",
+        // Demo chats are visible on the public showcase dashboard: say so up front.
+        subtitle: "AI assistant · demo chats appear on a public dashboard",
       },
       noAdviceTopics: ["medical"],
       dailyMessageCap: 300,
