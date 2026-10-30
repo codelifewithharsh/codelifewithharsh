@@ -151,6 +151,7 @@ describe("replyAdmitsGap (shop mode keeps a mark_unanswered call only if true)",
   it("keeps gaps the reply admits", () => {
     expect(replyAdmitsGap("I don’t have information on when ISLAND Beauty will launch a sunscreen.")).toBe(true);
     expect(replyAdmitsGap("Dew Drop contains 50% Korean rice water, but the website doesn’t say whether it’s safe to use during pregnancy.")).toBe(true);
+    expect(replyAdmitsGap("The website lists Dew Drop as containing 5% niacinamide, but doesn’t say whether it’s suitable during pregnancy. [1]")).toBe(true);
   });
 
   it("drops gaps for questions the reply answered", () => {

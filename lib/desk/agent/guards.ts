@@ -122,8 +122,8 @@ const DONT_KNOW =
  * information but mark_unanswered wasn't called, so the question would be
  * missing from the owner's gaps report. The turn then logs it itself.
  */
-// "The website doesn't say whether…": a gap phrased about the content.
-const NOT_SAID = /\b(?:website|it|they)\s+(?:does not|doesn't)\s+(?:say|mention|specify|list)\b/;
+// "The website doesn't say whether…", "…but doesn't mention": a gap phrased about the content.
+const NOT_SAID = /\b(?:does not|doesn't)\s+(?:say|mention|specify)\b/;
 
 /**
  * Shop mode keeps a mark_unanswered call only when the reply admits the gap.
