@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampRange, isPlausiblePhone, shouldAutoLogUnanswered, verifyContactFromVisitor, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "../agent/guards";
+import { clampRange, isPlausiblePhone, replyAdmitsGap, shouldAutoLogUnanswered, verifyContactFromVisitor, todayIn, verifyConfirmation, verifyReadBack, verifySlotReadBack } from "../agent/guards";
 import { bookCallInput, captureLeadInput, checkAvailabilityInput, handoffInput, markUnansweredInput } from "../agent/tools";
 import { inWindows, localDaysToUtcRange, zonedMidnight } from "../integrations/cal";
 import { renderOwnerEmail } from "../integrations/email";
@@ -143,6 +143,19 @@ describe("helpers", () => {
   it("redactPII removes emails and phone numbers but keeps prices, years and times", () => {
     const out = redactPII("Email sarah@example.com or call 0400 000 001. Fees $450 in 2027 at 4:00pm.");
     expect(out).toBe("Email [email] or call [phone]. Fees $450 in 2027 at 4:00pm.");
+  });
+});
+
+describe("replyAdmitsGap (shop mode keeps a mark_unanswered call only if true)", () => {
+  // Real Isla replies from the live test run (2026-10-30).
+  it("keeps gaps the reply admits", () => {
+    expect(replyAdmitsGap("I don’t have information on when ISLAND Beauty will launch a sunscreen.")).toBe(true);
+    expect(replyAdmitsGap("Dew Drop contains 50% Korean rice water, but the website doesn’t say whether it’s safe to use during pregnancy.")).toBe(true);
+  });
+
+  it("drops gaps for questions the reply answered", () => {
+    expect(replyAdmitsGap("The website says to use Purity in a Drop every morning and night. [1]")).toBe(false);
+    expect(replyAdmitsGap("The website lists buy 2 Melt On Lip Balms for ₹1,199, plus 5% off orders above ₹1,499. [1]")).toBe(false);
   });
 });
 

@@ -26,6 +26,8 @@ export type ToolDeps = {
   transcript: { role: "user" | "assistant"; text: string }[];
   /** Evals book into the hidden demo event type instead of the tenant's real one. */
   calEventTypeIdOverride?: number;
+  /** Shop mode: mark_unanswered queues here; the turn saves the queue only if the reply admits the gap. */
+  queueGap?: (question: string) => void;
 };
 
 export const MAX_SLOTS_SHOWN = 8;
@@ -143,6 +145,10 @@ function buildShopTools(deps: ToolDeps) {
       description: "Log an on-topic question the sources couldn't answer, so the owner can add it to their content. Call it every time you say you don't have that information.",
       inputSchema: markUnansweredInput,
       execute: async ({ question }) => {
+        if (deps.queueGap) {
+          deps.queueGap(question);
+          return { received: true };
+        }
         await logUnansweredQuestion(tenant.id, conversationId, question, source);
         return { logged: true };
       },

@@ -122,6 +122,19 @@ const DONT_KNOW =
  * information but mark_unanswered wasn't called, so the question would be
  * missing from the owner's gaps report. The turn then logs it itself.
  */
+// "The website doesn't say whether…": a gap phrased about the content.
+const NOT_SAID = /\b(?:website|it|they)\s+(?:does not|doesn't)\s+(?:say|mention|specify|list)\b/;
+
+/**
+ * Shop mode keeps a mark_unanswered call only when the reply admits the gap.
+ * The model decides on tool calls before writing, and in live tests it logged
+ * questions it then answered (offers, "can I use it daily?").
+ */
+export function replyAdmitsGap(replyText: string): boolean {
+  const t = norm(replyText);
+  return DONT_KNOW.test(t) || NOT_SAID.test(t);
+}
+
 export function shouldAutoLogUnanswered(replyText: string, toolNames: string[]): boolean {
   return !toolNames.includes("mark_unanswered") && DONT_KNOW.test(norm(replyText));
 }

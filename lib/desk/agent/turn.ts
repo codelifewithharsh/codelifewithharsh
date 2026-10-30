@@ -14,7 +14,7 @@ import type { Mailer } from "../integrations/email";
 import { citedSources, numberSources, type Source } from "../retrieval/citations";
 import { buildRetrievalQuery, isFollowUp } from "../retrieval/query";
 import { retrieve, type RetrievalResult } from "../retrieval/search";
-import { shouldAutoLogUnanswered } from "./guards";
+import { replyAdmitsGap, shouldAutoLogUnanswered } from "./guards";
 import { buildInstructions, buildShopInstructions, promptVersionFor } from "./prompt";
 import type { DeskTenant } from "./tenant";
 import { buildTools, logUnansweredQuestion } from "./tools";
@@ -168,6 +168,7 @@ export async function startTurn(o: TurnOptions) {
   const previousAssistantMessage =
     [...history.transcript.slice(0, -1)].reverse().find((t) => t.role === "assistant")?.text ?? "";
 
+  const queuedGaps: string[] = [];
   const tools = buildTools({
     tenant,
     conversationId,
@@ -177,6 +178,7 @@ export async function startTurn(o: TurnOptions) {
     previousAssistantMessage,
     transcript: history.transcript,
     calEventTypeIdOverride: o.calEventTypeIdOverride,
+    queueGap: tenant.settings.mode === "shop" ? (q) => void queuedGaps.push(q) : undefined,
   });
 
   let finish!: (o: TurnOutcome) => void;
@@ -242,6 +244,9 @@ export async function startTurn(o: TurnOptions) {
         if (shouldAutoLogUnanswered(replyText, toolNamesIn(responseMessages))) {
           await logUnansweredQuestion(tenant.id, conversationId, o.userText, o.source);
           autoLoggedUnanswered = true;
+        }
+        if (queuedGaps.length && replyAdmitsGap(replyText)) {
+          for (const q of queuedGaps) await logUnansweredQuestion(tenant.id, conversationId, q, o.source);
         }
       } catch (err) {
         console.error("desk chat: auto-logging an unanswered question failed", err);
