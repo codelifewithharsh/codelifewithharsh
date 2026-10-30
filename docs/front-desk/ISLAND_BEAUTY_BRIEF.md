@@ -2,7 +2,7 @@
 
 Start-here file for a new Claude Code session. Read this, then CLAUDE.md, then the docs it points to.
 
-> **Status (30 Oct 2026):** built and tested locally on branch `islandbeauty-desk`, not deployed. Sections 1–5 are the original brief; **§6 (what Harsh decided) and §7 (what was built) override them** where they differ (no lead capture, no booking, no evals). This is the only doc changed for this project: decisions are logged in §8 here, not in BUILD_LOG.md.
+> **Status (30 Oct 2026):** live at https://islandbeauty.codelifewithharsh.com (Vercel project `islandbeauty-site`, Cloudflare CNAME `islandbeauty` → `a5299726e756cbfb.vercel-dns-017.com`, DNS only). The public demo dashboard is at `https://www.codelifewithharsh.com/desk/showcase?key=pk_islandbeauty_123440b793dbe9bca10cb951`. Sections 1–5 are the original brief; **§6 (what Harsh decided) and §7 (what was built) override them** where they differ (no lead capture, no booking, no evals). This is the only doc changed for this project: decisions are logged in §8 here, not in BUILD_LOG.md.
 
 ## 1. The ask (Harsh's words, cleaned up)
 
@@ -137,3 +137,4 @@ Harsh's and Northgate's front desks are unchanged: same prompt (`p2.4`), same to
 - Harsh also has the full owner dashboard for `islandbeauty` (`desk:grant-owner`), where it sits next to his own tenant.
 - Test data cleared twice (8 + 4 conversations, 8 + 3 gaps), so the dashboard starts empty for the pitch.
 - Prompt `s1.3`: an offers question counts as answered once the offers are listed. One phrasing ("What discounts do you have today?") still sometimes logs a gap; it's left as a known quirk.
+- Deployed 30 Oct: main app via push to `main`; demo site via `vercel deploy --prod --cwd islandbeauty-site` (redeploy the same way after `npm run islandbeauty-site:build`). Vercel's automatic certificate hadn't arrived after 10 minutes; `vercel certs issue islandbeauty.codelifewithharsh.com` fixed it in about 20 seconds. Test chats deleted after the live check.
