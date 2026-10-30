@@ -77,7 +77,7 @@ const tenants: TenantSeed[] = [
     name: "ISLAND Beauty (concept demo)",
     ownerEmail: "harshgoyal1415@gmail.com",
     calEventTypeId: null,
-    allowedOrigins: ["https://islandbeauty.codelifewithharsh.com", "http://localhost:4174"], // :4174 = islandbeauty-site served locally
+    allowedOrigins: ["https://islandbeauty.codelifewithharsh.com"],
     settings: {
       mode: "shop",
       // Pitch demo: read-only dashboard at /desk/showcase?key=<site key>, no sign-in.
