@@ -319,10 +319,29 @@ const html = `<!doctype html>
     <p class="footer-bottom">© 2026 Islandbeauty</p>
   </footer>
 
-  <a class="dash-btn" data-dashboard href="https://www.codelifewithharsh.com/desk/showcase?key=${SITE_KEY}" ${ext}>
+  <button type="button" class="dash-btn" data-dashboard-open aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-    <span>See Isla's dashboard</span><span aria-hidden="true">↗</span>
-  </a>
+    <span>See Isla's dashboard</span>
+  </button>
+
+  <!-- Pitch-only sign-in: the email is fixed and nothing is checked; the
+       button opens the read-only showcase dashboard (contact details hidden). -->
+  <dialog class="dash-dialog" data-dashboard-dialog aria-labelledby="dash-title">
+    <form method="dialog" class="dash-form" data-dashboard-form>
+      <button type="submit" value="close" class="dash-close" aria-label="Close" formnovalidate>×</button>
+      <img src="isla.svg" alt="" width="56" height="56" class="dash-avatar">
+      <p class="dash-kicker">ISLAND Beauty · Owner dashboard</p>
+      <h2 id="dash-title">See what shoppers asked Isla</h2>
+      <p class="dash-sub">Conversations, most recommended products, tribe invites and the questions Isla couldn't answer.</p>
+      <label for="dash-email">Email</label>
+      <div class="dash-field">
+        <input id="dash-email" type="email" value="dashboard@islandbeauty.in" readonly aria-readonly="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </div>
+      <p class="dash-hint">Demo access, pre-filled for the ISLAND team.</p>
+      <button type="submit" value="open" class="dash-go">Open dashboard <span aria-hidden="true">→</span></button>
+    </form>
+  </dialog>
 
   <aside class="demo-note" data-demo-note>
     <button type="button" class="demo-toggle" aria-expanded="false" aria-controls="demo-text">
@@ -364,8 +383,17 @@ const html = `<!doctype html>
       s.dataset.panel = "#eef6fb";
       s.dataset.border = "#cfe3ef";
       document.body.appendChild(s);
-      var dash = document.querySelector("[data-dashboard]");
-      dash.href = host + "/desk/showcase?key=${SITE_KEY}";
+      // Dashboard: the floating button opens the sign-in dialog; "Open dashboard" opens the showcase.
+      var dialog = document.querySelector("[data-dashboard-dialog]");
+      var dashUrl = host + "/desk/showcase?key=${SITE_KEY}";
+      document.querySelector("[data-dashboard-open]").addEventListener("click", function () {
+        dialog.showModal();
+        dialog.querySelector(".dash-go").focus();
+      });
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+      dialog.querySelector("[data-dashboard-form]").addEventListener("submit", function (e) {
+        if (e.submitter && e.submitter.value === "open") window.open(dashUrl, "_blank", "noopener");
+      });
     })();
   </script>
 </body>

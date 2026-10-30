@@ -200,9 +200,33 @@ section { position: relative; }
 .footer-bottom { max-width: 1280px; margin: 120px auto 0; font-size: 14px; }
 
 /* Floating "owner dashboard" button, stacked above the demo notice */
-.dash-btn { position: fixed; left: 20px; bottom: 74px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px;
-  background: #fff; color: var(--navy); font: 600 14px var(--sans); box-shadow: 0 10px 30px rgba(0, 53, 80, .25); transition: transform .2s, box-shadow .2s; }
-.dash-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 53, 80, .32); }
+.dash-btn { position: fixed; left: 20px; bottom: 74px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 2px solid #fff; border-radius: 999px;
+  background: var(--navy); color: #fff; font: 700 14px var(--sans); cursor: pointer; box-shadow: 0 10px 30px rgba(0, 53, 80, .35); transition: transform .2s;
+  animation: dash-pulse 2.4s ease-out infinite; }
+.dash-btn:hover { transform: translateY(-2px); }
+@keyframes dash-pulse {
+  0% { box-shadow: 0 10px 30px rgba(0, 53, 80, .35), 0 0 0 0 rgba(155, 203, 235, .9); }
+  70%, 100% { box-shadow: 0 10px 30px rgba(0, 53, 80, .35), 0 0 0 14px rgba(155, 203, 235, 0); }
+}
+
+/* Pitch-only sign-in dialog for the dashboard */
+.dash-dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 24px; background: #fff; color: var(--navy); box-shadow: 0 30px 80px rgba(0, 53, 80, .35); }
+.dash-dialog::backdrop { background: rgba(0, 53, 80, .45); backdrop-filter: blur(4px); }
+.dash-form { position: relative; display: flex; flex-direction: column; padding: 32px 28px 28px; font-family: var(--sans); }
+.dash-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--mist); color: var(--navy); font-size: 22px; line-height: 1; cursor: pointer; }
+.dash-avatar { border-radius: 50%; }
+.dash-kicker { margin: 16px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.dash-form h2 { margin: 0; font: 400 28px/1.15 var(--serif); }
+.dash-sub { margin: 10px 0 22px; font-size: 14px; line-height: 1.5; opacity: .75; }
+.dash-form label { margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+.dash-field { display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 1.5px solid #cfe3ef; border-radius: 12px; background: #eef6fb; }
+.dash-field input { flex: 1; min-width: 0; padding: 13px 0; border: 0; background: transparent; color: var(--navy); font: 600 15px var(--sans); outline: none; cursor: default; }
+.dash-field svg { flex-shrink: 0; opacity: .55; }
+.dash-hint { margin: 8px 0 20px; font-size: 12.5px; opacity: .6; }
+.dash-go { padding: 15px 20px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: 700 16px var(--sans); cursor: pointer;
+  box-shadow: 0 0 0 4px var(--sky), 0 12px 28px rgba(0, 53, 80, .35); transition: transform .2s; }
+.dash-go:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .dash-btn { animation: none; } }
 
 /* Floating demo notice (bottom-left; Isla's bubble is bottom-right) */
 .demo-note { position: fixed; left: 20px; bottom: 20px; z-index: 60; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 120px);
