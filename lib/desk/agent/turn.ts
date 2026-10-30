@@ -12,7 +12,7 @@ import { deskConfig } from "../config";
 import { withTenant } from "../db";
 import type { Mailer } from "../integrations/email";
 import { citedSources, numberSources, type Source } from "../retrieval/citations";
-import { buildRetrievalQuery } from "../retrieval/query";
+import { buildRetrievalQuery, isFollowUp } from "../retrieval/query";
 import { retrieve, type RetrievalResult } from "../retrieval/search";
 import { shouldAutoLogUnanswered } from "./guards";
 import { buildInstructions, buildShopInstructions, promptVersionFor } from "./prompt";
@@ -37,8 +37,25 @@ const MAX_TOOL_STEPS = 5;
 export class ConversationError extends Error {}
 export class TurnLimitError extends Error {}
 
+/**
+ * Shop mode: a follow-up like "can I use it daily?" names no product, because
+ * the product came from the assistant's reply. Add the catalogue names that
+ * reply mentioned so retrieval finds that product's page.
+ */
+function withMentionedProducts(query: string, tenant: DeskTenant, transcript: ChatTurn[]): string {
+  const catalog = tenant.settings.catalog;
+  const lastUser = transcript.findLast((t) => t.role === "user")?.text ?? "";
+  const lastReply = transcript.findLast((t) => t.role === "assistant")?.text.toLowerCase();
+  if (tenant.settings.mode !== "shop" || !catalog || !lastReply || !isFollowUp(lastUser)) return query;
+  // Short form as replies use it: "Morning Dew", "Repair & Defend Duo" → "repair &".
+  const short = (name: string) => name.toLowerCase().replace(/^the /, "").split(" ").slice(0, 2).join(" ");
+  const names = catalog.map((p) => p.name).filter((n) => lastReply.includes(short(n)));
+  return names.length ? `${query}\n${names.join(", ")}` : query;
+}
+
 export async function prepareTurn(tenant: DeskTenant, transcript: ChatTurn[]): Promise<PreparedTurn> {
-  const query = buildRetrievalQuery(transcript.filter((t) => t.role === "user").map((t) => t.text));
+  const baseQuery = buildRetrievalQuery(transcript.filter((t) => t.role === "user").map((t) => t.text));
+  const query = withMentionedProducts(baseQuery, tenant, transcript);
   const retrieval = await retrieve(tenant.id, query);
   const { sources, promptBlock } = numberSources(retrieval.chunks);
   return {
