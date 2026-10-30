@@ -186,15 +186,21 @@ export type ShopInsights = {
   linkShares: { label: string; count: number }[];
   /** Per conversation: "products", plus the label of each link shared. */
   conversationTags: Record<string, string[]>;
+  /** Start time of each conversation in the window (activity chart). */
+  startedAt: Date[];
+  /** How each conversation ended, one bucket each: products shown wins, then a gap, else answered. */
+  outcomes: { products: number; answered: number; unanswered: number };
 };
 
 /** Shop mode: what the assistant showed and shared, read from its saved tool results. */
 export async function loadShopInsights(tenantId: string, opts: { includeEval?: boolean } = {}): Promise<ShopInsights> {
   const ev = !!opts.includeEval;
-  const rows = await withTenant(tenantId, (tx) => {
+  const [rows, started, gapConversations] = await withTenant(tenantId, (tx) => {
     const since = tx.unsafe(`now() - interval '${DAY_RANGE} days'`);
     const visitorOk = ev ? tx`true` : tx`c.visitor_id not like 'eval:%'`;
-    return tx<{ conversationId: string; toolName: string; value: { products?: ShownProduct[]; shown?: boolean; label?: string } }[]>`
+    const sourceOk = ev ? tx`true` : tx`source = 'chat'`;
+    return Promise.all([
+      tx<{ conversationId: string; toolName: string; value: { products?: ShownProduct[]; shown?: boolean; label?: string } }[]>`
       select m.conversation_id as "conversationId", p->>'toolName' as "toolName", p->'output'->'value' as value
       from desk.messages m
       join desk.conversations c on c.id = m.conversation_id
@@ -203,7 +209,15 @@ export async function loadShopInsights(tenantId: string, opts: { includeEval?: b
       ) p
       where m.role = 'tool' and m.created_at > ${since} and ${visitorOk}
         and p->>'type' = 'tool-result' and p->>'toolName' in ('show_products', 'share_link')
-    `;
+    `,
+      tx<{ id: string; startedAt: Date }[]>`
+      select c.id, c.started_at as "startedAt" from desk.conversations c where c.started_at > ${since} and ${visitorOk}
+    `,
+      tx<{ conversationId: string }[]>`
+      select distinct conversation_id as "conversationId" from desk.unanswered_questions
+      where conversation_id is not null and created_at > ${since} and ${sourceOk}
+    `,
+    ]);
   });
 
   const products = new Map<string, ShopInsights["topProducts"][number]>();
@@ -225,7 +239,16 @@ export async function loadShopInsights(tenantId: string, opts: { includeEval?: b
       t.add(r.value.label);
     }
   }
+  const gaps = new Set(gapConversations.map((g) => g.conversationId));
+  const outcomes = { products: 0, answered: 0, unanswered: 0 };
+  for (const c of started) {
+    if (tags[c.id]?.has("products")) outcomes.products++;
+    else if (gaps.has(c.id)) outcomes.unanswered++;
+    else outcomes.answered++;
+  }
   return {
+    startedAt: started.map((c) => c.startedAt),
+    outcomes,
     productsShown,
     topProducts: [...products.values()].sort((a, b) => b.count - a.count),
     linkShares: [...links].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count),

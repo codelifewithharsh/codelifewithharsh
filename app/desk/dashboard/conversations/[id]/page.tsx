@@ -28,5 +28,13 @@ export default async function ConversationPage({
   if (!data) notFound();
   const back = `/desk/dashboard?${new URLSearchParams({ t: access.current.slug, ...(evalParam === "1" ? { eval: "1" } : {}) })}`;
 
-  return <TranscriptView data={data} backHref={back} backLabel={access.current.name} timeZone={tenant.settings.timezone ?? deskConfig.timezone} />;
+  return (
+    <TranscriptView
+      data={data}
+      backHref={back}
+      backLabel={access.current.name}
+      timeZone={tenant.settings.timezone ?? deskConfig.timezone}
+      theme={tenant.settings.mode === "shop" ? tenant.settings.theme : undefined}
+    />
+  );
 }

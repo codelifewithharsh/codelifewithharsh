@@ -34,6 +34,7 @@ export default async function ShowcaseConversationPage({
       backLabel="Dashboard"
       timeZone={found.tenant.settings.timezone ?? deskConfig.timezone}
       redact
+      theme={found.tenant.settings.mode === "shop" ? found.tenant.settings.theme : undefined}
     />
   );
 }
