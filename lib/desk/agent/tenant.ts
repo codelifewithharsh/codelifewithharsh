@@ -60,6 +60,8 @@ const settingsSchema = z
         avatar: z.string().optional(),
         greeting: z.string().optional(),
         subtitle: z.string().optional(),
+        /** White-label: hide the "Powered by" credit under the input. */
+        hidePoweredBy: z.boolean().optional(),
       })
       .optional(),
   })

@@ -418,6 +418,18 @@ export default function ChatPanel({ siteKey, assistantName, starters, variant = 
           Send
         </button>
       </form>
+      {embed && !theme?.hidePoweredBy && (
+        <p className={`pb-2 text-center text-[11px] ${k.subtitle}`}>
+          <a
+            href="https://www.codelifewithharsh.com/?utm_source=desk-widget&utm_medium=powered-by"
+            target="_blank"
+            rel="noopener"
+            className="underline-offset-2 hover:underline"
+          >
+            Built by Harsh
+          </a>
+        </p>
+      )}
     </div>
   );
 }
