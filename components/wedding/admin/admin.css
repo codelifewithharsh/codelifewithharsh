@@ -1,0 +1,58 @@
+/* Admin and host screens: the same palette, calmer. Every selector starts with .wd-root. */
+
+.wd-root .wd-app { max-width: 960px; margin: 0 auto; padding: 0 1rem 6rem; }
+.wd-root .wd-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; padding: 0.75rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--wd-gold-soft); }
+.wd-root .wd-topbar > :first-child { font-size: 1.6rem; margin-right: auto; }
+.wd-root .wd-textlink { display: inline-flex; align-items: center; min-height: 44px; color: var(--wd-maroon); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.wd-root .wd-textlink:disabled { opacity: 0.5; cursor: default; }
+.wd-root .wd-danger { color: var(--wd-red); }
+
+.wd-root .wd-panel { padding: 1.25rem; margin-bottom: 1.5rem; }
+.wd-root .wd-panel > h2 { font-size: 1.75rem; }
+@media (min-width: 640px) { .wd-root .wd-panel { padding: 1.75rem; } }
+
+.wd-root .wd-btn-small { min-height: 44px; padding: 0.4rem 1.1rem; font-size: 0.95rem; }
+
+.wd-root .wd-fields { display: grid; gap: 1.1rem; margin-top: 1.25rem; }
+@media (min-width: 640px) {
+  .wd-root .wd-fields { grid-template-columns: 1fr 1fr; }
+  .wd-root .wd-wide { grid-column: 1 / -1; }
+}
+.wd-root .wd-field > span { display: block; font-weight: 500; }
+.wd-root .wd-field > small { display: block; color: var(--wd-muted); font-size: 0.875rem; line-height: 1.45; }
+.wd-root .wd-control { display: block; width: 100%; min-height: 48px; margin-top: 0.35rem; padding: 0.65rem 0.85rem; border: 1px solid #b59a6a; border-radius: 12px; background-color: #fffdf8; font-size: 1rem; }
+.wd-root select.wd-control { appearance: none; padding-right: 2.25rem; background: #fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b1423' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.9rem center; }
+.wd-root .wd-check { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; font-weight: 500; cursor: pointer; }
+.wd-root .wd-check input { width: 22px; height: 22px; accent-color: var(--wd-maroon); }
+.wd-root .wd-form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.5rem; }
+.wd-root .wd-problem { color: var(--wd-red); font-weight: 500; }
+.wd-root .wd-saved { color: var(--wd-henna); font-weight: 500; }
+.wd-root .wd-more summary { min-height: 44px; display: flex; align-items: center; font-weight: 500; color: var(--wd-maroon); cursor: pointer; }
+
+@media (max-width: 479px) { .wd-root .wd-topbar > :first-child { width: 100%; } .wd-root .wd-topbar > nav { margin-right: auto; } }
+
+.wd-root .wd-pill { font-family: var(--wd-font-body), system-ui, sans-serif; line-height: 1.6; color: var(--wd-ink); display: inline-block; padding: 0.15rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500; background: #e9e2d8; }
+.wd-root .wd-pill[data-tone="live"] { background: var(--wd-henna); color: #fff; }
+.wd-root .wd-pill[data-tone="demo"] { background: var(--wd-gold-soft); }
+
+.wd-root .wd-segments { display: inline-flex; border: 1px solid var(--wd-maroon); border-radius: 999px; overflow: hidden; }
+.wd-root .wd-segments button { min-height: 44px; padding: 0 1.15rem; font-weight: 500; color: var(--wd-maroon); cursor: pointer; }
+.wd-root .wd-segments button + button { border-left: 1px solid var(--wd-maroon); }
+.wd-root .wd-segments button[aria-pressed="true"] { background: var(--wd-maroon); color: var(--wd-ivory); }
+.wd-root .wd-segments button:focus-visible { outline-offset: -4px; }
+
+.wd-root .wd-rows > li { padding: 1.1rem 0; border-top: 1px solid var(--wd-gold-soft); }
+.wd-root .wd-rows > li:first-child { border-top: 0; }
+.wd-root .wd-actions { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+
+.wd-root .wd-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; margin-top: 1.25rem; padding: 1.75rem 1rem; border: 2px dashed #b59a6a; border-radius: 16px; text-align: center; cursor: pointer; }
+.wd-root .wd-drop[data-over] { background: var(--wd-cream); border-color: var(--wd-maroon); }
+.wd-root .wd-drop:focus-within { outline: 3px solid var(--wd-red); outline-offset: 3px; }
+.wd-root .wd-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 1.25rem 1rem; margin-top: 1.5rem; }
+.wd-root .wd-photo-grid img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid var(--wd-gold-soft); }
+.wd-root .wd-photo-edit { display: grid; gap: 1.5rem; align-items: start; margin-top: 1.5rem; padding: 1.25rem; border: 1px solid var(--wd-gold); border-radius: 16px; background: #fffdf8; }
+@media (min-width: 640px) { .wd-root .wd-photo-edit { grid-template-columns: 1fr 1fr; } }
+.wd-root .wd-focus { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; cursor: crosshair; }
+.wd-root .wd-focus img { display: block; max-width: 100%; max-height: 420px; border-radius: 8px; }
+.wd-root .wd-focus i { position: absolute; width: 34px; height: 34px; margin: -17px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--wd-maroon); pointer-events: none; }
+.wd-root .wd-photo-edit .wd-jharokha { width: 230px; margin-bottom: 0.5rem; }

@@ -1,0 +1,151 @@
+/* Nimantran theme. Every selector starts with .wd-root: the App Router can keep
+   this stylesheet loaded after navigating back to the main site. Keyframes are
+   global by nature, so their names start with wd-. */
+
+.wd-root {
+  --wd-maroon: #6b1423;
+  --wd-red: #9e1b32;
+  --wd-gold: #c79a2b; /* decorative only: fails text contrast on ivory */
+  --wd-gold-soft: #e9cf86;
+  --wd-ivory: #fff8ec;
+  --wd-cream: #f7ebd3;
+  --wd-marigold: #f2a007;
+  --wd-henna: #556b2f;
+  --wd-ink: #2a1a14;
+  --wd-muted: #7a6555;
+  --wd-leaf: #5f7a35;
+
+  color-scheme: light;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--wd-ink);
+  font-family: var(--wd-font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: var(--wd-ivory);
+  /* Paper: very faint noise over a soft glow. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 60rem at 50% 0, #fffdf8 0%, var(--wd-ivory) 55%, #fbf0dc 100%);
+}
+
+.wd-root ::selection {
+  background-color: var(--wd-gold-soft);
+  color: var(--wd-ink);
+}
+
+.wd-root :focus-visible {
+  outline: 3px solid var(--wd-red);
+  outline-offset: 3px;
+}
+
+/* Type */
+.wd-root .wd-heading {
+  font-family: var(--wd-font-heading), Georgia, serif;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: lining-nums;
+  color: var(--wd-maroon);
+}
+
+.wd-root .wd-names {
+  font-family: var(--wd-font-script), cursive;
+  font-size: clamp(2.75rem, 12vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--wd-maroon);
+}
+
+.wd-root .wd-eyebrow {
+  font-family: var(--wd-font-heading), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.18em;
+  color: var(--wd-maroon);
+}
+
+/* Motif lines and function names in Hindi or Punjabi. */
+.wd-root .wd-indic {
+  font-family: var(--wd-font-devanagari), var(--wd-font-gurmukhi), var(--wd-font-heading), serif;
+  line-height: 1.5;
+}
+
+.wd-root .wd-muted {
+  color: var(--wd-muted);
+}
+
+/* Surfaces and controls */
+.wd-root .wd-card {
+  background-color: color-mix(in srgb, var(--wd-cream) 55%, white);
+  border: 1px solid var(--wd-gold-soft);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -18px rgb(107 20 35 / 0.35);
+}
+
+.wd-root .wd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.625rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wd-root .wd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wd-root .wd-btn-primary {
+  background-color: var(--wd-maroon);
+  color: var(--wd-ivory);
+}
+
+.wd-root .wd-btn-primary:hover:not(:disabled) {
+  background-color: var(--wd-red);
+}
+
+.wd-root .wd-btn-outline {
+  border-color: var(--wd-maroon);
+  color: var(--wd-maroon);
+}
+
+.wd-root .wd-btn-outline:hover:not(:disabled) {
+  background-color: var(--wd-cream);
+}
+
+.wd-root .wd-btn-whatsapp {
+  background-color: #25d366;
+  color: #0b3d20;
+}
+
+.wd-root .wd-btn-whatsapp:hover:not(:disabled) {
+  background-color: #3be07a;
+}
+
+/* Ornaments are decoration: never in the way of a tap. */
+.wd-root .wd-ornament {
+  display: block;
+  pointer-events: none;
+}
+
+/* Music picker */
+.wd-root .wd-tracks { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.wd-root .wd-track { display: flex; align-items: center; gap: 0.25rem; min-height: 64px; padding: 0 0.6rem; border: 1px solid #d9c491; border-radius: 14px; background: #fffdf8; text-align: left; }
+.wd-root .wd-track[data-on] { border-color: var(--wd-maroon); box-shadow: inset 0 0 0 1px var(--wd-maroon); }
+.wd-root .wd-track > button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--wd-maroon); color: var(--wd-ivory); cursor: pointer; }
+.wd-root .wd-track > button:hover { background: var(--wd-red); }
+.wd-root .wd-track label { display: flex; flex: 1; flex-direction: row-reverse; align-items: center; gap: 0.6rem; padding: 0.5rem; cursor: pointer; }
+.wd-root .wd-track label > span { flex: 1; line-height: 1.3; }
+.wd-root .wd-track strong { display: block; font-weight: 500; }
+.wd-root .wd-track small { color: var(--wd-muted); font-size: 0.85rem; }
+.wd-root .wd-track input { width: 20px; height: 20px; accent-color: var(--wd-maroon); }

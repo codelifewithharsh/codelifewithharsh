@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     { path: "", priority: 1 },
     { path: "/services", priority: 0.9 },
+    { path: "/weddings", priority: 0.8 },
     { path: "/work", priority: 0.8 },
     ...caseStudies.map((c) => ({ path: `/work/${c.slug}`, priority: 0.7 })),
     { path: "/academy", priority: 0.6 },

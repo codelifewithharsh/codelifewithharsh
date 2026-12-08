@@ -48,6 +48,7 @@ export const footerSiteLinks: NavItem[] = [
   { label: "Services", href: "/services" },
   { label: "Academy", href: "/academy" },
   { label: "Free resources", href: "/toolkit" },
+  { label: "Wedding invitations", href: "/weddings" },
   { label: "Resume", href: "/resume" },
 ];
 

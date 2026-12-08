@@ -1,0 +1,787 @@
+/* The guest invite, staged as a film. Same rule as wedding.css: every selector
+   starts with .wd-root, every keyframe with wd-. */
+
+.wd-root .wd-film {
+  --night: #14060f;
+  /* Space the floating controls need at the bottom of the screen. */
+  --dock: 78px;
+  text-align: center;
+}
+
+.wd-root .wd-reel:focus {
+  outline: none;
+}
+
+/* ── Sets ─────────────────────────────────────────────── */
+
+/* Every section is a full screen, divided by a woven gold border. */
+.wd-root .wd-reel > * > section, .wd-root .wd-reel > section, .wd-root .wd-end { position: relative; }
+.wd-root .wd-zari::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 16px;
+  background: #5a0f1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M0 1.5H32M0 14.5H32' stroke='%23e9cf86' stroke-width='1.5'/%3E%3Cpath d='M16 3.5L22 8L16 12.5L10 8Z' fill='%23e9cf86'/%3E%3Ccircle cx='0' cy='8' r='2' fill='%23f2a007'/%3E%3Ccircle cx='32' cy='8' r='2' fill='%23f2a007'/%3E%3C/svg%3E") repeat-x 50% 0;
+}
+
+.wd-root .wd-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.wd-root .wd-title .wd-stage { height: 100svh; min-height: 520px; }
+
+/* The artwork fills this box, whatever its size: 1 --u is one unit of the
+   1600 × 900 frame the scenes are drawn on. */
+.wd-root .wd-set {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.wd-root .wd-camera {
+  --u: max(0.0625cqw, 0.11112cqh);
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 70%;
+  animation: wd-push-in 16s ease-out both paused;
+}
+
+.wd-root [data-live] .wd-camera {
+  animation-play-state: running;
+}
+
+@keyframes wd-push-in {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+
+.wd-root .wd-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--p, 0) * var(--d) * 1px), 0);
+}
+
+.wd-root .wd-sprite {
+  position: absolute;
+  left: calc(50% + (var(--x) - var(--w) / 2) * var(--u));
+  bottom: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--p, 0) * var(--d) * 1px), 0);
+}
+
+.wd-root .wd-sprite > div {
+  height: 100%;
+}
+
+.wd-root .wd-sprite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wd-root [data-scene="title"] .wd-stage { background: linear-gradient(#210a2b 0%, #5a1746 26%, #b23a4b 46%, #ee8a43 62%, #ffc56e 72%); }
+.wd-root [data-scene="haldi"] .wd-stage { background: linear-gradient(#ffdf7d, #ffc93f 55%, #f2a51c); }
+.wd-root [data-scene="mehndi"] .wd-stage { background: linear-gradient(#14493a 0%, #3f7d4d 24%, #b5c45f 46%, #ffe7a0 64%); }
+.wd-root [data-scene="sangeet"] .wd-stage { background: linear-gradient(#1c0630, #4b0c55 50%, #7c1463); }
+.wd-root [data-scene="wedding"] .wd-stage { background: linear-gradient(#180a2c 0%, #4a123f 36%, #a5324a 62%, #ee8443 80%); }
+.wd-root [data-scene="reception"] .wd-stage { background: linear-gradient(#0a0f22, #131d40 60%, #24356b); }
+.wd-root [data-scene="other"] .wd-stage { background: linear-gradient(#1d0718, #561328 55%, #a8433a 85%); }
+.wd-root .wd-end { background: linear-gradient(#0c0616, #1d0b2c 60%, #3b1642); }
+
+/* ── Moving pieces (only while their scene is on screen) ── */
+
+.wd-root [class*="wd-"]:is(.wd-drift, .wd-sway-top, .wd-swing, .wd-flame, .wd-firework, .wd-beam, .wd-bounce, .wd-sunrays, .wd-powder),
+.wd-root .wd-embers i {
+  animation-play-state: paused !important;
+}
+
+.wd-root [data-live] :is(.wd-drift, .wd-sway-top, .wd-swing, .wd-flame, .wd-firework, .wd-beam, .wd-bounce, .wd-sunrays, .wd-powder),
+.wd-root [data-live] .wd-embers i {
+  animation-play-state: running !important;
+}
+
+.wd-root .wd-drift { animation: wd-drift 11s ease-in-out infinite alternate; }
+@keyframes wd-drift {
+  from { transform: translate3d(-6px, 22px, 0) rotate(-3deg); }
+  to { transform: translate3d(10px, -34px, 0) rotate(4deg); }
+}
+
+.wd-root .wd-sway-top { transform-origin: 50% 0; animation: wd-sway 5s ease-in-out infinite alternate; }
+@keyframes wd-sway {
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(1.6deg); }
+}
+
+.wd-root .wd-swing { transform-origin: 50% 0; animation: wd-swing 3.4s ease-in-out infinite alternate; }
+@keyframes wd-swing {
+  from { transform: rotate(-3.2deg); }
+  to { transform: rotate(3.2deg); }
+}
+
+/* Seen from behind, so walking away is getting smaller. */
+.wd-root .wd-walk { transform-origin: 50% 100%; }
+.wd-root :is([data-phase="opening"], [data-phase="open"]) .wd-walk { animation: wd-walk 6.5s 1s cubic-bezier(0.3, 0.1, 0.4, 1) both; }
+@keyframes wd-walk {
+  0% { transform: translateY(13%) scale(1.5) rotate(0); }
+  12% { transform: translateY(10.5%) scale(1.43) rotate(-0.9deg); }
+  25% { transform: translateY(8.5%) scale(1.36) rotate(0.9deg); }
+  38% { transform: translateY(6%) scale(1.28) rotate(-0.8deg); }
+  52% { transform: translateY(4%) scale(1.2) rotate(0.8deg); }
+  66% { transform: translateY(2.5%) scale(1.12) rotate(-0.6deg); }
+  82% { transform: translateY(1%) scale(1.05) rotate(0.5deg); }
+  100% { transform: none; }
+}
+
+.wd-root .wd-flame { transform-origin: 50% 100%; animation: wd-flame 0.9s ease-in-out infinite alternate; }
+@keyframes wd-flame {
+  0% { transform: scale(1, 0.94) skewX(-2deg); }
+  50% { transform: scale(0.94, 1.1) skewX(2deg); }
+  100% { transform: scale(1.04, 1) skewX(-1deg); }
+}
+
+.wd-root .wd-embers {
+  position: absolute;
+  left: 50%;
+  bottom: calc(130 * var(--u));
+}
+.wd-root .wd-embers i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffc15a;
+  opacity: 0;
+  animation: wd-ember 4.5s ease-out infinite;
+}
+@keyframes wd-ember {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate3d(var(--ex), -34cqh, 0) scale(0.4); opacity: 0; }
+}
+
+.wd-root .wd-firework { animation: wd-firework 4s ease-out infinite; }
+@keyframes wd-firework {
+  0% { transform: scale(0.06); opacity: 0; }
+  6% { opacity: 1; }
+  45% { transform: scale(1); opacity: 1; }
+  75%, 100% { transform: scale(1.08) translateY(5%); opacity: 0; }
+}
+
+.wd-root .wd-bounce { position: absolute; inset: 0; animation: wd-bounce 0.52s ease-in-out infinite alternate; }
+.wd-root .wd-bounce-deep { animation-duration: 0.62s; }
+@keyframes wd-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-7px); }
+}
+
+.wd-root .wd-beam {
+  position: absolute;
+  top: -8%;
+  left: var(--bx);
+  width: 60cqh;
+  height: 120%;
+  margin-left: -30cqh;
+  transform-origin: 50% 0;
+  clip-path: polygon(48.5% 0, 51.5% 0, 84% 100%, 16% 100%);
+  background: linear-gradient(rgb(var(--bc) / 0.62), rgb(var(--bc) / 0.2) 55%, transparent 85%);
+  transform: rotate(var(--tilt));
+  animation: wd-beam 5s ease-in-out infinite alternate;
+}
+@keyframes wd-beam {
+  from { rotate: -9deg; }
+  to { rotate: 11deg; }
+}
+
+.wd-root .wd-sunrays {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 200vmax;
+  height: 200vmax;
+  margin: -100vmax 0 0 -100vmax;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.34) 0 7deg, transparent 7deg 18deg);
+  mask-image: radial-gradient(closest-side, #000, transparent 70%);
+  animation: wd-turn 120s linear infinite;
+}
+@keyframes wd-turn {
+  to { transform: rotate(360deg); }
+}
+
+.wd-root .wd-powder {
+  position: absolute;
+  inset: 30% -20% 0;
+  background:
+    radial-gradient(closest-side, rgb(255 205 40 / 0.75), transparent) 18% 60% / 46% 46% no-repeat,
+    radial-gradient(closest-side, rgb(255 236 150 / 0.7), transparent) 78% 46% / 52% 42% no-repeat,
+    radial-gradient(closest-side, rgb(255 178 20 / 0.6), transparent) 50% 92% / 70% 40% no-repeat;
+  animation: wd-powder 8s ease-in-out infinite alternate;
+}
+@keyframes wd-powder {
+  from { transform: translate3d(-4%, 3%, 0) scale(0.95); }
+  to { transform: translate3d(4%, -4%, 0) scale(1.1); }
+}
+
+/* ── Opening: through the doors ───────────────────────── */
+
+.wd-root .wd-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  --door-w: min(74vw, 40svh);
+  --door-h: calc(var(--door-w) * 1.4);
+  --door-top: calc((100svh - var(--door-h)) * 0.6);
+}
+
+.wd-root .wd-opening-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% calc(var(--door-top) + var(--door-h) * 0.6);
+}
+
+.wd-root .wd-doorway {
+  position: absolute;
+  top: var(--door-top);
+  left: calc(50% - var(--door-w) / 2);
+  width: var(--door-w);
+  height: var(--door-h);
+  perspective: 900px;
+}
+
+.wd-root .wd-wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wd-root .wd-door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+.wd-root .wd-door svg { width: 100%; height: 100%; }
+.wd-root .wd-door-left { left: 0; transform-origin: 0 50%; }
+.wd-root .wd-door-right { right: 0; transform-origin: 100% 50%; }
+
+.wd-root .wd-doorway-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#fff3cf, #ffc966 60%, #f29a3c);
+  clip-path: polygon(0 34%, 22% 18%, 50% 1%, 78% 18%, 100% 34%, 100% 100%, 0 100%);
+}
+
+.wd-root .wd-opening-toran {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.wd-root .wd-opening-title {
+  position: absolute;
+  top: max(92px, calc(var(--door-top) - 112px));
+  left: 0;
+  right: 0;
+  font-family: var(--wd-font-heading), Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: #f3dfc3;
+}
+.wd-root .wd-opening-title span { display: block; font-family: var(--wd-font-script), cursive; font-size: min(11vw, 7svh, 3.5rem); color: #f7dc95; }
+
+.wd-root .wd-opening-card {
+  position: absolute;
+  top: calc(var(--door-top) + var(--door-h) * 0.5);
+  left: 50%;
+  width: min(80vw, 330px);
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--wd-ivory);
+  border: 1px solid var(--wd-gold);
+  outline: 1px solid var(--wd-gold);
+  outline-offset: -7px;
+  border-radius: 6px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.5);
+  transform: translate(-50%, -50%);
+}
+.wd-root .wd-opening-card .wd-heading { font-size: clamp(1.6rem, 7vw, 2rem); overflow-wrap: anywhere; }
+
+.wd-root .wd-opening-button {
+  position: absolute;
+  top: calc(var(--door-top) + var(--door-h) + 40px);
+  left: 50%;
+  min-width: 220px;
+  background: var(--wd-gold-soft);
+  color: #4a0d1a;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+.wd-root .wd-opening-button:hover { background: #f4e0a6; }
+.wd-root .wd-opening-button:focus-visible { outline-color: #fff; }
+
+.wd-root [data-phase="opening"] :is(.wd-opening-card, .wd-opening-button, .wd-opening-toran, .wd-opening-title) {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.wd-root [data-phase="opening"] .wd-door-left { animation: wd-door-left 1.7s 0.35s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
+.wd-root [data-phase="opening"] .wd-door-right { animation: wd-door-right 1.7s 0.35s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
+.wd-root [data-phase="opening"] .wd-doorway-glow { animation: wd-fade-out 1.3s 0.9s ease-out forwards; }
+.wd-root [data-phase="opening"] .wd-opening-camera { animation: wd-enter 2.2s 1.15s cubic-bezier(0.6, 0, 0.5, 1) forwards; will-change: transform; }
+
+@keyframes wd-door-left { to { transform: rotateY(84deg); } }
+@keyframes wd-door-right { to { transform: rotateY(-84deg); } }
+@keyframes wd-fade-out { to { opacity: 0; } }
+@keyframes wd-enter {
+  75% { opacity: 1; }
+  100% { transform: scale(4.6); opacity: 0; }
+}
+
+.wd-root .wd-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wd-root .wd-petals span {
+  position: absolute;
+  top: -40px;
+  width: 15px;
+  opacity: 0;
+  animation: wd-fall 5s ease-in both;
+}
+@keyframes wd-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--drift), 108svh, 0) rotate(560deg); opacity: 0; }
+}
+
+/* ── Opening titles ───────────────────────────────────── */
+
+.wd-root .wd-credits-open {
+  position: absolute;
+  inset: 0;
+  padding: max(7svh, 44px) 1.25rem 0;
+  color: #fff3dc;
+}
+.wd-root .wd-motif { font-size: 1.15rem; margin-bottom: 0.5rem; }
+.wd-root .wd-presents {
+  font-family: var(--wd-font-heading), Georgia, serif;
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.wd-root .wd-presents span { display: block; font-weight: 500; font-size: 0.88em; }
+
+.wd-root .wd-foil {
+  margin: calc(0.6svh - 0.2em) auto 0;
+  padding: 0.2em 0.15em 0; /* room for tall letters, which the gradient would clip */
+  font-family: var(--wd-font-script), cursive;
+  font-size: min(20vw, 10.5svh, 8rem);
+  font-weight: 400;
+  line-height: 1.02;
+  color: #f7dc95;
+  background: linear-gradient(100deg, #f3cf7c 0 40%, #fffbe8 50%, #f3cf7c 60% 100%) 120% 0 / 250% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 10px rgb(30 5 30 / 0.55));
+}
+.wd-root .wd-foil span { display: block; padding: 0 0.2em; }
+.wd-root .wd-foil span:last-child { margin-top: -0.06em; }
+.wd-root .wd-foil .wd-amp { font-size: 0.5em; line-height: 0.8; }
+@media (min-width: 800px) {
+  .wd-root .wd-foil { margin-top: 0; font-size: min(10vw, 17svh); line-height: 1.25; }
+  .wd-root .wd-foil span { display: inline; padding: 0; }
+  .wd-root .wd-foil .wd-amp { font-size: 0.7em; }
+}
+/* Small phones: names on one line, clear of the palace. */
+@media (max-height: 720px) and (max-width: 799px) {
+  .wd-root .wd-foil { font-size: min(15vw, 11svh); line-height: 1.15; }
+  .wd-root .wd-foil span { display: inline; padding: 0; }
+  .wd-root .wd-foil .wd-amp { font-size: 0.7em; }
+  .wd-root .wd-title-date { margin-top: 0.5svh; }
+}
+.wd-root .wd-title-date {
+  margin-top: -0.4svh;
+  font-variant-numeric: lining-nums;
+  font-family: var(--wd-font-heading), Georgia, serif;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(50 5 30), 0 0 10px rgb(50 5 30), 0 0 18px rgb(50 5 30);
+}
+
+.wd-root [data-phase="opening"] .wd-credits-open > *,
+.wd-root [data-phase="closed"] .wd-credits-open > * { opacity: 0; }
+.wd-root [data-phase="open"] .wd-credits-open > * { animation: wd-credit 0.7s ease-out both; }
+.wd-root [data-phase="open"] .wd-credits-open > .wd-foil { animation: wd-wipe 0.9s 0.1s ease-out both, wd-shimmer 6s 3s linear infinite; }
+
+@keyframes wd-credit {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wd-wipe {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wd-shimmer {
+  0% { background-position: 120% 0; }
+  30%, 100% { background-position: -60% 0; }
+}
+
+/* ── Function scenes ──────────────────────────────────── */
+
+/* Phones: the scene with its title on top, the details on its ground below. */
+.wd-root .wd-chapter {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--ground);
+}
+.wd-root .wd-chapter .wd-stage { flex: 1 0 250px; /* grows to fill the screen, and gives way on short phones */ }
+.wd-root .wd-chapter .wd-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 64px;
+  background: linear-gradient(transparent, var(--ground));
+}
+.wd-root [data-scene="haldi"] { --ground: #c9790f; }
+.wd-root [data-scene="mehndi"] { --ground: #1b3d1d; }
+.wd-root [data-scene="sangeet"] { --ground: #16041d; }
+.wd-root [data-scene="wedding"] { --ground: #3a0c24; }
+.wd-root [data-scene="reception"] { --ground: #0f1730; }
+.wd-root [data-scene="other"] { --ground: #3a0c1c; }
+
+/* The mandap's tall roof needs room under the title. */
+@media (max-width: 899px) { .wd-root .wd-chapter[data-scene="wedding"] .wd-set { top: 30px; } }
+
+.wd-root .wd-slate {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  padding: max(5svh, 38px) 1rem 0;
+  color: #fff3dc;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.45);
+}
+.wd-root .wd-slate h2 {
+  font-family: var(--wd-font-heading), Georgia, serif;
+  font-size: min(15vw, 8svh, 5rem);
+  font-weight: 600;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.wd-root .wd-slate p { margin-top: 0.15rem; font-size: clamp(1.3rem, 5vw, 1.9rem); }
+.wd-root [data-scene="haldi"] .wd-slate { color: #6b2a06; text-shadow: 0 0 20px rgb(255 240 190 / 0.9); }
+
+.wd-root .wd-chapter-body { position: relative; z-index: 2; padding: 0 1rem var(--dock); }
+
+/* Wider screens: the scene fills the screen with the couple to one side, and
+   the title and details stand together on the other. Sides alternate. */
+@media (min-width: 900px) {
+  .wd-root .wd-chapter { min-height: max(100svh, 640px); justify-content: center; }
+  .wd-root .wd-chapter .wd-stage { position: absolute; inset: 0; }
+  .wd-root .wd-chapter .wd-stage::after { display: none; }
+  .wd-root .wd-chapter .wd-set { left: -32%; }
+  .wd-root .wd-details {
+    position: relative;
+    z-index: 2;
+    width: min(42%, 520px);
+    margin: 0 max(5vw, calc(50vw - 640px)) 0 auto;
+    padding: 2rem 0 0;
+    border: 1px solid var(--wd-gold);
+    outline: 1px solid var(--wd-gold-soft);
+    outline-offset: -9px;
+    border-radius: 24px;
+    background: var(--wd-ivory);
+    background: color-mix(in srgb, var(--accent) 5%, var(--wd-ivory));
+    box-shadow: 0 24px 60px rgb(10 0 10 / 0.45);
+  }
+  .wd-root .wd-chapter[data-flip] .wd-details { margin: 0 auto 0 max(5vw, calc(50vw - 640px)); }
+  .wd-root .wd-chapter .wd-slate, .wd-root .wd-chapter-body { position: static; padding: 0; }
+  .wd-root .wd-chapter .wd-slate { color: var(--wd-maroon); text-shadow: none; }
+  .wd-root .wd-slate h2 { font-size: min(5.4vw, 11svh, 5.25rem); }
+  .wd-root .wd-chapter[data-flip] .wd-set { left: 0; right: -32%; }
+}
+/* Very wide windows: less enlargement, so the tops of the sets stay in frame. */
+@media (min-width: 900px) and (min-aspect-ratio: 2 / 1) {
+  .wd-root .wd-chapter .wd-set { left: -18%; }
+  .wd-root .wd-chapter[data-flip] .wd-set { left: 0; right: -18%; }
+}
+
+.wd-root .wd-event {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem 0.6rem;
+  background: var(--wd-ivory);
+  background: color-mix(in srgb, var(--accent) 5%, var(--wd-ivory));
+  border: 1px solid var(--wd-gold);
+  box-shadow: 0 24px 60px rgb(10 0 10 / 0.45);
+}
+.wd-root .wd-event-date { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.4rem; }
+.wd-root .wd-event-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.wd-root .wd-event-icon svg { width: 22px; height: 22px; }
+@media (min-width: 900px) {
+  .wd-root .wd-event { max-width: none; padding: 0.75rem 2.5rem 1.25rem; border: 0; background: none; box-shadow: none; }
+  .wd-root .wd-event-date { font-size: 1.9rem; }
+}
+.wd-root [data-scene="haldi"] .wd-event-icon { color: #3d1c02; }
+.wd-root .wd-chip {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.2rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  background: color-mix(in srgb, var(--accent) 16%, white);
+}
+.wd-root .wd-btn-accent { background: var(--accent); color: #fff; }
+.wd-root .wd-btn-accent:hover { filter: brightness(1.12); }
+.wd-root [data-scene="haldi"] .wd-btn-accent { color: #3d1c02; }
+.wd-root .wd-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-weight: 500;
+  color: var(--wd-maroon);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── Paper sections ───────────────────────────────────── */
+
+.wd-root .wd-page { position: relative; overflow: hidden; }
+.wd-root .wd-page-inner { position: relative; max-width: 560px; margin: 0 auto; padding: 52px 1.25rem var(--dock); text-wrap: pretty; }
+.wd-root .wd-corner { position: absolute; width: clamp(110px, 24vw, 300px); opacity: 0.4; }
+.wd-root .wd-corner-tl { top: 16px; left: 0; }
+.wd-root .wd-corner-br { right: 0; bottom: 0; transform: rotate(180deg); }
+
+.wd-root .wd-letter-text { margin: 0.9rem 0 1.75rem; }
+.wd-root .wd-dear { font-size: 1.75rem; }
+.wd-root .wd-story p { font-size: 1.05rem; }
+@media (min-width: 900px) {
+  .wd-root .wd-page-inner { max-width: 1120px; padding: 100px 3rem; }
+  .wd-root .wd-letter { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; grid-template-rows: 1fr auto 1fr; gap: 0 5rem; min-height: max(100svh, 640px); }
+  .wd-root .wd-letter .wd-jharokha { grid-area: 1 / 1 / 4 / 2; width: min(100%, 56svh); margin: 0 auto; }
+  .wd-root .wd-letter > :last-child { align-self: start; }
+  .wd-root .wd-dear { align-self: end; font-size: min(3.6vw, 3.25rem); }
+  .wd-root .wd-letter-text { margin: 1.25rem 0 2.5rem; font-size: 1.3rem; }
+  .wd-root .wd-story p { max-width: 760px; margin-inline: auto; font-size: 1.2rem; line-height: 1.75; }
+}
+
+.wd-root .wd-jharokha {
+  position: relative;
+  width: min(70vw, 300px, 31svh);
+  aspect-ratio: 340 / 470;
+  margin: 0 auto 1.75rem;
+}
+.wd-root .wd-jharokha-window {
+  position: absolute;
+  inset: 4% 4.2% 6.4%;
+  overflow: hidden;
+  background: radial-gradient(#fffaf0, var(--wd-cream));
+  clip-path: polygon(0 100%, 0 35%, 2% 29%, 7% 24%, 15% 20%, 27% 15%, 38% 9.5%, 45% 5%, 50% 0, 55% 5%, 62% 9.5%, 73% 15%, 85% 20%, 93% 24%, 98% 29%, 100% 35%, 100% 100%);
+}
+.wd-root .wd-jharokha-window img { position: absolute; left: 0; width: 100%; object-fit: cover; }
+/* Stretched so that only the photo's top edge (usually sky or wall) shows. */
+.wd-root .wd-jharokha-window .wd-jharokha-fill { top: 0; height: 900%; max-width: none; object-fit: fill; }
+.wd-root .wd-jharokha-photo {
+  bottom: 0;
+  height: 87%;
+  mask-image: linear-gradient(transparent, #000 7%);
+  transform-origin: 50% 100%;
+  animation: wd-kenburns 12s ease-out both;
+}
+@keyframes wd-kenburns { to { transform: scale(1.06); } }
+.wd-root .wd-jharokha-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wd-root .wd-monogram {
+  position: absolute;
+  inset: 46% 0 auto;
+  font-family: var(--wd-font-script), cursive;
+  font-size: min(19vw, 78px);
+  line-height: 1.2;
+  color: var(--wd-maroon);
+}
+.wd-root .wd-monogram span { font-size: 0.6em; }
+.wd-root .wd-monogram-mandala {
+  position: absolute;
+  left: -14%;
+  top: 23%;
+  width: 128%;
+  opacity: 0.4;
+  animation: wd-turn 120s linear infinite;
+}
+
+.wd-root .wd-countdown { display: flex; justify-content: center; gap: 2.25rem; margin-top: 0.5rem; }
+.wd-root .wd-countdown div { display: flex; flex-direction: column-reverse; min-width: 4rem; }
+.wd-root .wd-countdown dd { font-size: 3.25rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.wd-root .wd-countdown dt { color: var(--wd-muted); font-size: 0.95rem; }
+
+.wd-root .wd-gallery {
+  display: flex;
+  gap: 1rem;
+  width: 100vw;
+  margin: 2.5rem 0 0 calc(50% - 50vw);
+  padding: 0.5rem max(1.25rem, calc(50vw - 480px)) 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.wd-root .wd-gallery li { flex: 0 0 min(62vw, 250px); scroll-snap-align: center; }
+.wd-root .wd-gallery button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 5px;
+  border: 2px solid var(--wd-gold);
+  border-radius: 999px 999px 14px 14px;
+  cursor: zoom-in;
+}
+.wd-root .wd-gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px 999px 9px 9px; background: var(--wd-cream); }
+
+.wd-root .wd-lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: rgb(20 6 15 / 0.96);
+  color: #fff3dc;
+}
+.wd-root .wd-lightbox img { position: absolute; inset: 0; width: 100%; height: calc(100% - 84px); object-fit: contain; }
+.wd-root .wd-lightbox button { min-width: 48px; min-height: 48px; font-size: 1.5rem; cursor: pointer; }
+.wd-root .wd-lightbox-close { position: absolute; top: 12px; right: 12px; border-radius: 50%; background: rgb(0 0 0 / 0.6); }
+.wd-root .wd-lightbox-nav { position: absolute; inset: auto 0 18px; display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
+.wd-root .wd-lightbox :focus-visible { outline-color: #fff; }
+
+/* ── RSVP ─────────────────────────────────────────────── */
+
+.wd-root .wd-rsvp-events { display: grid; gap: 1rem; }
+.wd-root .wd-rsvp-event { padding: 1.25rem; }
+.wd-root .wd-rsvp-foot, .wd-root .wd-thanks, .wd-root .wd-closed { max-width: 560px; margin-inline: auto; }
+@media (min-width: 900px) {
+  .wd-root .wd-rsvp-events { display: flex; flex-wrap: wrap; justify-content: center; }
+  .wd-root .wd-rsvp-event { width: 326px; }
+}
+.wd-root .wd-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.wd-root .wd-choice label { position: relative; display: block; }
+.wd-root .wd-choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.wd-root .wd-choice label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #b59a6a;
+  border-radius: 14px;
+  background: #fffdf8;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.wd-root .wd-choice label:first-child input:checked + span { background: var(--wd-henna); border-color: var(--wd-henna); color: #fff; }
+.wd-root .wd-choice label:last-child input:checked + span { background: var(--wd-maroon); border-color: var(--wd-maroon); color: #fff; }
+.wd-root .wd-choice input:focus-visible + span { outline: 3px solid var(--wd-red); outline-offset: 3px; }
+
+.wd-root .wd-stepper { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.wd-root .wd-stepper button { width: 48px; height: 48px; border: 1px solid var(--wd-maroon); border-radius: 50%; color: var(--wd-maroon); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.wd-root .wd-stepper button:disabled { opacity: 0.35; cursor: default; }
+.wd-root .wd-stepper output { min-width: 6rem; font-weight: 600; }
+
+.wd-root .wd-input { display: block; width: 100%; padding: 0.8rem 1rem; border: 1px solid #b59a6a; border-radius: 14px; background: #fffdf8; font-size: 1rem; }
+.wd-root .wd-error { margin-top: 1rem; color: var(--wd-red); font-weight: 500; }
+
+.wd-root .wd-burst { position: absolute; left: 50%; top: 50%; z-index: 2; pointer-events: none; }
+.wd-root .wd-burst b { position: absolute; width: 13px; margin: -9px; animation: wd-burst 0.95s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
+@keyframes wd-burst {
+  from { transform: rotate(var(--a)) translateX(0) scale(0.4); opacity: 1; }
+  60% { opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(var(--r)) rotate(160deg); opacity: 0; }
+}
+
+.wd-root .wd-thanks { padding: 1.5rem 1.5rem 2rem; }
+.wd-root .wd-thanks h3:focus { outline: none; }
+.wd-root .wd-thanks-diya { overflow: visible; width: 130px; margin: 0 auto 0.5rem; animation: wd-glow 2.4s ease-in-out infinite alternate; }
+@keyframes wd-glow {
+  from { filter: drop-shadow(0 0 4px rgb(255 170 40 / 0.4)); }
+  to { filter: drop-shadow(0 0 18px rgb(255 170 40 / 0.9)); }
+}
+.wd-root .wd-answers { margin-top: 1.5rem; text-align: left; }
+.wd-root .wd-answers li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--wd-gold-soft); }
+
+/* ── End credits ──────────────────────────────────────── */
+
+.wd-root .wd-end { min-height: 100svh; overflow: hidden; color: #fff3dc; }
+.wd-root .wd-end-credits { position: relative; padding: max(11svh, 60px) 1.25rem 1rem; min-height: 100svh; display: flex; flex-direction: column; align-items: center; }
+.wd-root .wd-end dl > div { margin-bottom: min(2.25rem, 4svh); }
+.wd-root .wd-end dt { font-size: 0.95rem; color: #dcc3b4; }
+.wd-root .wd-end dd { font-family: var(--wd-font-heading), Georgia, serif; font-size: 1.85rem; font-weight: 600; line-height: 1.25; }
+.wd-root .wd-end dd.wd-names { font-family: var(--wd-font-script), cursive; font-size: clamp(2.75rem, 12vw, 4.5rem); font-weight: 400; color: #f7dc95; }
+.wd-root .wd-btn-ghost { border-color: #e9cf86; color: #fff3dc; background: rgb(20 6 15 / 0.55); }
+.wd-root .wd-btn-ghost:hover { background: rgb(20 6 15 / 0.85); }
+.wd-root .wd-end :focus-visible { outline-color: #fff; }
+.wd-root .wd-made-by { margin-top: auto; padding-top: 3rem; font-size: 0.9rem; }
+.wd-root .wd-made-by a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── Controls ─────────────────────────────────────────── */
+
+.wd-root .wd-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 31;
+  display: flex;
+  border: 1px solid rgb(233 207 134 / 0.55);
+  border-radius: 999px;
+  background: rgb(20 6 15 / 0.86);
+  color: #fff3dc;
+  transform: translateX(-50%);
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+.wd-root .wd-dock[data-hidden] { opacity: 0; visibility: hidden; }
+.wd-root .wd-dock :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wd-root .wd-dock > * + * { border-left: 1px solid rgb(233 207 134 / 0.35); }
+.wd-root .wd-dock :focus-visible { outline-color: #fff; border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-root .wd-film *,
+  .wd-root .wd-film *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .wd-root .wd-petals, .wd-root .wd-burst, .wd-root .wd-embers, .wd-root .wd-powder { display: none; }
+  .wd-root [data-phase="opening"] .wd-opening { opacity: 0; transition: opacity 0.45s ease !important; }
+}
