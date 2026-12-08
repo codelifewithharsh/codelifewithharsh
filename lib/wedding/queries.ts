@@ -82,7 +82,7 @@ export const getInvite = cache(async (token: string): Promise<Invite | null> => 
   const days = wedding.is_demo ? demoShiftDays(wedding.created_at) : 0;
   wedding.rsvp_deadline = shiftIso(wedding.rsvp_deadline, days);
   const sorted = wed_media.sort((a, b) => a.sort_order - b.sort_order);
-  const photos = wedding.is_demo ? await availableDemoPhotos(sorted) : sorted;
+  const photos = wedding.is_demo ? availableDemoPhotos(sorted) : sorted;
 
   return {
     guest,

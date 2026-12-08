@@ -1,12 +1,11 @@
 // The WhatsApp link preview: a film poster with the couple's names.
 
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { posterSvg } from "@/components/wedding/scenery/poster";
 import { formatLongDate } from "@/lib/wedding/dates";
 import { getInvite, mainEvent } from "@/lib/wedding/queries";
 import { weddingOrigin } from "@/lib/wedding/site-url";
+import { ogFonts } from "@/lib/wedding/og-fonts";
 
 export const alt = "You're invited";
 // Designed at 1200 × 630, drawn at two thirds: WhatsApp skips heavy previews.
@@ -14,8 +13,6 @@ export const size = { width: 800, height: 420 };
 const px = (n: number) => (n * 2) / 3;
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";
-
-const font = (file: string) => readFile(join(process.cwd(), "components/wedding/og-fonts", file));
 
 /** Fetched here so a missing photo falls back to the illustration. */
 async function photoDataUri(url: string): Promise<string | null> {
@@ -37,7 +34,7 @@ export default async function InvitePreviewImage({ params }: { params: Promise<{
   const photo = live?.hero ? await photoDataUri(live.hero.url_large) : null;
   const names = live ? [live.wedding.bride_name, live.wedding.groom_name] : null;
   const nameSize = names && Math.max(...names.map((n) => n.length)) > 9 ? 92 : 128;
-  const [script, heading] = await Promise.all([font("GreatVibes-Regular.ttf"), font("CormorantGaramond-SemiBold.ttf")]);
+  const fonts = await ogFonts();
 
   return new ImageResponse(
     (
@@ -66,10 +63,7 @@ export default async function InvitePreviewImage({ params }: { params: Promise<{
     ),
     {
       ...size,
-      fonts: [
-        { name: "Great Vibes", data: script, weight: 400 },
-        { name: "Cormorant", data: heading, weight: 600 },
-      ],
+      fonts,
     }
   );
 }

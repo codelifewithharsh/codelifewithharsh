@@ -1,17 +1,14 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { posterSvg } from "@/components/wedding/scenery/poster";
 import { WEDDING_PRODUCT } from "@/lib/wedding/config";
+import { ogFonts } from "@/lib/wedding/og-fonts";
 
 export const alt = `${WEDDING_PRODUCT.name}: Indian wedding invitations with live RSVP`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const font = (file: string) => readFile(join(process.cwd(), "components/wedding/og-fonts", file));
-
 export default async function WeddingsPreviewImage() {
-  const [script, heading] = await Promise.all([font("GreatVibes-Regular.ttf"), font("CormorantGaramond-SemiBold.ttf")]);
+  const fonts = await ogFonts();
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#210a2b" }}>
@@ -23,6 +20,6 @@ export default async function WeddingsPreviewImage() {
         <div style={{ position: "absolute", top: 18, left: 18, right: 18, bottom: 18, display: "flex", border: "2px solid #e9cf86" }} />
       </div>
     ),
-    { ...size, fonts: [{ name: "Great Vibes", data: script, weight: 400 }, { name: "Cormorant", data: heading, weight: 600 }] }
+    { ...size, fonts }
   );
 }
