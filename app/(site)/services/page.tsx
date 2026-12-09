@@ -159,6 +159,16 @@ export default async function ServicesPage() {
               ))}
             </ul>
           </div>
+
+          <div className="mt-6 bg-white rounded-[22px] p-7 border border-black/[0.07] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-8">
+            <div>
+              <h3 className="text-[17px] font-semibold text-[#1d1d1f] mb-1.5">Wedding invitations (new)</h3>
+              <p className="text-[15px] text-[#1d1d1f]/80">Personalised digital invites with live RSVP for Indian weddings.</p>
+            </div>
+            <Link href="/weddings" className="text-[15px] text-[#0066cc] font-medium whitespace-nowrap hover:underline underline-offset-2">
+              Try it with your names →
+            </Link>
+          </div>
         </div>
       </section>
 
