@@ -8,7 +8,7 @@ export default function LiteYouTube({ id, title }: { id: string; title: string }
   const [playing, setPlaying] = useState(false);
 
   return (
-    <div className="relative w-full aspect-video rounded-[18px] overflow-hidden bg-black border border-white/[0.08]">
+    <div className="relative w-full aspect-video rounded-[20px] overflow-hidden bg-ink">
       {playing ? (
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
@@ -32,7 +32,7 @@ export default function LiteYouTube({ id, title }: { id: string; title: string }
             className="object-cover opacity-90 group-hover:opacity-100 transition-opacity"
           />
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="w-16 h-16 rounded-full bg-[#0066cc] group-hover:bg-[#0071e3] flex items-center justify-center shadow-lg transition-colors">
+            <span className="w-16 h-16 rounded-full bg-cobalt group-hover:bg-cobalt-deep flex items-center justify-center shadow-lg transition-colors">
               <svg viewBox="0 0 24 24" fill="white" className="w-7 h-7 ml-1" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>

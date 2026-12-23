@@ -1,3 +1,5 @@
+import type { CardTheme } from "./case-studies";
+
 // All projects shown on / and /work. No paying clients yet — never word a
 // project as client work.
 
@@ -33,15 +35,38 @@ export type Project = {
   results: string[];
   details?: string[];
   screenshots?: string[];
+  /** Screenshot of the live site, shown on the card. */
+  image?: { src: string; alt: string };
+  /** Coloured figure tile, for a project with neither an image nor a case study. */
+  tile?: { value: string; label: string; theme: CardTheme };
 };
 
 export const projects: Project[] = [
   {
+    slug: "ai-front-desk",
+    categories: ["Products", "AI & Automation"],
+    title: "AI Front Desk",
+    badge: "Live on this site",
+    oneLiner:
+      "A chat assistant any business can add with one script tag. It answers from that business's own pages, links to its source and books calls into a calendar.",
+    tags: ["Next.js", "TypeScript", "Vercel AI SDK", "Postgres", "pgvector", "Langfuse"],
+    links: { live: "https://demo.codelifewithharsh.com" },
+    results: [
+      "Built and shipped to production in 9 days",
+      "100% booking success in evals",
+      "0 leaks between businesses in every eval run",
+    ],
+    image: {
+      src: "/site/front-desk-demo.webp",
+      alt: "The demo tutoring site with the chat open. Asked how much a Year 7 maths class costs, it answers $55 per 75-minute class and links to the Fees page.",
+    },
+  },
+  {
     slug: "payzapp-cards",
     categories: ["Professional"],
-    title: "MyCards — PayZapp",
+    title: "MyCards, PayZapp",
     oneLiner:
-      "Built PayZapp's first Flutter module inside the native iOS and Android apps — HDFC Bank's payments app, used by 10M+ people.",
+      "Built PayZapp's first Flutter module inside the native iOS and Android apps. PayZapp is HDFC Bank's payments app, used by 10M+ people.",
     tags: ["Flutter", "iOS", "Android", "Fintech"],
     links: {
       store: "https://play.google.com/store/apps/details?id=com.hdfcbank.payzapp",
@@ -65,7 +90,7 @@ export const projects: Project[] = [
     categories: ["Products"],
     title: "Nourish",
     oneLiner:
-      "An AI nutrition app for Indian vegetarians — designed, built and shipped solo, live on Google Play.",
+      "An AI nutrition app for Indian vegetarians. Designed, built and shipped solo, and live on Google Play.",
     tags: ["TypeScript", "React Native", "Expo", "Supabase", "Postgres", "GPT-4o-mini", "NativeWind"],
     showInstalls: true,
     links: {
@@ -82,7 +107,8 @@ export const projects: Project[] = [
   },
   {
     categories: ["Professional", "AI & Automation"],
-    title: "Pluxee — iOS modernisation and AI agents",
+    title: "Pluxee: iOS modernisation and AI agents",
+    tile: { value: "3.5M+", label: "consumers on the platform", theme: "amber" },
     oneLiner:
       "Modernised a legacy Objective-C codebase for an employee-benefits platform with 3.5M+ consumers, and delivered iOS 26 compatibility on deadline.",
     tags: ["Swift", "Objective-C", "Claude"],
@@ -104,7 +130,7 @@ export const projects: Project[] = [
     title: "AI Job Assistant",
     badge: "Featured on n8n's official template library",
     oneLiner:
-      "Drop a job link in Telegram; get a fit score, tailored resume and cover letter.",
+      "Send a job link in Telegram and get a fit score, then a cover letter, a recruiter email and resume suggestions.",
     tags: ["n8n", "OpenAI", "Pinecone", "Apify", "Google Sheets", "RAG"],
     links: {
       github: "https://github.com/codelifewithharsh/AI-Job-Assistant",
@@ -115,14 +141,15 @@ export const projects: Project[] = [
   },
   {
     categories: ["Websites"],
-    title: "Aayush Grover — Online Fitness Coaching",
+    title: "Aayush Grover, online fitness coaching",
     badge: "Concept build",
     oneLiner:
-      "A showcase website for an online fitness coach — coaching programs, a filterable before-and-after transformations gallery, BMI and calorie calculators, an FAQ and an enquiry form.",
+      "A showcase website for an online fitness coach, with coaching programs, a filterable before-and-after transformations gallery, BMI and calorie calculators, an FAQ and an enquiry form.",
     tags: ["Next.js", "Vercel"],
     links: {
       live: "https://grover-aayush.vercel.app/",
     },
+    image: { src: "/site/aayush.webp", alt: "Homepage of the fitness coaching concept site, headed Get Stronger. Look Better. Live Freely." },
     results: [],
   },
   {
@@ -130,11 +157,12 @@ export const projects: Project[] = [
     title: "The Rameshwaram Cafe",
     badge: "Concept build",
     oneLiner:
-      "An unofficial concept website for The Rameshwaram Cafe, a South Indian restaurant chain — menu, story, values, timeline, awards and guest reviews.",
+      "An unofficial concept website for The Rameshwaram Cafe, a South Indian restaurant chain, with its menu, story, timeline, awards and guest reviews.",
     tags: ["Next.js", "Vercel"],
     links: {
       live: "https://the-rameshwaram-cafe.vercel.app/",
     },
+    image: { src: "/site/rameshwaram.webp", alt: "Homepage of the Rameshwaram Cafe concept site, headed A taste of South Indian soul." },
     results: [],
   },
   {
@@ -146,14 +174,14 @@ export const projects: Project[] = [
     links: {
       live: "https://sakura-match-bar.vercel.app/",
     },
+    image: { src: "/site/sakura.webp", alt: "Opening scene of the Sakura Matcha Bar concept site: a glass of iced matcha on a dark counter" },
     results: [],
-    screenshots: [],
-  },
+      },
   {
     categories: ["AI & Automation"],
     title: "AI Voice Receptionist (property bookings)",
     oneLiner:
-      "Call a number, ask about a flat, book a viewing — the agent checks calendar availability, answers tenant questions and books the appointment. No human on the line.",
+      "Call a number, ask about a flat, book a viewing. The agent checks calendar availability, answers tenant questions and books the appointment. No human on the line.",
     tags: ["Vapi", "Conversational AI", "Calendar integration"],
     links: {
       demo: "https://www.instagram.com/reel/DXMXqN-jzXY/",
@@ -202,18 +230,13 @@ export function getProject(title: string): Project {
   return p;
 }
 
-export const featuredProjectTitles = [
-  "MyCards — PayZapp",
-  "Nourish",
-  "Pluxee — iOS modernisation and AI agents",
-  "AI Job Assistant",
-];
+export const conceptSites = projects.filter((p) => p.badge === "Concept build");
 
 export const servicesProofTitles = [
-  "Aayush Grover — Online Fitness Coaching",
+  "AI Front Desk",
+  "Aayush Grover, online fitness coaching",
   "The Rameshwaram Cafe",
   "Sakura Matcha Bar",
   "AI Voice Receptionist (property bookings)",
   "AI Job Assistant",
-  "100 n8n Workflow Templates",
 ];

@@ -13,24 +13,24 @@ export default function PrivacyPage() {
   let n = 0;
   const num = (title: string) => `${++n}. ${title}`;
   return (
-    <main className="min-h-screen bg-[#1d1d1f] text-white">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-3xl px-6 pt-32 pb-24">
-        <nav className="mb-10 text-sm text-white/50">
-          <Link href="/" className="hover:text-white transition-colors">
-            ← Home
+        <nav className="mb-8 text-[16px] text-ink-2">
+          <Link href="/" className="underline underline-offset-4 hover:text-cobalt">
+            Home
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-white/70">Privacy Policy</span>
+          <span className="text-ink-2">Privacy Policy</span>
         </nav>
 
         <header className="mb-12">
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
+          <h1 className="display h1">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-white/50 text-sm">Last updated: 23 Oct 2026</p>
+          <p className="mt-4 text-ink-2 text-[16px]">Last updated: 23 Oct 2026</p>
         </header>
 
-        <div className="space-y-6 text-white/70 leading-relaxed text-[17px]">
+        <div className="space-y-6 leading-relaxed text-[17px]">
           <p>
             This Privacy Policy explains what information we collect when you register for
             or attend a codelifewithharsh course or masterclass, or use the contact form
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
               <li>Improve future sessions based on feedback</li>
             </ul>
             <p>
-              We do <strong className="text-white">not</strong> sell or rent your data to
+              We do <strong className="text-ink">not</strong> sell or rent your data to
               anyone.
             </p>
           </Section>
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
             <p>
               You can request a copy of your data or ask us to delete it at any time via
               our{" "}
-              <Link href="/contact" className="text-[#2997ff] hover:text-[#0071e3] transition-colors">
+              <Link href="/contact" className="link">
                 Contact page
               </Link>
               .
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
           <Section title={num("Contact")}>
             <p>
               Questions? Reach out via our{" "}
-              <Link href="/contact" className="text-[#2997ff] hover:text-[#0071e3] transition-colors">
+              <Link href="/contact" className="link">
                 Contact page
               </Link>
               .
@@ -135,7 +135,7 @@ function ChatSection({ title }: { title: string }) {
         questions using only the information on this website, and it can book a call or
         pass your details to me if you ask.
       </p>
-      <p className="text-white">What it collects</p>
+      <p className="text-ink">What it collects</p>
       <ul className="list-disc pl-6 space-y-1.5">
         <li>The messages you type in the chat.</li>
         <li>
@@ -151,26 +151,26 @@ function ChatSection({ title }: { title: string }) {
           flooded with messages. It&apos;s deleted after 2 days.
         </li>
       </ul>
-      <p className="text-white">How it&apos;s used</p>
+      <p className="text-ink">How it&apos;s used</p>
       <p>
         To answer your questions; to book a call or pass your enquiry to me when you ask; to
         show me which questions the assistant couldn&apos;t answer, so I can improve this
         site; and to find and fix problems with the assistant.
       </p>
-      <p className="text-white">Who processes it, and where</p>
+      <p className="text-ink">Who processes it, and where</p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-[15px]">
-          <thead className="text-white/50">
+          <thead className="text-ink-2">
             <tr>
               <th className="py-2 pr-4 font-medium">Provider</th>
               <th className="py-2 pr-4 font-medium">What for</th>
               <th className="py-2 font-medium">Where</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody className="divide-y divide-line">
             {providers.map(([name, what, where]) => (
               <tr key={name}>
-                <td className="py-2 pr-4 text-white">{name}</td>
+                <td className="py-2 pr-4 text-ink">{name}</td>
                 <td className="py-2 pr-4">{what}</td>
                 <td className="py-2">{where}</td>
               </tr>
@@ -179,16 +179,16 @@ function ChatSection({ title }: { title: string }) {
         </table>
       </div>
       <p>Under OpenAI&apos;s API terms, chat content isn&apos;t used to train OpenAI&apos;s models by default.</p>
-      <p className="text-white">How long it&apos;s kept</p>
+      <p className="text-ink">How long it&apos;s kept</p>
       <ul className="list-disc pl-6 space-y-1.5">
         <li>
           Chat conversations, and questions the assistant couldn&apos;t answer, are deleted
-          automatically after <strong className="text-white">90 days</strong>.
+          automatically after <strong className="text-ink">90 days</strong>.
         </li>
         <li>Enquiries and bookings you choose to make are kept until you ask me to delete them.</li>
         <li>The hashed IP data is deleted after 2 days.</li>
       </ul>
-      <p className="text-white">Automated decisions</p>
+      <p className="text-ink">Automated decisions</p>
       <p>
         The assistant doesn&apos;t make decisions about you that have legal or similarly
         significant effects. It answers questions from this website, and books calls or
@@ -203,7 +203,7 @@ function ChatSection({ title }: { title: string }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="pt-6">
-      <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-white mb-4">
+      <h2 className="display h3 mb-4">
         {title}
       </h2>
       <div className="space-y-4">{children}</div>

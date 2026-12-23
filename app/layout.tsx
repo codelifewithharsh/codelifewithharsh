@@ -1,18 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { site } from "@/content/site";
 
+// Used by the /desk pages; the public site sets its own (lib/fonts.ts), so
+// don't preload this one everywhere.
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  preload: false,
 });
 
-const title = "Harsh Goyal — Software Engineer in Melbourne | Apps, Web & AI Automation";
+const title = "Harsh Goyal, Software Engineer in Melbourne | Apps, Web & AI";
 const description =
-  "Melbourne-based software engineer. Shipped fintech features to 10M+ users; now building web apps, mobile apps and AI automation. Full Australian work rights.";
+  "Software engineer in Melbourne. I shipped fintech features to 10M+ users and now build web apps, mobile apps and AI agents. Full Australian work rights.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -42,6 +45,8 @@ export const metadata: Metadata = {
     description,
   },
 };
+
+export const viewport: Viewport = { themeColor: "#edf0f6" };
 
 export default function RootLayout({
   children,

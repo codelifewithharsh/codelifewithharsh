@@ -17,7 +17,7 @@ export type Course = {
 
 export const academyHeader = {
   title: "AI Academy",
-  sub: "Live workshops on using AI properly at work — taught by an engineer who uses it in production every day.",
+  sub: "Live workshops on using AI properly at work, taught by an engineer who uses it in production every day.",
   statusTitle: "No public batches are running right now.",
   statusBody: "Interested in a future batch, or want a private workshop for your team?",
 };
@@ -27,16 +27,16 @@ export const courses: Course[] = [
     id: "ai-pm-workshop",
     title: "AI Workshop for Product Managers",
     audience:
-      "Product managers who want to read code, prototype and speak engineering's language — no coding needed.",
+      "Product managers who want to read code, prototype and speak engineering's language. No coding needed.",
     format: "One live session, Q&A included",
     duration: "2.5 hours",
     status: "completed",
     summary:
-      "The AI terms PMs nod along to, explained properly — then hands-on with a real codebase: ask it questions, read a PR, ship a change.",
+      "The AI terms PMs nod along to, explained properly, then hands-on with a real codebase: ask it questions, read a PR, ship a change.",
     curriculum: [
       "Why PMs got left behind",
       "RAG, MCP, evals, agents and embeddings in plain English",
-      "Claude properly — Projects, Artifacts, Skills, scheduled routines",
+      "Claude properly: Projects, Artifacts, Skills, scheduled routines",
       "Open a real codebase: ask it questions, read a PR, ship a change, build and deploy a site",
       "What an AI PM actually does",
       "How companies run AI agents in production",
@@ -54,10 +54,10 @@ export const courses: Course[] = [
     duration: "4 hours total",
     status: "not-running",
     summary:
-      "How AI actually works, how to prompt it well, and how to use it safely — with live builds you can copy at work.",
+      "How AI actually works, how to prompt it well, and how to use it safely, with live builds you can copy at work.",
     curriculum: [
-      "Session 1 — How AI works (only the parts that matter), why it makes things up, picking tools by profession, Claude in depth, what to do if your company blocks AI",
-      "Session 2 — Prompting (role, examples, format), context engineering, choosing models and controlling cost, data safety, automation vs workflow vs agent, live builds",
+      "Session 1: How AI works (only the parts that matter), why it makes things up, picking tools by profession, Claude in depth, what to do if your company blocks AI",
+      "Session 2: Prompting (role, examples, format), context engineering, choosing models and controlling cost, data safety, automation vs workflow vs agent, live builds",
     ],
     cta: { label: "Register interest", mailSubject: "Register interest: AI Basics for Working Professionals" },
     links: {},
@@ -72,9 +72,9 @@ export const courses: Course[] = [
     summary:
       "The same backbone as the professionals' course, tuned for job search, interviews and the first 90 days.",
     curriculum: [
-      "Session 1 — How AI works, why it makes things up, picking the right tools, Claude in depth",
-      "Session 2 — Prompting, context engineering, choosing models, data safety, automation vs workflow vs agent, live builds",
-      "Throughout — using AI for job search, interviews and your first 90 days",
+      "Session 1: How AI works, why it makes things up, picking the right tools, Claude in depth",
+      "Session 2: Prompting, context engineering, choosing models, data safety, automation vs workflow vs agent, live builds",
+      "Throughout: using AI for job search, interviews and your first 90 days",
     ],
     cta: { label: "Register interest", mailSubject: "Register interest: AI Basics for Recent Graduates" },
     links: {},
@@ -107,7 +107,7 @@ export const statusLabel: Record<CourseStatus, string> = {
 };
 
 export const academyInstructor =
-  "Harsh Goyal — software engineer, ex-SDE-2 at Zeta, BITS Pilani '24. Ran internal AI training for engineers at Zeta and spoke at Tech Conclave 2025.";
+  "Harsh Goyal is a software engineer, previously SDE-2 at Zeta, and a 2024 BITS Pilani graduate. He ran internal AI training for engineers at Zeta and spoke at its Tech Conclave in 2025.";
 
 export const academyBottomCta = {
   heading: "Want a workshop for your team?",

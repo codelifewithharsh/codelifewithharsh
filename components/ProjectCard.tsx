@@ -1,121 +1,82 @@
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import { Arrow, ArrowOut } from "@/components/icons";
+import { themeClass } from "@/components/theme";
+import { getCaseStudy } from "@/content/case-studies";
 import type { Project } from "@/content/projects";
-import { GitHubIcon, InstagramIcon } from "@/components/SocialIcons";
 
-const pill =
-  "inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1d1d1f] bg-[#f5f5f7] hover:bg-[#e8e8ed] rounded-full px-3.5 py-2 transition-colors";
-
-function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={pill}>
-      {children}
-    </a>
-  );
-}
+const linkLabels = {
+  live: "Open the site",
+  github: "GitHub",
+  n8n: "n8n template",
+  demo: "Watch the demo",
+  store: "Google Play",
+  appStore: "App Store",
+} as const;
 
 export default function ProjectCard({
   project,
   installs,
-  headingLevel = "h3",
+  headingLevel: Heading = "h2",
 }: {
   project: Project;
   installs: string | null;
   headingLevel?: "h2" | "h3";
 }) {
-  const { links } = project;
-  const Heading = headingLevel;
-  const hasLinks = Boolean(project.slug || links.github || links.demo || links.n8n || links.store || links.appStore || links.live);
-  const installsBadge = project.showInstalls && installs ? `${installs} installs on Google Play` : null;
+  const cs = project.slug ? getCaseStudy(project.slug) : undefined;
   const points = (project.results.length > 0 ? project.results : project.details ?? []).slice(0, 3);
+  const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter((k) => project.links[k]);
+  const badge = project.showInstalls && installs ? `${installs} installs` : project.badge;
+  const tile = cs ? { ...cs.figure, theme: cs.theme } : project.tile;
+  const figure = tile && (tile.value.includes("{") ? installs : tile.value);
 
   return (
-    <article className="card-lift bg-white rounded-[22px] p-7 flex flex-col gap-5 h-full border border-black/[0.07] shadow-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#1d1d1f]/70">
-          {project.categories.join(" · ")}
-        </span>
-        {project.badge && (
-          <span
-            className={`text-[11px] font-medium rounded-full px-2.5 py-0.5 ${
-              project.badge === "Concept build"
-                ? "bg-amber-100 text-amber-800"
-                : "bg-[#0066cc]/10 text-[#0066cc]"
-            }`}
-          >
-            {project.badge}
-          </span>
-        )}
-        {installsBadge && (
-          <span className="text-[11px] font-medium rounded-full px-2.5 py-0.5 bg-green-100 text-green-800">
-            {installsBadge}
-          </span>
-        )}
-      </div>
-
-      <div className="flex-1">
-        <Heading className="text-[19px] font-semibold text-[#1d1d1f] tracking-[-0.02em] leading-[1.25] mb-2.5">
-          {project.slug ? (
-            <Link href={`/work/${project.slug}`} className="hover:text-[#0066cc] transition-colors">
-              {project.title}
-            </Link>
-          ) : (
-            project.title
-          )}
-        </Heading>
-        <p className="text-[15px] text-[#1d1d1f]/65 leading-[1.6]">{project.oneLiner}</p>
-        {points.length > 0 && (
-          <ul className="mt-4 flex flex-col gap-1.5">
-            {points.map((r) => (
-              <li key={r} className="text-[13px] text-[#1d1d1f]/70 flex gap-2">
-                <span className="text-[#0066cc]" aria-hidden="true">✓</span>
-                {r}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <ul className="flex flex-wrap gap-1.5" aria-label="Tech stack">
-        {project.tags.map((tag) => (
-          <li key={tag} className="text-[11px] font-medium text-[#1d1d1f]/75 bg-[#f5f5f7] rounded-full px-2.5 py-1">
-            {tag}
-          </li>
-        ))}
-      </ul>
-
-      {hasLinks && (
-        <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-black/[0.05]">
-          {project.slug && (
-            <Link
-              href={`/work/${project.slug}`}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white bg-[#0066cc] hover:bg-[#0071e3] rounded-full px-3.5 py-2 transition-colors"
-            >
-              Read case study →
-            </Link>
-          )}
-          {links.github && (
-            <ExternalLink href={links.github}>
-              <GitHubIcon className="w-3.5 h-3.5" />
-              GitHub
-            </ExternalLink>
-          )}
-          {links.demo && (
-            <ExternalLink href={links.demo}>
-              <InstagramIcon className="w-3.5 h-3.5" />
-              Watch demo
-            </ExternalLink>
-          )}
-          {links.n8n && (
-            <ExternalLink href={links.n8n}>
-              <Image src="/n8n-logo.svg" alt="" width={14} height={14} />
-              View on n8n
-            </ExternalLink>
-          )}
-          {links.store && <ExternalLink href={links.store}>Google Play ↗</ExternalLink>}
-          {links.appStore && <ExternalLink href={links.appStore}>App Store ↗</ExternalLink>}
-          {links.live && <ExternalLink href={links.live}>Live site ↗</ExternalLink>}
+    <article className="flex h-full flex-col">
+      {project.image ? (
+        <Image
+          src={project.image.src}
+          alt={project.image.alt}
+          width={1280}
+          height={800}
+          sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"
+          className="mb-5 h-auto w-full rounded-[14px] border border-line"
+        />
+      ) : tile && figure ? (
+        <div className={`mb-5 flex aspect-[1280/800] flex-col justify-end rounded-[14px] p-6 ${themeClass[tile.theme]}`}>
+          <p className="display text-[clamp(2.6rem,2rem+2vw,3.6rem)]">{figure}</p>
+          <p className="mt-1 text-[16px]">{tile.label}</p>
         </div>
+      ) : null}
+
+      <Heading className="text-[22px] font-bold leading-snug tracking-[-0.02em]">
+        {project.slug ? (
+          <Link href={`/work/${project.slug}`} className="underline-offset-4 hover:text-cobalt hover:underline">{project.title}</Link>
+        ) : (
+          project.title
+        )}
+      </Heading>
+      {badge && <p className="mt-1 text-[16px] font-semibold text-cobalt">{badge}</p>}
+      <p className="mt-2 text-[17px] leading-relaxed text-ink-2">{project.oneLiner}</p>
+      {points.length > 0 && (
+        <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-[16px] leading-relaxed marker:text-cobalt">
+          {points.map((r) => <li key={r}>{r}</li>)}
+        </ul>
+      )}
+      <p className="mt-3 text-[15px] text-ink-2">{project.tags.join(", ")}</p>
+
+      {(project.slug || links.length > 0) && (
+        <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[16px]">
+          {project.slug && (
+            <Link href={`/work/${project.slug}`} className="link inline-flex items-center gap-1.5" aria-label={`Case study: ${project.title}`}>
+              Case study <Arrow />
+            </Link>
+          )}
+          {links.map((k) => (
+            <a key={k} href={project.links[k]} target="_blank" rel="noopener noreferrer" aria-label={`${linkLabels[k]}: ${project.title}`} className="inline-flex items-center gap-1.5 font-semibold underline decoration-line decoration-2 underline-offset-4 hover:text-cobalt hover:decoration-cobalt">
+              {linkLabels[k]} <ArrowOut className="h-3.5 w-3.5" />
+            </a>
+          ))}
+        </p>
       )}
     </article>
   );

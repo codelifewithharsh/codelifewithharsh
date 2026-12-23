@@ -24,7 +24,7 @@ export type FarewellNote = {
   featured?: boolean;
   /** Shown under the featured pull quote, e.g. "my manager at Zeta". */
   attribution?: string;
-  /** Small chip, e.g. "MyCards — PayZapp". */
+  /** Small chip, e.g. "MyCards, PayZapp". */
   context?: string;
   /** Featured card only. */
   pullQuote?: string;
@@ -68,7 +68,7 @@ export const farewellNotes: FarewellNote[] = [
   {
     kind: "farewell",
     name: "Vikram Bhati",
-    role: "Senior Engineering Manager, Zeta — my manager on PayZapp",
+    role: "Senior Engineering Manager at Zeta, and my manager on PayZapp",
     attribution: "my manager at Zeta",
     featured: true,
     context: "PayZapp (PZ)",
@@ -99,7 +99,7 @@ export const farewellNotes: FarewellNote[] = [
     kind: "farewell",
     name: "Janith U",
     role: "QA, Zeta",
-    context: "MyCards — PayZapp",
+    context: "MyCards, PayZapp",
     note: "All the very best bro. Thanks for all the help during the testing phase for cards. Enjoy!",
     published: true,
   },

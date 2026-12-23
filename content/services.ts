@@ -7,6 +7,8 @@ export type Service = {
   /** Second price line, e.g. a monthly fee on top of setup. */
   priceExtra?: string;
   scopeNote?: string;
+  /** Starting prices in AUD, used by the estimator. Keep in step with the price text above. */
+  estimate: { setup: number; monthly?: number; countable?: string };
   bullets: string[];
   proof?: { label: string; href: string };
   /** Shown only when the site's own chat bubble is live (NEXT_PUBLIC_DESK_WIDGET_KEY). */
@@ -16,7 +18,7 @@ export type Service = {
 
 export const servicesHero = {
   title: "Websites, AI receptionists and automation for Australian businesses.",
-  sub: "I'm a Melbourne-based software engineer who has shipped fintech software to 10M+ people. I build the same way for small businesses — fixed price, plain English, and it works on day one.",
+  sub: "I'm a Melbourne-based software engineer who has shipped fintech software to 10M+ people. I build the same way for small businesses: fixed price, plain English, and it works on day one.",
 };
 
 export const audiences = [
@@ -33,15 +35,16 @@ export const services: Service[] = [
     title: "A website that brings in customers",
     shortTitle: "Websites",
     priceFrom: "A$199",
+    estimate: { setup: 199 },
     scopeNote:
       "A$199 is a Starter site: one page (up to 5 sections), mobile-first, an enquiry form that lands in your inbox, and basic Google setup (local SEO basics, Google Business Profile link, analytics). You provide the text and photos.",
     bullets: [
-      "Multi-page sites, online booking, copywriting and custom animation — quoted on the call",
+      "Multi-page sites, online booking, copywriting and custom animation are quoted on the call",
       "Domain and hosting are in your name; I'll tell you the exact running cost up front",
       "Typical turnaround: about 1 week for a Starter site",
     ],
     proof: { label: "See websites I've built", href: "#proof" },
-    ctaHref: "/#contact",
+    ctaHref: "/contact",
   },
   {
     id: "ai-receptionist",
@@ -50,6 +53,7 @@ export const services: Service[] = [
     priceFrom: "A$499",
     priceUnit: "setup",
     priceExtra: "+ from A$149/month",
+    estimate: { setup: 499, monthly: 149 },
     scopeNote:
       "The monthly fee includes call costs up to a fair-use limit, stated in your quote.",
     bullets: [
@@ -61,7 +65,7 @@ export const services: Service[] = [
       label: "See it working",
       href: "https://www.instagram.com/reel/DXMXqN-jzXY/",
     },
-    ctaHref: "/#contact",
+    ctaHref: "/contact",
   },
   {
     id: "automation",
@@ -69,12 +73,13 @@ export const services: Service[] = [
     shortTitle: "Automation",
     priceFrom: "A$299",
     priceUnit: "per workflow",
+    estimate: { setup: 299, countable: "workflow" },
     bullets: [
-      "Connects tools you already use — forms, Gmail, Google Sheets, your CRM, Xero",
+      "Connects tools you already use: forms, Gmail, Google Sheets, your CRM, Xero",
       "Examples: instant lead follow-ups, review requests after a job, invoice reminders",
-      "Built on n8n — the same approach as my workflow featured on n8n's official template library",
+      "Built on n8n, the same approach as my workflow featured on n8n's official template library",
     ],
-    ctaHref: "/#contact",
+    ctaHref: "/contact",
   },
   {
     id: "ai-front-desk",
@@ -83,6 +88,7 @@ export const services: Service[] = [
     priceFrom: "A$249",
     priceUnit: "setup",
     priceExtra: "+ A$99/month",
+    estimate: { setup: 249, monthly: 99 },
     scopeNote:
       "Setup is free with a website build. Founding offer: the first 5 businesses get 30 days free, then A$79/month.",
     bullets: [
@@ -90,16 +96,16 @@ export const services: Service[] = [
       "Books into your calendar and emails you every lead",
       "A gaps report of the questions it couldn't answer, so your site keeps improving",
     ],
-    tryNow: "Try it now — it's the chat bubble on this page",
+    tryNow: "Try it now. It's the chat bubble on this page.",
     proof: { label: "See the demo site", href: "https://demo.codelifewithharsh.com" },
-    ctaHref: "/#contact",
+    ctaHref: "/contact",
   },
 ];
 
 export const secondaryOffer = {
   title: "For founders and teams",
   items: [
-    { label: "MVP mobile or web app (Flutter, React Native, Next.js)", note: "Custom quote", href: "/#contact" },
+    { label: "MVP mobile or web app (Flutter, React Native, Next.js)", note: "Custom quote", href: "/contact" },
     { label: "AI workshops for your team", note: "See the academy", href: "/academy" },
   ],
 };
@@ -122,13 +128,13 @@ export const whyMe = [
 ];
 
 export const faqs = [
-  { q: "Do you work outside Melbourne?", a: "Yes — anywhere in Australia, remotely." },
-  { q: "Who owns the work?", a: "You do. Code, domain, accounts — all in your name." },
+  { q: "Do you work outside Melbourne?", a: "Yes, anywhere in Australia, remotely." },
+  { q: "Who owns the work?", a: "You do. Code, domain and accounts are all in your name." },
   {
     q: "What are the ongoing costs?",
     a: "I'll list them in the quote (hosting, phone/AI usage). No hidden fees.",
   },
-  { q: "How do I pay?", a: "Invoice and bank transfer — 50% to start, 50% at launch." },
+  { q: "How do I pay?", a: "By invoice and bank transfer: 50% to start, 50% at launch." },
 ];
 
 export const servicesFinalCta = {

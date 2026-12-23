@@ -8,6 +8,6 @@ export const contactTopics = [
 export type ContactTopic = (typeof contactTopics)[number];
 
 export const contactCopy = {
-  heading: "Let's talk.",
-  sub: "Hiring for a role, or have a project in mind? I reply within one business day (AEST).",
+  heading: "Let's talk",
+  sub: "Hiring for a role, or have a project in mind? I reply within one business day, Melbourne time.",
 };

@@ -2,181 +2,222 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Arrow, ArrowOut, Tick } from "@/components/icons";
+import { themeClass } from "@/components/theme";
+import { CardsArt, Flow, Phones } from "@/components/WorkVisuals";
 import { caseStudies, getCaseStudy } from "@/content/case-studies";
 import { projects } from "@/content/projects";
+import { site } from "@/content/site";
+import { breadcrumbs, JsonLd } from "@/lib/jsonld";
 import { getSiteSettings } from "@/lib/settings";
 
 export const revalidate = 300;
 export const dynamicParams = false;
 
+type Params = { params: Promise<{ slug: string }> };
+
 export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const cs = getCaseStudy(slug);
   if (!cs) return {};
+  const title = `${cs.title}: Case Study | Harsh Goyal`;
   return {
-    title: `${cs.title} — Case Study | Harsh Goyal`,
+    title,
     description: cs.summary,
     alternates: { canonical: `/work/${cs.slug}` },
+    openGraph: { title, description: cs.summary, type: "article", locale: "en_AU", url: `/work/${cs.slug}` },
+    twitter: { card: "summary_large_image", title, description: cs.summary },
   };
-}
-
-// Draft placeholders stay visible so nothing missing is papered over.
-function Text({ children }: { children: string }) {
-  if (children.includes("[FILL")) {
-    return (
-      <mark className="bg-amber-100 text-amber-900 rounded px-1.5 py-0.5 border border-dashed border-amber-400">
-        {children}
-      </mark>
-    );
-  }
-  return <>{children}</>;
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="py-10 border-t border-white/[0.08]">
-      <h2 className="text-[13px] font-semibold tracking-[0.14em] uppercase text-[#2997ff] mb-5">{title}</h2>
-      {children}
-    </section>
-  );
 }
 
 const linkLabels: Record<string, string> = {
   github: "GitHub",
-  demo: "Watch demo",
-  n8n: "View on n8n",
+  demo: "Watch the demo",
+  n8n: "n8n template",
   store: "Google Play",
   appStore: "App Store",
-  live: "Live site",
+  live: "Open the demo site",
 };
 
-export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
+const prose = "flex max-w-[38em] flex-col gap-5 text-[18px] leading-[1.7]";
+
+export default async function CaseStudyPage({ params }: Params) {
   const { slug } = await params;
   const cs = getCaseStudy(slug);
   if (!cs) notFound();
 
-  const settings = await getSiteSettings();
+  const { nourishInstalls: installs } = await getSiteSettings();
   const project = projects.find((p) => p.slug === slug);
   const links = Object.entries(project?.links ?? {}).filter(([, v]) => Boolean(v)) as [string, string][];
-  const installs = settings.nourishInstalls;
   // "{nourish_installs}" comes from Supabase; without a value, drop the clause around it.
   const results = cs.results.map((r) =>
     installs ? r.replace("{nourish_installs}", installs) : r.replace(/ with \{nourish_installs\} installs/, "")
   );
+  const figure = cs.figure.value.includes("{") ? installs : cs.figure.value;
+  const next = caseStudies[(caseStudies.indexOf(cs) + 1) % caseStudies.length];
 
   return (
-    <main className="bg-[#1d1d1f] min-h-screen pt-[52px]">
-      <article className="max-w-[800px] mx-auto px-6 py-20">
-        <nav aria-label="Breadcrumb" className="mb-10 text-[14px] text-white/55">
-          <Link href="/work" className="hover:text-white transition-colors">← All work</Link>
-        </nav>
+    <main>
+      <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }, { name: cs.title, path: `/work/${cs.slug}` }])} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: cs.title,
+          description: cs.summary,
+          url: `${site.url}/work/${cs.slug}`,
+          inLanguage: "en-AU",
+          author: { "@type": "Person", "@id": `${site.url}/#person`, name: site.name, url: site.url },
+          keywords: cs.stack.join(", "),
+        }}
+      />
+      <article>
+        <header className={`pt-[60px] ${themeClass[cs.theme]}`}>
+          <div className="wrap pb-14 pt-8 lg:pb-20">
+            <Link href="/work" className="inline-block py-2 text-[16px] font-semibold underline underline-offset-4">All work</Link>
+            <div className="mt-8 grid items-end gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
+              <div>
+                <h1 className="display h1">{cs.title}</h1>
+                <p className="mt-6 max-w-[34em] text-[clamp(1.1rem,1rem+0.5vw,1.35rem)] leading-relaxed">{cs.summary}</p>
+                {links.length > 0 && (
+                  <p className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[17px] font-bold">
+                    {links.map(([key, href]) => (
+                      <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline decoration-2 underline-offset-4">
+                        {linkLabels[key] ?? key} <ArrowOut />
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </div>
+              {figure && (
+                <p>
+                  <span className="display block text-[clamp(3.4rem,2.4rem+4.5vw,6rem)] tabular-nums">{figure}</span>
+                  <span className="mt-2 block text-[18px]">{cs.figure.label}</span>
+                </p>
+              )}
+            </div>
+          </div>
+        </header>
 
-        <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#2997ff] mb-4">Case study</p>
-        <h1 className="text-[38px] md:text-[54px] font-semibold text-white tracking-[-0.025em] leading-[1.05] mb-5">
-          {cs.title}
-        </h1>
-        <p className="text-[19px] text-white/70 leading-[1.6] mb-6">{cs.summary}</p>
-        <ul className="flex flex-wrap gap-2 mb-8">
-          {cs.meta.map((m) => (
-            <li key={m} className="text-[12px] text-white/70 bg-white/[0.06] rounded-full px-3 py-1">{m}</li>
-          ))}
-        </ul>
-
-        {links.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {links.map(([key, href]) => (
-              <a
-                key={key}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[14px] font-medium text-white bg-white/[0.08] hover:bg-white/[0.14] rounded-full px-4 py-2 transition-colors"
-              >
-                {linkLabels[key] ?? key} ↗
-              </a>
-            ))}
+        {cs.hero && (
+          <div className={themeClass[cs.theme]}>
+            <div className="wrap">
+              <Image src={cs.hero.src} alt={cs.hero.alt} width={cs.hero.width} height={cs.hero.height} priority sizes="(min-width: 1200px) 1136px, 100vw" className="h-auto w-full rounded-t-[16px]" />
+            </div>
           </div>
         )}
-
-        <Section title="Problem">
-          <div className="flex flex-col gap-4 text-[17px] text-white/75 leading-[1.75]">
-            {cs.problem.map((p) => <p key={p}><Text>{p}</Text></p>)}
-          </div>
-        </Section>
-
-        <Section title="What I built">
-          <div className="flex flex-col gap-4 text-[17px] text-white/75 leading-[1.75]">
-            {cs.built.map((p) => <p key={p}><Text>{p}</Text></p>)}
-          </div>
-          {cs.highlights && (
-            <ul className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {cs.highlights.map((h) => (
-                <li key={h.title} className="bg-[#272729] rounded-[16px] p-5 border border-white/[0.06]">
-                  <h3 className="text-[15px] font-semibold text-white mb-1.5">{h.title}</h3>
-                  <p className="text-[14px] text-white/65 leading-[1.6]">{h.body}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-          {cs.screenshots && cs.screenshots.length > 0 && (
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {cs.screenshots.map((s) => (
-                <Image
-                  key={s.src}
-                  src={s.src}
-                  alt={s.alt}
-                  width={1080}
-                  height={1920}
-                  sizes="(min-width: 640px) 250px, 100vw"
-                  className="rounded-[16px] w-full h-auto"
-                />
-              ))}
-            </div>
-          )}
-        </Section>
-
-        <Section title="Results">
-          <ul className="flex flex-col gap-3">
-            {results.map((r) => (
-              <li key={r} className="text-[17px] text-white flex gap-3">
-                <span className="text-[#2997ff]" aria-hidden="true">✓</span>
-                <Text>{r}</Text>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        {cs.learned && (
-          <Section title="What I learned">
-            <div className="flex flex-col gap-4 text-[17px] text-white/75 leading-[1.75]">
-              {cs.learned.map((p) => <p key={p}>{p}</p>)}
-            </div>
-          </Section>
+        {cs.screenshots && (
+          <div className="overflow-hidden bg-leaf-light"><div className="wrap py-12 lg:py-16"><Phones /></div></div>
         )}
+        {slug === "payzapp-cards" && <div className="bg-ink"><div className="wrap pb-12"><CardsArt /></div></div>}
 
-        <Section title="Stack">
-          <ul className="flex flex-wrap gap-2">
-            {cs.stack.map((s) => (
-              <li key={s} className="text-[13px] text-white/75 border border-white/[0.12] rounded-full px-3 py-1">
-                <Text>{s}</Text>
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <div className="wrap grid gap-x-16 gap-y-12 py-16 lg:grid-cols-[15rem_1fr] lg:py-24">
+          <aside aria-label="Project facts" className="lg:sticky lg:top-24 lg:self-start">
+            <dl className="grid gap-5 sm:grid-cols-3 lg:grid-cols-1">
+              {cs.facts.map((f) => (
+                <div key={f.label}>
+                  <dt className="text-[16px] text-ink-2">{f.label}</dt>
+                  <dd className="text-[17px] font-bold leading-snug">{f.value}</dd>
+                </div>
+              ))}
+              <div className="sm:col-span-3 lg:col-span-1">
+                <dt className="text-[16px] text-ink-2">Stack</dt>
+                <dd className="text-[17px] font-bold leading-relaxed">{cs.stack.join(", ")}</dd>
+              </div>
+            </dl>
+          </aside>
 
-        <div className="mt-10 pt-10 border-t border-white/[0.08] flex flex-wrap gap-3">
-          <Link href="/#contact" className="bg-[#0066cc] hover:bg-[#0071e3] text-white text-[15px] px-[22px] py-[11px] rounded-full transition-colors">
-            Let&apos;s talk
-          </Link>
-          <Link href="/work" className="border border-white/25 hover:border-white/50 text-white/85 text-[15px] px-[22px] py-[11px] rounded-full transition-colors">
-            More work
-          </Link>
+          <div className="flex min-w-0 flex-col gap-16">
+            <section>
+              <h2 className="display h2 mb-6">The problem</h2>
+              <div className={prose}>{cs.problem.map((p) => <p key={p}>{p}</p>)}</div>
+            </section>
+
+            <section>
+              <h2 className="display h2 mb-6">What I built</h2>
+              <div className={prose}>{cs.built.map((p) => <p key={p}>{p}</p>)}</div>
+            </section>
+
+            {cs.flow && (
+              <section>
+                <h2 className="display h3 mb-6">{cs.flow.title}</h2>
+                <Flow steps={cs.flow.steps} />
+                {cs.flow.note && <p className="mt-6 text-[17px] text-ink-2">{cs.flow.note}</p>}
+              </section>
+            )}
+
+            {cs.highlights && (
+              <section className="rounded-[20px] bg-surface p-6 sm:p-9">
+                <h2 className="display h3 mb-7">{cs.highlights.title}</h2>
+                <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+                  {cs.highlights.items.map((h) => (
+                    <div key={h.title}>
+                      <dt className="text-[18px] font-bold">{h.title}</dt>
+                      <dd className="mt-1 text-[17px] leading-relaxed text-ink-2">{h.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
+            <section>
+              <h2 className="display h2 mb-6">Results</h2>
+              <ul className="max-w-[44em] border-t-2 border-ink">
+                {results.map((r) => (
+                  <li key={r} className="flex gap-3 border-b border-line py-4 text-[19px] font-semibold leading-snug">
+                    <Tick className="mt-0.5 h-5 w-5 shrink-0 text-cobalt" />
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {cs.table && (
+              <section>
+                <h2 className="display h3">{cs.table.title}</h2>
+                <p className="mb-6 mt-3 max-w-[38em] text-[17px] leading-relaxed text-ink-2">{cs.table.intro}</p>
+                  <table className="w-full text-left text-[16px] sm:text-[17px]">
+                    <thead>
+                      <tr className="border-b-2 border-ink">
+                        {cs.table.columns.map((c, i) => <th key={c} scope="col" className={`py-3 align-bottom font-bold ${i ? "w-[23%] pl-3 text-right" : ""}`}>{c}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {cs.table.rows.map((row) => (
+                        <tr key={row[0]} className="border-b border-line">
+                          <th scope="row" className="py-3.5 font-normal">{row[0]}</th>
+                          {row.slice(1).map((cell, i) => <td key={i} className="py-3.5 pl-3 text-right font-bold tabular-nums">{cell}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                {cs.table.note && <p className="mt-4 max-w-[38em] text-[16px] leading-relaxed text-ink-2">{cs.table.note}</p>}
+              </section>
+            )}
+
+            {cs.learned && (
+              <section>
+                <h2 className="display h2 mb-6">What I learned</h2>
+                <div className={prose}>{cs.learned.map((p) => <p key={p}>{p}</p>)}</div>
+              </section>
+            )}
+          </div>
         </div>
       </article>
+
+      <nav aria-label="Next case study" className={themeClass[next.theme]}>
+        <Link href={`/work/${next.slug}`} className="wrap group flex items-center justify-between gap-6 py-12 lg:py-16">
+          <span>
+            <span className="block text-[17px]">Next case study</span>
+            <span className="display h2 mt-1 block underline-offset-8 group-hover:underline">{next.title}</span>
+          </span>
+          <Arrow className="h-9 w-9 shrink-0 transition-transform group-hover:translate-x-2" />
+        </Link>
+      </nav>
     </main>
   );
 }

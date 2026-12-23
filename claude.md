@@ -16,7 +16,7 @@ Resume bullets and skills: `docs/front-desk/RESUME_KIT.md` · interview prep: `d
 |---|---|
 | Framework | Next.js 15.5 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS v4 (tokens in `app/globals.css` `@theme`; **no** `tailwind.config.ts`) |
-| Animation | Framer Motion 12 |
+| Animation | CSS only (`.rise`, `.wallet` in `app/globals.css`); no animation library |
 | Email | Resend 6 |
 | Data | Supabase (Postgres 17 + pgvector, Singapore `ap-southeast-1`) |
 | Front desk AI | Vercel AI SDK 7 (`ai`, `@ai-sdk/openai`, `@ai-sdk/react`), zod 4, postgres.js |
@@ -24,29 +24,30 @@ Resume bullets and skills: `docs/front-desk/RESUME_KIT.md` · interview prep: `d
 | Tests | Vitest (runs against the real database; DB tests skip without credentials) |
 | Hosting | Vercel, functions in `sin1` (Singapore), see `vercel.json` |
 
-## Design Tokens (`app/globals.css` `@theme`)
+## Design system (public site)
 
-| Token | Value |
-|---|---|
-| `--color-action-blue` | `#0066cc` |
-| `--color-focus-blue` | `#0071e3` |
-| `--color-sky-blue` | `#2997ff` |
-| `--color-near-black` | `#1d1d1f` |
-| `--color-dark-tile` | `#272729` |
-| `--color-parchment` | `#f5f5f7` |
-| `--font-sans` | Inter, system-ui, … |
+The idea is a **wallet of cards** (Harsh built PayZapp's cards module): each project has its own colour, used on its wallet card, its panel and its case study (`components/theme.ts`). Results read like an itemised statement.
 
-- **Body background:** `#1d1d1f`. Light sections use `#f5f5f7` or white.
-- **Keyframes:** `float-a/b/c` (hero badges), `pulse-dot`, `shimmer`.
-- **Utility classes:** `.card-lift`, `.nav-link`, `.pulse-dot`, `.stat-hover`, `.reel-stack` / `.reel-1/2/3`, `.float-a/b/c`.
+| Token (`app/globals.css` `@theme`) | Value | Use |
+|---|---|---|
+| `--color-paper` / `--color-surface` | `#edf0f6` / `#ffffff` | Section backgrounds, alternating |
+| `--color-ink` / `--color-ink-2` / `--color-line` | `#0d1433` / `#47506f` / `#d0d7e6` | Text, secondary text, rules |
+| `--color-cobalt` / `--color-cobalt-deep` | `#2340f0` / `#1a31c2` | Actions and links; AI Front Desk |
+| `--color-leaf` / `--color-leaf-light` | `#1f5a41` / `#dff5c4` | Nourish |
+| `--color-coral`, `--color-amber`, `--color-periwinkle` | `#ff7d69`, `#ffc94d`, `#aebbff` | AI Job Assistant; Pluxee; accents |
+
+- **Font:** Archivo only (`lib/fonts.ts`); its width axis sets the wide headings (`.display`). Inter is for `/desk` and isn't preloaded.
+- **Classes:** `.site`, `.wrap`, `.display`, `.h1`–`.h3`, `.lead`, `.btn` (`-primary`, `-line`, `-white`, `-line-white`), `.link`, `.field`, `.on-dark` (focus ring on dark panels).
+- **Motion:** transforms only, never opacity, so text is readable before scripts run; off with `prefers-reduced-motion`.
+- The older `--color-action-blue`, `--color-near-black` etc. tokens belong to `/desk`. Keep them.
+- Quality bar: Lighthouse accessibility and SEO 100 on every page, performance 90+ on mobile, no horizontal scroll at 320 px.
 
 ## Layouts and route groups
 
 ```
 app/layout.tsx           root: <html>/<body>, Inter font, site metadata, Vercel Analytics. No chrome.
-app/(site)/layout.tsx    public site chrome: SiteHeader, ScrollProgressBar,
-                         PageTransition, SiteFooter, and the front desk bubble (only when
-                         NEXT_PUBLIC_DESK_WIDGET_KEY is set)
+app/(site)/layout.tsx    public site chrome: skip link, Navbar, SiteFooter, and the front desk
+                         bubble (only when NEXT_PUBLIC_DESK_WIDGET_KEY is set)
 app/desk/*               front desk pages (embed, test chat, login, dashboard): no site chrome
 ```
 
@@ -59,15 +60,17 @@ Route groups don't change URLs: `app/(site)/services/page.tsx` serves `/services
 | Route | File | Notes |
 |---|---|---|
 | `/` | `(site)/page.tsx` | Homepage. `revalidate = 300` (live settings from Supabase). Person JSON-LD |
-| `/services` | `(site)/services/page.tsx` | Services and pricing, process, why-me, FAQ, proof projects |
+| `/services` | `(site)/services/page.tsx` | Services and pricing, cost estimator (`Estimator.tsx`, maths in `lib/estimate.ts`), process, why-me, FAQ, proof projects |
+| `/about` | `(site)/about/page.tsx` | Bio, experience, skills, awards, speaking |
 | `/work`, `/work/[slug]` | `(site)/work/` | Filterable project grid (`WorkGrid.tsx`) and case studies |
 | `/academy` | `(site)/academy/page.tsx` | AI workshops from `content/courses.ts` |
 | `/toolkit` | `(site)/toolkit/page.tsx` | Short "Free AI resources" page from `content/resources.ts` |
-| `/contact` | `(site)/contact/page.tsx` | Contact form |
+| `/contact` | `(site)/contact/page.tsx` | Contact form (prefilled when the estimator sends an estimate) |
 | `/resume` | `(site)/resume/route.ts` | Redirects to `site_settings.resume_url` (fallback `/Harsh_Goyal_Resume.pdf`) |
 | `/privacy`, `/terms`, `/refund-policy` | `(site)/…` | Legal pages. `/privacy` adds an "AI chat assistant" section only when `NEXT_PUBLIC_DESK_WIDGET_KEY` is set |
 | `/nourish-privacy`, `/nourish-delete-account` | `(site)/…` | Nourish app pages (Play Store requirements) |
-| `/sitemap.xml`, `/robots.txt`, OG images | `app/sitemap.ts`, `app/robots.ts`, `*/opengraph-image.tsx` (`lib/og.tsx`) | |
+| `/sitemap.xml`, `/robots.txt`, OG images | `app/sitemap.ts`, `app/robots.ts`, `*/opengraph-image.tsx` (`lib/og.tsx`) | JSON-LD helpers in `lib/jsonld.tsx` |
+| `/llms.txt`, `/manifest.webmanifest`, 404 | `app/llms.txt/route.ts`, `app/manifest.ts`, `app/not-found.tsx` | `llms.txt` is a plain-text summary for AI assistants, built from `content/` |
 
 ### API
 
@@ -88,29 +91,25 @@ Route groups don't change URLs: `app/(site)/services/page.tsx` serves `/services
 
 ## Homepage sections (in order, `app/(site)/page.tsx`)
 
-1. **Hero** (`Hero.tsx`): fluid cursor effect (this section only), name, positioning, CTAs "View resume" (`/resume`), "Work with me" (`/services`), "See my work ↓" (`#work`), visa line plus live availability, social icons.
-2. **Stats** (`Stats.tsx`): proof strip from `content/site.ts` `proofStrip`.
-3. **Projects** (`Projects.tsx`, `id="work"`): featured projects (`featuredProjectTitles`) with the live Nourish install count.
-4. **Experience** (`Experience.tsx`, `id="experience"`).
-5. **About** (`About.tsx`, `id="about"`).
-6. **Skills** (`Skills.tsx`, `id="skills"`).
-7. **ServicesTeaser** (`ServicesTeaser.tsx`, `id="services"`): one card per service, linking to `/services#<id>`.
-8. **Speaking** (`Speaking.tsx`, `id="speaking"`).
-9. **Awards** (`Awards.tsx`, `id="awards"`).
-10. **Farewell notes** (`FarewellNotes.tsx`, `id="notes"`): only when `publishedFarewellNotes` is non-empty.
-11. **Workshop testimonial** (`id="workshop-note"`).
-12. **Connect** (`Connect.tsx` + `ContactForm.tsx`, `id="contact"`): topic select, name, email, message; posts to `/api/contact`.
+1. **Hero** (`Hero.tsx`, `Wallet.tsx`): positioning, "View my resume", "Services and prices", availability and visa line, and the clickable wallet of projects.
+2. **Statement** (`Statement.tsx`): measured results from `content/site.ts` `statement`, each linked to its project.
+3. **Projects** (`Projects.tsx`, `WorkVisuals.tsx`, `id="work"`): featured projects and concept sites.
+4. **Front desk** (`FrontDesk.tsx`, `AskButtons.tsx`, `ChatExample.tsx`): buttons that open the chat bubble with a question already asked.
+5. **ServicesTeaser** (`ServicesTeaser.tsx`, `id="services"`): services and prices, linking to `/services#<id>`.
+6. **About** (`About.tsx`, `Timeline.tsx`, `id="about"`): the short version for recruiters.
+7. **Farewell notes** (`FarewellNotes.tsx`, `id="notes"`): only when `publishedFarewellNotes` is non-empty.
+8. **Connect** (`Connect.tsx` + `ContactForm.tsx`, `id="contact"`): posts to `/api/contact`.
 
-Header (`SiteHeader.tsx` → `Navbar.tsx`): links from `content/site.ts` `headerNav` (Work, Services, About, Academy) plus CTA "Let's talk" (`/#contact`). Footer (`SiteFooter.tsx` → `Footer.tsx`): "Site" and "Elsewhere" link columns, "Made with intent. Shipped with care."
+Header (`Navbar.tsx`): `content/site.ts` `headerNav` plus CTA "Let's talk" (`/contact`). Footer: `SiteFooter.tsx` → `Footer.tsx`.
 
 ## Content (edit these, not the components)
 
 | File | Holds |
 |---|---|
-| `content/site.ts` | Name, URL, positioning, visa line, socials, header/footer nav, proof strip, experience, about, skills, speaking |
+| `content/site.ts` | Name, URL, positioning, visa line, socials, header/footer nav, results statement, experience, about, skills, speaking |
 | `content/services.ts` | Services (`websites`, `ai-receptionist`, `automation`, `ai-front-desk`), audiences, process, FAQs. `tryNow` shows only when the bubble is on |
 | `content/projects.ts` | All projects and categories (no paying clients yet; never word a project as client work) |
-| `content/case-studies/*.ts` | `/work/[slug]` case studies (payzapp-cards, nourish, ai-job-assistant) |
+| `content/case-studies/*.ts` | `/work/[slug]` case studies (ai-front-desk, payzapp-cards, nourish, ai-job-assistant), each with its card colour and headline figure |
 | `content/courses.ts` | Academy courses |
 | `content/resources.ts` | Toolkit resources |
 | `content/awards.ts`, `content/testimonials.ts`, `content/contact.ts` | Awards, testimonials and farewell notes, contact topics |

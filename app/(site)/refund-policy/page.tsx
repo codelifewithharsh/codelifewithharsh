@@ -8,24 +8,24 @@ export const metadata: Metadata = {
 
 export default function RefundPolicyPage() {
   return (
-    <main className="min-h-screen bg-[#1d1d1f] text-white">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-3xl px-6 pt-32 pb-24">
-        <nav className="mb-10 text-sm text-white/50">
-          <Link href="/" className="hover:text-white transition-colors">
-            ← Home
+        <nav className="mb-8 text-[16px] text-ink-2">
+          <Link href="/" className="underline underline-offset-4 hover:text-cobalt">
+            Home
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-white/70">Refund Policy</span>
+          <span className="text-ink-2">Refund Policy</span>
         </nav>
 
         <header className="mb-12">
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
+          <h1 className="display h1">
             Refund Policy
           </h1>
-          <p className="mt-4 text-white/50 text-sm">Last updated: 12 Oct 2026</p>
+          <p className="mt-4 text-ink-2 text-[16px]">Last updated: 12 Oct 2026</p>
         </header>
 
-        <div className="space-y-6 text-white/70 leading-relaxed text-[17px]">
+        <div className="space-y-6 leading-relaxed text-[17px]">
           <Section title="AI Masterclass for professionals">
             <p>
               Attend session 1. If you don&apos;t think it&apos;s worth the price you paid,
@@ -45,7 +45,7 @@ export default function RefundPolicyPage() {
           <Section title="How to request a refund">
             <p>
               Email us or use our{" "}
-              <Link href="/contact" className="text-[#2997ff] hover:text-[#0071e3] transition-colors">
+              <Link href="/contact" className="link">
                 Contact page
               </Link>{" "}
               with your name and the email or phone number used to register. Refunds are
@@ -61,7 +61,7 @@ export default function RefundPolicyPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="pt-6">
-      <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-white mb-4">
+      <h2 className="display h3 mb-4">
         {title}
       </h2>
       <div className="space-y-4">{children}</div>

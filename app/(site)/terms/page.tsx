@@ -8,24 +8,24 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#1d1d1f] text-white">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-3xl px-6 pt-32 pb-24">
-        <nav className="mb-10 text-sm text-white/50">
-          <Link href="/" className="hover:text-white transition-colors">
-            ← Home
+        <nav className="mb-8 text-[16px] text-ink-2">
+          <Link href="/" className="underline underline-offset-4 hover:text-cobalt">
+            Home
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-white/70">Terms of Service</span>
+          <span className="text-ink-2">Terms of Service</span>
         </nav>
 
         <header className="mb-12">
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
+          <h1 className="display h1">
             Terms of Service
           </h1>
-          <p className="mt-4 text-white/50 text-sm">Last updated: August 15, 2026</p>
+          <p className="mt-4 text-ink-2 text-[16px]">Last updated: August 15, 2026</p>
         </header>
 
-        <div className="space-y-6 text-white/70 leading-relaxed text-[17px]">
+        <div className="space-y-6 leading-relaxed text-[17px]">
           <p>
             These Terms of Service govern your purchase and use of courses, masterclasses,
             and other products offered by Harsh Goyal (&quot;codelifewithharsh,&quot; &quot;we,&quot; &quot;us&quot;).
@@ -53,7 +53,7 @@ export default function TermsPage() {
             <p>
               Refund terms vary by product and are described on the relevant sales page and
               in our{" "}
-              <Link href="/refund-policy" className="text-[#2997ff] hover:text-[#0071e3] transition-colors">
+              <Link href="/refund-policy" className="link">
                 Refund Policy
               </Link>
               .
@@ -77,7 +77,7 @@ export default function TermsPage() {
           <Section title="6. Contact">
             <p>
               Questions about these terms? Reach out via our{" "}
-              <Link href="/contact" className="text-[#2997ff] hover:text-[#0071e3] transition-colors">
+              <Link href="/contact" className="link">
                 Contact page
               </Link>
               .
@@ -92,7 +92,7 @@ export default function TermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="pt-6">
-      <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-white mb-4">
+      <h2 className="display h3 mb-4">
         {title}
       </h2>
       <div className="space-y-4">{children}</div>

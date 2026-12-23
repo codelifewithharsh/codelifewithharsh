@@ -197,12 +197,33 @@
   window.addEventListener("message", function (e) {
     if (e.origin !== host || !iframe || e.source !== iframe.contentWindow) return;
     var data = e.data || {};
-    if (data.type === "desk:close") setOpen(false);
+    if (data.type === "desk:ready") { frameReady = true; flushAsk(); }
+    else if (data.type === "desk:close") setOpen(false);
     else if (data.type === "desk:open") setOpen(true);
     else if (data.type === "desk:resize" && typeof data.height === "number" && window.innerWidth >= 640) {
       panel.style.height = Math.max(320, Math.min(data.height, window.innerHeight - 110)) + "px";
     }
   });
+
+  // Host page buttons can open the chat with a question:
+  //   window.__deskAsk = "What do you charge?"; window.dispatchEvent(new Event("desk:ask"));
+  // The question waits until the chat inside the iframe says it is ready.
+  var pendingAsk = null;
+  var frameReady = false;
+  function flushAsk() {
+    if (!pendingAsk || !frameReady || !iframe) return;
+    iframe.contentWindow.postMessage({ type: "desk:ask", text: pendingAsk }, host);
+    pendingAsk = null;
+  }
+  function takeAsk() {
+    var q = window.__deskAsk;
+    window.__deskAsk = undefined;
+    if (typeof q !== "string" || !q.trim()) return;
+    pendingAsk = q.trim().slice(0, 200);
+    setOpen(true);
+    flushAsk();
+  }
+  window.addEventListener("desk:ask", takeAsk);
 
   // Phones: when the on-screen keyboard opens, the visual viewport shrinks but
   // fixed elements don't move, so lift the card above the keyboard.
@@ -223,7 +244,7 @@
     vv.addEventListener("scroll", fitToKeyboard);
   }
 
-  function mount() { document.body.appendChild(root); }
+  function mount() { document.body.appendChild(root); takeAsk(); }
   if (document.body) mount();
   else document.addEventListener("DOMContentLoaded", mount);
 })();

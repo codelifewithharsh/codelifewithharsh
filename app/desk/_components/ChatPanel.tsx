@@ -325,6 +325,24 @@ export default function ChatPanel({ siteKey, assistantName, starters, variant = 
     setInput("");
   };
 
+  // Questions asked from buttons on the host page (see "desk:ask" in widget.js).
+  // Only the page that frames us can send them, and frame-ancestors limits who that is.
+  const sendRef = useRef(send);
+  useEffect(() => {
+    sendRef.current = send;
+  });
+  useEffect(() => {
+    if (!embed || window.parent === window) return;
+    const onAsk = (e: MessageEvent) => {
+      if (e.source !== window.parent) return;
+      const data = e.data as { type?: string; text?: unknown } | null;
+      if (data?.type === "desk:ask" && typeof data.text === "string") sendRef.current(data.text);
+    };
+    window.addEventListener("message", onAsk);
+    window.parent.postMessage({ type: "desk:ready" }, "*");
+    return () => window.removeEventListener("message", onAsk);
+  }, [embed]);
+
   const errorText = friendlyError(error);
   const greetingBubble = (
     <div className={`max-w-[90%] rounded-2xl rounded-bl-md px-4 py-3 text-[15px] ${k.bot} ${avatar ? "min-w-0 flex-1" : ""}`}>

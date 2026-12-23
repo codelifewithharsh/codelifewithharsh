@@ -1,40 +1,27 @@
 import Link from "next/link";
-import { StaggerGrid, StaggerItem } from "@/components/AnimatedSection";
-import SectionHeader from "@/components/SectionHeader";
+import { Arrow } from "@/components/icons";
 import { services } from "@/content/services";
-import { formatPrice } from "@/components/ServiceCard";
+import { formatPrice } from "@/lib/price";
 
 export default function ServicesTeaser() {
   return (
-    <section id="services" className="bg-[#f5f5f7] py-[100px] px-6 scroll-mt-[52px]">
-      <div className="max-w-[1200px] mx-auto">
-        <SectionHeader eyebrow="Services" title="Need something built?" tone="light" />
-
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <section id="services" aria-labelledby="services-heading" className="bg-surface py-20 lg:py-28">
+      <div className="wrap">
+        <h2 id="services-heading" className="display h2 max-w-[16em]">Run a business? Here&apos;s what I can build, and what it costs</h2>
+        <ul className="mt-10 border-t-2 border-ink">
           {services.map((s) => (
-            <StaggerItem key={s.id}>
-              <Link
-                href={`/services#${s.id}`}
-                className="card-lift block h-full bg-white rounded-[20px] p-6 border border-black/[0.07] shadow-sm"
-              >
-                <h3 className="text-[18px] font-semibold text-[#1d1d1f] tracking-tight leading-snug mb-2">
-                  {s.title}
-                </h3>
-                {formatPrice(s) && (
-                  <p className="text-[14px] text-[#0066cc] font-medium">{formatPrice(s)}</p>
-                )}
+            <li key={s.id} className="border-b border-line">
+              <Link href={`/services#${s.id}`} className="group grid items-center gap-x-8 gap-y-1 py-6 transition-colors hover:text-cobalt md:grid-cols-[1.5fr_1fr_auto]">
+                <span className="display h3">{s.title}</span>
+                <span className="text-[17px] font-medium">{formatPrice(s)}</span>
+                <Arrow className="hidden h-6 w-6 transition-transform group-hover:translate-x-1 md:block" />
               </Link>
-            </StaggerItem>
+            </li>
           ))}
-        </StaggerGrid>
-
-        <div className="mt-10">
-          <Link
-            href="/services"
-            className="inline-flex items-center gap-2 bg-[#0066cc] hover:bg-[#0071e3] text-white text-[15px] px-[22px] py-[11px] rounded-full transition-colors"
-          >
-            See services &amp; pricing →
-          </Link>
+        </ul>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/services#estimate" className="btn btn-primary">Estimate my cost</Link>
+          <p className="text-[17px] text-ink-2">You get a fixed quote before any work starts.</p>
         </div>
       </div>
     </section>

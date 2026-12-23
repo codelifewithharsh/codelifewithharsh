@@ -12,7 +12,7 @@ export default defineConfig({
     alias: { "@": path.resolve(import.meta.dirname) },
   },
   test: {
-    include: ["lib/desk/**/*.test.ts", "evals/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: ["lib/__tests__/**/*.test.ts", "lib/desk/**/*.test.ts", "evals/**/*.test.ts", "scripts/**/*.test.ts"],
     environment: "node",
     testTimeout: 30_000,
     hookTimeout: 60_000,

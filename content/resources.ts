@@ -28,7 +28,7 @@ export const resources: Resource[] = [
   },
   {
     title: "AI Job Assistant",
-    whatYouGet: "An n8n workflow: drop a job link in Telegram and get a fit score, tailored resume and cover letter.",
+    whatYouGet: "An n8n workflow. Send a job link in Telegram and get a fit score, then a cover letter, a recruiter email and resume suggestions.",
     type: "Workflow",
     url: "https://n8n.io/workflows/14667",
     ctaLabel: "Open in n8n",
@@ -79,7 +79,7 @@ export const publishedResources = resources.filter((r) => Boolean(r.url));
 export const stack = [
   {
     name: "Claude Code",
-    why: "I built Nourish and this site with it — it works across the whole codebase, so I spend my time on decisions instead of boilerplate.",
+    why: "I built Nourish and this site with it. It works across the whole codebase, so I spend my time on decisions instead of boilerplate.",
   },
   {
     name: "Claude",
@@ -87,7 +87,7 @@ export const stack = [
   },
   {
     name: "n8n",
-    why: "The fastest way I know to wire tools together — my AI Job Assistant is on n8n's official template library.",
+    why: "The fastest way I know to wire tools together. My AI Job Assistant is on n8n's official template library.",
   },
   {
     name: "Supabase",

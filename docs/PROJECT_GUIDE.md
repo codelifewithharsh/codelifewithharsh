@@ -45,13 +45,14 @@ This one project contains two things:
 Each folder here is a web address. For example, `app/(site)/services` is the `/services` page.
 
 ### Website pages: `app/(site)/`
-The brackets in the name don't appear in the web address. The folder just groups every page that shares the normal site look (header, footer, cursor effect).
+The brackets in the name don't appear in the web address. The folder just groups every page that shares the normal site look (header, footer, colours).
 
 | File | What it does |
 |---|---|
-| `layout.tsx` | The frame around every site page: header, footer, scroll bar, page transitions, and the chat bubble (only once it's switched on) |
-| `page.tsx` | The homepage. It stacks the 12 sections, from Hero through to Connect |
-| `services/page.tsx` | Services and pricing, how you work, FAQs, example projects |
+| `layout.tsx` | The frame around every site page: header, footer, and the chat bubble (only once it's switched on) |
+| `page.tsx` | The homepage. It stacks the sections, from Hero through to Connect |
+| `about/page.tsx` | Your story, experience, skills, awards and talks |
+| `services/page.tsx` | Services and pricing, a cost estimator, how you work, FAQs, example projects |
 | `work/page.tsx`, `WorkGrid.tsx` | The projects page, with filter buttons |
 | `work/[slug]/page.tsx` | One case-study page, which is reused for every project |
 | `academy/page.tsx` | Your AI workshops |
@@ -100,18 +101,17 @@ Each file is one visible piece of the site.
 
 | File | What it is |
 |---|---|
-| `SiteHeader.tsx`, `Navbar.tsx` | The top menu |
+| `Navbar.tsx` | The top menu |
 | `SiteFooter.tsx`, `Footer.tsx` | The bottom links |
-| `Hero.tsx` | The top of the homepage: name, tagline, buttons, availability |
-| `Stats.tsx` | The strip of proof numbers |
-| `Projects.tsx`, `ProjectCard.tsx` | Featured projects and their cards |
-| `Experience.tsx`, `About.tsx`, `Skills.tsx` | Homepage sections about you |
-| `ServicesTeaser.tsx`, `ServiceCard.tsx` | The services preview and service cards |
-| `Speaking.tsx`, `Awards.tsx` | Talks and awards |
+| `Hero.tsx`, `Wallet.tsx` | The top of the homepage: headline, buttons, availability, and the wallet of project cards |
+| `Statement.tsx` | Your results, listed like a bank statement |
+| `Projects.tsx`, `WorkVisuals.tsx`, `ProjectCard.tsx` | Featured projects, their artwork, and the cards on the Work page |
+| `FrontDesk.tsx`, `AskButtons.tsx`, `ChatExample.tsx` | The "Ask this website a question" section, whose buttons open the chat |
+| `ServicesTeaser.tsx`, `Estimator.tsx` | The services preview; the price estimator on the Services page |
+| `About.tsx`, `Timeline.tsx` | The short "about" section and your work history |
 | `FarewellNotes.tsx`, `Testimonials.tsx` | Notes from colleagues and workshop feedback |
 | `Connect.tsx`, `ContactForm.tsx` | The "let's talk" section and its form |
-| `SocialIcons.tsx`, `SectionHeader.tsx`, `LiteYouTube.tsx` | Small reusable pieces: social icons, section titles, and a fast-loading YouTube player |
-| `AnimatedSection.tsx`, `PageTransition.tsx`, `ScrollProgressBar.tsx`, `FluidCursor.tsx` | Visual effects: fade-ins, page transitions, the reading-progress bar, and the colourful cursor trail (homepage hero only) |
+| `BrandMark.tsx`, `icons.tsx`, `LiteYouTube.tsx`, `theme.ts` | Small reusable pieces: logo, icons, a fast-loading YouTube player, and each project's colour |
 
 ---
 
@@ -124,7 +124,7 @@ To change what the site *says*, edit these files rather than the components.
 | `site.ts` | Your name, tagline, socials, menus, experience, about text, skills, talks |
 | `services.ts` | The four services, prices, process steps and FAQs |
 | `projects.ts` | Every project shown on the Work page |
-| `case-studies/` | The long write-ups (PayZapp cards, Nourish, AI job assistant) |
+| `case-studies/` | The long write-ups (AI front desk, PayZapp cards, Nourish, AI job assistant) |
 | `courses.ts`, `resources.ts` | Academy courses; toolkit resources |
 | `awards.ts`, `testimonials.ts`, `contact.ts` | Awards; feedback and farewell notes; contact form topics |
 
@@ -139,6 +139,8 @@ Some details, like your phone, email, availability and Nourish install count, li
 |---|---|
 | `settings.ts` | Fetches the live settings (phone, email, availability…) from the database, with safe fallbacks |
 | `og.tsx` | Shared design for the link-preview images |
+| `jsonld.tsx` | The hidden facts search engines read (who you are, your services) |
+| `fonts.ts`, `price.ts`, `estimate.ts` | The site's font; price wording; the estimator's sums |
 | `supabase/server.ts` | The website's connection to the database |
 
 ### `lib/desk/`: the front desk brain

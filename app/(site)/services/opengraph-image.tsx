@@ -5,9 +5,5 @@ export const size = ogSize;
 export const contentType = "image/png";
 
 export default function Image() {
-  return ogImage({
-    eyebrow: "Harsh Goyal · Services · Melbourne, VIC",
-    title: "Websites, AI receptionists and automation for Australian businesses.",
-    footer: "Fixed price · Plain English · Websites from A$199",
-  });
+  return ogImage({ title: "Websites, AI receptionists and automation.", footer: "Fixed prices for Australian businesses, from a Melbourne software engineer.", figure: "From A$199" });
 }

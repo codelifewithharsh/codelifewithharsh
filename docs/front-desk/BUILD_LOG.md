@@ -98,6 +98,7 @@ One line per decision: **what we chose, and why** (with the number if there is o
 ## After go-live (23 Oct)
 
 - **Mobile chat is a floating card, not full-screen:** Harsh wanted the page visible behind it, like on desktop. Under 640 px the card sits above the button (12 px margins, up to 560 px tall, clear of the home indicator), and a `visualViewport` handler lifts it above the on-screen keyboard. Added a thin border so it stands out on dark sites. Widget 8.4 KB (6.0 KB minified).
+- **Page buttons can ask the chat a question (24 Dec):** a site dispatches a `desk:ask` event, the widget opens and passes the question to the iframe once it says `desk:ready`. The iframe accepts it only from its direct parent, which the CSP already limits to allowed sites. Used by "Ask this website a question" on the homepage.
 
 ## Open items
 

@@ -4,8 +4,14 @@ export const nourish: CaseStudy = {
   slug: "nourish",
   title: "Nourish",
   summary:
-    "An AI nutrition app for Indian vegetarians — designed, built and shipped solo, live on Google Play.",
-  meta: ["Solo founder", "Built May–July 2026", "Live on Google Play"],
+    "An AI nutrition app for Indian vegetarians. Designed, built and shipped solo, and live on Google Play.",
+  theme: "leaf",
+  figure: { value: "{nourish_installs}", label: "installs on Google Play" },
+  facts: [
+    { label: "Role", value: "Solo founder" },
+    { label: "Built", value: "May to July 2026" },
+    { label: "Status", value: "Live on Google Play" },
+  ],
   problem: [
     "Most calorie trackers are built around Western food. A typical Indian vegetarian meal is one plate of several dishes, such as dal, sabzi, roti and rice, and logging each one separately is slow enough that people give up.",
     "On top of that, getting enough protein without meat is a question vegetarians face every day, and generic apps don't help with it.",
@@ -24,8 +30,8 @@ export const nourish: CaseStudy = {
   ],
   stack: ["TypeScript", "React Native", "Expo", "Supabase", "Postgres", "Edge Functions", "GPT-4o-mini"],
   screenshots: [
-    { src: "/nourish/screen-1.jpg", alt: "Nourish home screen: daily calorie ring, nutrition breakdown, water tracker and the next meal with Log, Swap and Scan buttons" },
-    { src: "/nourish/screen-2.jpg", alt: "Nourish plate scan: a photo of spaghetti split into separate items, each with portion controls and an edit button" },
-    { src: "/nourish/screen-3.jpg", alt: "Nourish meal swap: the AI nutritionist suggests a replacement dinner, with Lighter, Hearty, Quick and Balanced options" },
+    { src: "/site/nourish-1.webp", alt: "Nourish home screen: daily calorie ring, nutrition breakdown, water tracker and the next meal with Log, Swap and Scan buttons" },
+    { src: "/site/nourish-2.webp", alt: "Nourish plate scan: a photo of spaghetti split into separate items, each with portion controls and an edit button" },
+    { src: "/site/nourish-3.webp", alt: "Nourish meal swap: the AI nutritionist suggests a replacement dinner, with Lighter, Hearty, Quick and Balanced options" },
   ],
 };

@@ -9,24 +9,24 @@ export const metadata: Metadata = {
 
 export default function NourishPrivacyPage() {
   return (
-    <main className="min-h-screen bg-[#1d1d1f] text-[#f5f5f7]">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-3xl px-6 pt-32 pb-24">
-        <nav className="mb-10 text-sm text-white/50">
-          <Link href="/" className="hover:text-white transition-colors">
-            ← Home
+        <nav className="mb-8 text-[16px] text-ink-2">
+          <Link href="/" className="underline underline-offset-4 hover:text-cobalt">
+            Home
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-white/70">Nourish Privacy</span>
+          <span className="text-ink-2">Nourish Privacy</span>
         </nav>
 
         <header className="mb-12">
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
+          <h1 className="display h1">
             Privacy Policy — Nourish
           </h1>
-          <p className="mt-4 text-white/50 text-sm">Last updated: June 10, 2026</p>
+          <p className="mt-4 text-ink-2 text-[16px]">Last updated: June 10, 2026</p>
         </header>
 
-        <div className="space-y-6 text-white/80 leading-relaxed text-[17px]">
+        <div className="space-y-6 text-ink leading-relaxed text-[17px]">
           <p>
             Nourish (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is a mobile app that helps users
             plan and log meals. This Privacy Policy explains what information we
@@ -36,7 +36,7 @@ export default function NourishPrivacyPage() {
             If you have any questions, contact us at{" "}
             <a
               href="mailto:harshgoyal1415@gmail.com"
-              className="text-[#2997ff] hover:text-[#0071e3] transition-colors"
+              className="link"
             >
               harshgoyal1415@gmail.com
             </a>
@@ -46,7 +46,7 @@ export default function NourishPrivacyPage() {
           <Section title="1. Information we collect">
             <p>
               When you sign in to Nourish using Google, we receive your{" "}
-              <strong className="text-white">email address and name</strong> from
+              <strong className="text-ink">email address and name</strong> from
               Google. We do not receive your Google password.
             </p>
             <p>
@@ -80,7 +80,7 @@ export default function NourishPrivacyPage() {
               </li>
             </ul>
             <p>
-              We do <strong className="text-white">not</strong> collect:
+              We do <strong className="text-ink">not</strong> collect:
             </p>
             <ul className="list-disc pl-6 space-y-1.5">
               <li>Your location</li>
@@ -108,7 +108,7 @@ export default function NourishPrivacyPage() {
               <li>Respond to feedback you submit</li>
             </ul>
             <p>
-              We do <strong className="text-white">not</strong> use your data for
+              We do <strong className="text-ink">not</strong> use your data for
               advertising, and we do not sell or rent your data to anyone.
             </p>
           </Section>
@@ -124,7 +124,7 @@ export default function NourishPrivacyPage() {
               lookup), the relevant profile fields (goal, calorie target, diet
               type, etc.) are sent to OpenAI&apos;s API to generate a response.
               OpenAI does not retain this data to train their models — we use the
-              standard <code className="px-1.5 py-0.5 rounded bg-white/10 text-sm">chat/completions</code> endpoint with retention disabled per
+              standard <code className="px-1.5 py-0.5 rounded bg-surface text-sm">chat/completions</code> endpoint with retention disabled per
               OpenAI&apos;s API policy.
             </p>
             <p>Anonymous analytics events are sent to PostHog (us.posthog.com).</p>
@@ -134,27 +134,27 @@ export default function NourishPrivacyPage() {
             <p>You can:</p>
             <ul className="list-disc pl-6 space-y-1.5">
               <li>
-                <strong className="text-white">Update your profile</strong> at any
+                <strong className="text-ink">Update your profile</strong> at any
                 time from the Profile tab
               </li>
               <li>
-                <strong className="text-white">Delete a logged meal</strong> by
+                <strong className="text-ink">Delete a logged meal</strong> by
                 long-pressing the entry in the Log tab
               </li>
               <li>
-                <strong className="text-white">Disable notifications</strong> from
+                <strong className="text-ink">Disable notifications</strong> from
                 the Profile screen or your device settings
               </li>
               <li>
-                <strong className="text-white">Sign out</strong> from the Profile
+                <strong className="text-ink">Sign out</strong> from the Profile
                 screen
               </li>
               <li>
-                <strong className="text-white">Request full account deletion</strong>{" "}
+                <strong className="text-ink">Request full account deletion</strong>{" "}
                 by emailing{" "}
                 <a
                   href="mailto:harshgoyal1415@gmail.com"
-                  className="text-[#2997ff] hover:text-[#0071e3] transition-colors"
+                  className="link"
                 >
                   harshgoyal1415@gmail.com
                 </a>
@@ -186,7 +186,7 @@ export default function NourishPrivacyPage() {
               Questions or requests? Email{" "}
               <a
                 href="mailto:harshgoyal1415@gmail.com"
-                className="text-[#2997ff] hover:text-[#0071e3] transition-colors"
+                className="link"
               >
                 harshgoyal1415@gmail.com
               </a>
@@ -202,7 +202,7 @@ export default function NourishPrivacyPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="pt-6">
-      <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-white mb-4">
+      <h2 className="display h3 mb-4">
         {title}
       </h2>
       <div className="space-y-4">{children}</div>

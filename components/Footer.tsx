@@ -1,100 +1,64 @@
 import Link from "next/link";
-import { footerSiteLinks, footerElsewhereLinks, site } from "@/content/site";
-import { socialLinks } from "@/components/SocialIcons";
+import BrandMark from "@/components/BrandMark";
+import { footerElsewhereLinks, footerLegalLinks, footerSiteLinks, site, type NavItem } from "@/content/site";
 import { telHref, type SiteSettings } from "@/lib/settings";
 
-const columns = [
-  { heading: "Site", items: footerSiteLinks },
-  { heading: "Elsewhere", items: footerElsewhereLinks },
-];
+function FooterLink({ item }: { item: NavItem }) {
+  const cls = "inline-block py-1.5 text-[16px] text-white/80 underline-offset-4 hover:text-white hover:underline";
+  // /resume is a redirect route handler, so it needs a plain anchor.
+  return item.href.startsWith("http") || item.href === "/resume" ? (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>{item.label}</a>
+  ) : (
+    <Link href={item.href} className={cls}>{item.label}</Link>
+  );
+}
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   return (
-    <footer className="bg-black border-t border-white/[0.06]">
-      <div className="max-w-[1200px] mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-14">
-          {/* Brand */}
-          <div>
-            <p className="text-white text-[18px] font-semibold tracking-tight mb-3">{site.name}</p>
-            <p className="text-[13px] text-white/50 leading-[1.65] mb-2">
-              {site.location} · {site.workRights}
-            </p>
-            <p className="text-[13px] leading-[1.65] mb-1">
-              <a
-                href={`mailto:${settings.email}`}
-                className="text-white/60 hover:text-white transition-colors break-all"
-              >
-                {settings.email}
-              </a>
-            </p>
+    <footer className="on-dark mt-auto bg-ink text-white">
+      <div className="wrap grid gap-12 pb-10 pt-16 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div>
+          <BrandMark className="h-12 w-auto" />
+          <p className="display h3 mt-6">{site.name}</p>
+          <p className="mt-2 text-white/75">
+            {site.title} in {site.location}
+            <br />
+            {site.workRights}
+          </p>
+          <p className="mt-5 flex flex-col items-start gap-1">
+            <a href={`mailto:${settings.email}`} className="break-all py-1 font-semibold underline underline-offset-4 hover:text-periwinkle">
+              {settings.email}
+            </a>
             {settings.phone && (
-              <p className="text-[13px] leading-[1.65] mb-1">
-                <a href={telHref(settings.phone)} className="text-white/60 hover:text-white transition-colors">
-                  {settings.phone}
-                </a>
-              </p>
+              <a href={telHref(settings.phone)} className="py-1 font-semibold underline underline-offset-4 hover:text-periwinkle">
+                {settings.phone}
+              </a>
             )}
-            <div className="flex items-center gap-3 mt-5">
-              {socialLinks.map(({ label, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="w-9 h-9 bg-white/[0.06] hover:bg-white/[0.12] rounded-[8px] flex items-center justify-center text-white/50 hover:text-white transition-all duration-200"
-                >
-                  <Icon />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Link columns */}
-          {columns.map((col) => (
-            <div key={col.heading}>
-              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-white/60 mb-5">
-                {col.heading}
-              </p>
-              <ul className="flex flex-col gap-3">
-                {col.items.map((item) => {
-                  const external = item.href.startsWith("http");
-                  const className =
-                    "text-[13px] text-white/55 hover:text-white transition-colors duration-200 leading-relaxed";
-                  return (
-                    <li key={item.label}>
-                      {external || item.href === "/resume" ? (
-                        // /resume is a redirect route handler, so use a plain anchor
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={className}
-                        >
-                          {item.label}
-                        </a>
-                      ) : (
-                        <Link href={item.href} className={className}>
-                          {item.label}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          </p>
         </div>
-
-        {/* Bottom bar */}
-        <div className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[12px] text-white/60 tracking-tight">
-            © 2026 {site.name}
-            {settings.abn && <> · ABN {settings.abn}</>}
-          </p>
-          <p className="text-[12px] text-white/60 tracking-tight">
-            Made with intent. Shipped with care.
-          </p>
+        {[
+          { heading: "On this site", items: footerSiteLinks },
+          { heading: "Elsewhere", items: footerElsewhereLinks },
+        ].map((col) => (
+          <nav key={col.heading} aria-label={col.heading}>
+            <p className="mb-3 font-bold">{col.heading}</p>
+            <ul>
+              {col.items.map((item) => (
+                <li key={item.label}><FooterLink item={item} /></li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="wrap">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/25 py-6 pr-20 text-[15px] text-white/80">
+        <p>
+          © {new Date().getFullYear()} {site.name}
+          {settings.abn && <>, ABN {settings.abn}</>}
+        </p>
+        {footerLegalLinks.map((l) => (
+          <Link key={l.href} href={l.href} className="underline-offset-4 hover:text-white hover:underline">{l.label}</Link>
+        ))}
         </div>
       </div>
     </footer>
